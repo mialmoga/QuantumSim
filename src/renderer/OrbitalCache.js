@@ -507,9 +507,10 @@ class _OrbitalCache {
             positions[i] *= scale;
         }
 
-        // Para m negativo: rotar 90° alrededor del eje z (m=-1 es m=+1 rotado)
+        // Para m negativo: sin(|m|φ) es cos(|m|φ) girado 90°/|m| alrededor de z
+        // (90° para m=-1, 45° para m=-2, 30° para m=-3)
         if (m < 0 && l > 0) {
-            this._rotateZ90(positions);
+            this._rotateZ(positions, Math.PI / 2 / absM);
         }
 
         const geo = this._buildGeometry(positions, result.phase);
@@ -518,16 +519,17 @@ class _OrbitalCache {
     }
 
     /**
-     * Rota posiciones 90° alrededor del eje Z.
+     * Rota posiciones un ángulo (radianes) alrededor del eje Z.
      * Para obtener m negativo desde m positivo del atlas.
      * @private
      */
-    _rotateZ90(positions) {
+    _rotateZ(positions, angle) {
+        const c = Math.cos(angle), s = Math.sin(angle);
         for (let i = 0; i < positions.length; i += 3) {
             const x = positions[i];
             const y = positions[i + 1];
-            positions[i]     = -y;
-            positions[i + 1] =  x;
+            positions[i]     = x * c - y * s;
+            positions[i + 1] = x * s + y * c;
         }
     }
 
