@@ -373,6 +373,19 @@
         </div>
         <input type="file" id="classFile" hidden>
     </div>
+    <!-- Salón -->
+    <div id="roomEnter" class="room-box">
+        <div class="btn-row">
+            <button id="roomOpen" class="btn btn--gold">📡 <span data-i18n="room.open">Abrir salón</span></button>
+            <button id="roomJoin" class="btn btn--panel">🙋 <span data-i18n="room.join">Entrar a un salón</span></button>
+        </div>
+    </div>
+    <div id="roomInside" class="room-box" hidden>
+        <div class="room-head"><b>📡 <span id="roomCount"></span></b>
+            <button id="roomBring" class="btn-sm">＋ <span data-i18n="room.bring">Meter a alguien</span></button>
+            <button id="roomClose" class="btn-sm">✕ <span data-i18n="room.close">Cerrar salón</span></button></div>
+        <ul id="roomPeople"></ul>
+    </div>
     <div id="classEditor" hidden>
         <input id="classTitle" class="class-field class-title" maxlength="120" placeholder="Título de la clase" data-i18n-placeholder="class.title">
         <p id="classEmpty" class="class-hint" data-i18n="class.how">Arma algo en el simulador y guárdalo como escena.</p>
@@ -397,6 +410,36 @@
         <button id="barExit"  class="btn-sm">✕ <span data-i18n="class.exit">Salir</span></button>
     </div>
 </div>
+
+<!-- Salón: barra del alumno -->
+<div id="mirrorBar">
+    <div id="mirrorText"><b id="mirrorTitle"></b><p id="mirrorNote"></p><small id="mirrorHow"></small></div>
+    <div class="class-bar__tools">
+        <button id="mirrorBack"   class="btn-sm" hidden>🙋 <span data-i18n="room.again">Volver a entrar</span></button>
+        <button id="mirrorFollow" class="btn-sm">👁 <span data-i18n="room.follow">Ver como el maestro</span></button>
+        <button id="mirrorBring"  class="btn-sm">＋ <span data-i18n="room.bring_short">Meter a otro</span></button>
+        <button id="mirrorExit"   class="btn-sm">✕ <span data-i18n="class.exit">Salir</span></button>
+    </div>
+</div>
+
+<!-- Salón: presentarse con códigos QR -->
+<section id="meet" class="hidden" aria-live="polite">
+    <h2 id="meetTitle"></h2>
+    <p id="meetHelp"></p>
+    <form id="meetForm" hidden>
+        <input id="meetName" class="class-field" maxlength="20" autocomplete="off" aria-label="Tu nombre" data-i18n-placeholder="room.your_name">
+        <button class="btn btn--gold" data-i18n="room.go">Seguir</button>
+    </form>
+    <div id="meetBody">
+        <canvas id="meetQr" hidden></canvas>
+        <div id="meetCamBox" hidden><video id="meetCam" playsinline muted></video></div>
+    </div>
+    <p id="meetNote"></p>
+    <div class="btn-row">
+        <button id="meetFlip" class="btn btn--panel" hidden>🔄 <span data-i18n="room.flip">Cambiar cámara</span></button>
+        <button id="meetCancel" class="btn btn--panel" data-i18n="room.cancel">Cancelar</button>
+    </div>
+</section>
 
 <div class="bottom-sheet hidden" id="equationPanel">
     <div class="eq-head">

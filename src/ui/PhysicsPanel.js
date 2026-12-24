@@ -134,7 +134,7 @@ export const PhysicsPanel = {
         _updateStats();
 
         // ── Sistema de temperatura ──────────────────────────────────────
-        if (_world._running) _tickTemperature();
+        if (_world._running || _world.mirror) _tickTemperature();
     },
 
     /** Acceso externo al estado de temperatura */

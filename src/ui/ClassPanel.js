@@ -52,6 +52,17 @@ export const ClassPanel = {
         addEventListener('pagehide', _flush);
     },
     hide: () => _hide(),
+    note: (text, bad) => _note(text, bad),
+    /** Al entrar a un salón: se cierra lo que hubiera abierto */
+    close() { _flush(); _class = null; _at = -1; _before = null; document.body.classList.remove('presenting'); Looks.useScene(null); _hide(); },
+
+    // Para el salón
+    rev: 0,                                            // sube cuando cambia la clase que se presenta
+    lesson() {
+        const s = document.body.classList.contains('presenting') && _class?.scenes[_at];
+        return s ? { title: _name(s, _at), note: s.note, i: _at + 1, n: _class.scenes.length } : null;
+    },
+    shared: () => (document.body.classList.contains('presenting') ? _class : null),
 };
 
 function _hide() { $('classPanel').classList.add('hidden'); _note(''); }
@@ -68,6 +79,7 @@ function _flush() {
     clearTimeout(_saving);
     _saving = null;
     // Una clase recién creada y vacía no vale la pena guardarla
+    ClassPanel.rev++;
     if (_class && (_class.scenes.length || _class.title.trim()))
         ClassStore.save(_class).catch(e => { console.error('[ClassPanel]', e); _note(t('class.not_saved'), true); });
 }
@@ -163,7 +175,11 @@ async function _show(i, present) {
     try {
         await restoreScene(_ctx, s);
         _at = i;
-        if (present) { document.body.classList.add('presenting'); _hide(); }
+        if (present) {
+            if (!document.body.classList.contains('presenting')) ClassPanel.rev++;
+            document.body.classList.add('presenting');
+            _hide();
+        }
         _note('');
     } catch (e) {
         console.error('[ClassPanel]', e);

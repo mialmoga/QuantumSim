@@ -19,6 +19,7 @@
  *   'in'      { }                      ya hay camino al maestro
  *   'direct'  { by }                   ya hay conexión directa con el maestro
  *   'out'     { }                      se perdió todo camino
+ *   'linked'  { id, name }               se abrió una conexión con alguien
  *   'roster'  { people: [...] }        cambió la lista (maestro)
  *   'message' { from, kind, data }     mensaje de la aplicación
  *   'frame'   { bytes: Uint8Array }    cuadro rápido (alumno)
@@ -86,6 +87,7 @@ export class Room extends EventTarget {
         clearTimeout(mine.timer);
         mine.timer = setTimeout(() => this._fail(mine, a.name), GIVE_UP);
         mine.id = a.id; mine.name = a.name;
+        if (!mine.sent) this.expecting = a.id;                    // a quien se acaba de escanear
         await mine.pc.setRemoteDescription({ type: 'answer', sdp: a.sdp });
         return a.name;
     }
@@ -144,6 +146,7 @@ export class Room extends EventTarget {
         if (link.sent) { link.isTeacher = true; }                 // la que mandé al maestro por mensaje
         link.live = true;
         this.links.set(link.id, link);
+        this._emit('linked', { id: link.id, name: link.name });
         if (this.teacher) {
             const p = this.people.get(link.id);
             this._person(link.id, { name: link.name, by: p?.by ?? null, direct: true });

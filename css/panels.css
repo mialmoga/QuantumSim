@@ -1779,7 +1779,7 @@ body[data-mode="design"] #temp-hud { display: none; }
 .class-tools .btn-sm { min-height: 34px; min-width: 36px; white-space: nowrap; }
 .class-tools .btn-sm:first-child, .class-tools .btn-sm:nth-child(2) { flex: 1; }
 
-#classBar {
+#classBar, #mirrorBar {
     position: fixed; top: calc(var(--header-h) + 6px); left: 50%; transform: translateX(-50%);
     width: min(620px, calc(100vw - 16px)); box-sizing: border-box; z-index: 156;
     display: none; grid-template-columns: 40px 1fr 40px; gap: 4px 8px; align-items: center; padding: 8px;
@@ -1802,3 +1802,48 @@ body[data-mode="design"] #temp-hud { display: none; }
     #classPanel { left: auto; right: 56px; transform: none; max-height: calc(100vh - 170px); }
     #classPanel.hidden { transform: translateY(110%); }
 }
+
+/* ── Salón ── */
+.room-box { margin-top: 14px; padding-top: 4px; border-top: 1px solid var(--border); }
+.room-head { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; }
+.room-head b { flex: 1; font-weight: 600; }
+.room-head .btn-sm { min-height: 36px; }
+#roomPeople { list-style: none; margin: 8px 0 0; padding: 0; max-height: 24vh; overflow-y: auto; font-size: 13px; }
+#roomPeople li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 2px; border-top: 1px solid rgba(255,255,255,0.05); }
+#roomPeople small { color: var(--text-dim); }
+#roomPeople .gone { opacity: 0.45; }
+#collapseClass[data-count]:not([data-count=""])::after { content: attr(data-count); margin-top: 6px; color: #7ee2a8; writing-mode: horizontal-tb; }
+
+.mirroring #mirrorBar { display: block; }
+#mirrorText { text-align: center; cursor: pointer; }
+#mirrorNote { margin: 4px 0; max-height: 26vh; overflow-y: auto; font-size: 14px; line-height: 1.45; white-space: pre-wrap; text-align: left; color: #cfdcec; }
+#mirrorNote:empty, .class-bar--short #mirrorNote, .class-bar--short #mirrorHow { display: none; }
+#mirrorHow { color: var(--text-dim); font-size: 11px; }
+#mirrorBar .class-bar__tools { margin-top: 6px; flex-wrap: wrap; }
+#mirrorBar .btn-sm { min-height: 34px; color: var(--text); }
+#mirrorBar .btn-sm.active { border-color: var(--accent); color: var(--accent); }
+#mirrorBar [hidden], #meet [hidden], #classPanel [hidden] { display: none; }
+.mirroring #temp-hud, .mirroring #qv-tab { transform: translateY(var(--class-h, 0)); }
+/* En el salón la escena es del maestro: nada que la modifique */
+.mirroring #dock, .mirroring #modeToggle, .mirroring #tool-panel, .mirroring .collapse-side, .mirroring .canvas-hint,
+.mirroring .side-panel--left, .mirroring .bottom-sheet { display: none !important; }
+
+#meet {
+    position: fixed; inset: 0; z-index: 400; overflow: auto; padding: 16px; box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: center; gap: 10px; background: #05070e; color: var(--text);
+}
+#meet.hidden { display: none; }
+#meetTitle { margin: 4px 0 0; font-size: 21px; text-align: center; }
+#meetHelp { margin: 0; max-width: 520px; text-align: center; font-size: 14px; line-height: 1.45; color: var(--text-dim); }
+#meetForm { display: flex; flex-direction: column; gap: 10px; width: min(360px, 100%); margin-top: 14px; }
+#meetForm .class-field { font-size: 16px; min-height: 46px; }
+#meetForm .btn { min-height: 46px; }
+#meetBody { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; }
+#meetQr { width: min(86vw, 58dvh); height: auto; border-radius: 10px; image-rendering: pixelated; }
+#meetCamBox { width: min(80vw, 280px); aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; background: #000; }
+#meetCamBox.big { width: min(92vw, 60dvh); }
+#meetCam { width: 100%; height: 100%; object-fit: cover; }
+#meetNote { min-height: 20px; margin: 0; font-size: 14px; text-align: center; color: #7ee2a8; max-width: 520px; }
+#meetNote.bad { color: #ff9f8a; }
+#meet .btn-row { display: flex; gap: 8px; width: min(440px, 100%); }
+#meet .btn-row .btn { flex: 1; min-height: 46px; }

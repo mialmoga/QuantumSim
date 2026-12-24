@@ -27,6 +27,9 @@ const xyz   = (v, n) => [round(v.x, n), round(v.y, n), round(v.z, n)];
 /** Controles de física, geometría, Lab y temperatura */
 const controls = () => [...document.querySelectorAll('#panel-left input[id]')];
 
+/** Lo que marcan ahora */
+export const readControls = () => Object.fromEntries(controls().map(e => [e.id, e.type === 'checkbox' ? e.checked : +e.value]));
+
 // ── Guardar ─────────────────────────────────────────────────────────────────
 
 /** @param {{world, qr}} ctx */
@@ -60,7 +63,7 @@ export function captureScene({ world, qr }) {
             if (b.ageFs !== undefined) out.age = Math.round(b.ageFs);
             return out;
         }),
-        controls: Object.fromEntries(controls().map(e => [e.id, e.type === 'checkbox' ? e.checked : +e.value])),
+        controls: readControls(),
         params:   { ...world.params },
         thermal:  { ...world.thermal },
         time:     Math.round(world.engine.time),
@@ -92,7 +95,7 @@ export async function restoreScene({ world, qr, clear }, scene) {
     document.getElementById('modeDesign')?.click();
     clear();
     Looks.useScene(scene.looks);
-    _restoreControls(scene.controls);
+    restoreControls(scene.controls);
 
     const auto = world.params.autoBond, sound = world._onBondCreated;
     world.params.autoBond = false;
@@ -133,25 +136,26 @@ export async function restoreScene({ world, qr, clear }, scene) {
     world.engine.reset(scene.time ?? 0, scene.temperature ?? 0);
     world.setBondsVisible(world.params.bondsVisible);
     world.syncMeshes();
-    _restoreCamera(qr, scene.camera);
+    if (scene.camera) applyCamera(qr, scene.camera);
 }
 
-function _restoreControls(saved = {}) {
+/** Mueve solo los que cambian */
+export function restoreControls(saved = {}) {
     // Primero los sliders: encender una pared usa la temperatura que ya marque el suyo
     for (const type of ['range', 'checkbox']) for (const e of controls()) {
         if (e.type !== type || !(e.id in saved)) continue;
-        if (type === 'range') { e.value = saved[e.id]; e.dispatchEvent(new Event('input')); }
+        if (type === 'range') { if (+e.value === saved[e.id]) continue; e.value = saved[e.id]; e.dispatchEvent(new Event('input')); }
         else if (e.checked !== !!saved[e.id]) { e.checked = !!saved[e.id]; e.dispatchEvent(new Event('change')); }
     }
 }
 
 /** La misma vista en otra pantalla: en una más angosta se aleja para que quepa lo mismo */
-function _restoreCamera({ camera, controls, scene }, cam) {
-    if (!cam) return;
+/** @param {number} k — 1: de golpe; menos: acercarse poco a poco */
+export function applyCamera({ camera, controls, scene }, cam, k = 1) {
     const target = new THREE.Vector3(...cam.target), away = new THREE.Vector3(...cam.p).sub(target);
     away.multiplyScalar(Math.min(1, cam.aspect || 1) / Math.min(1, camera.aspect));
-    controls.target.copy(target);
-    camera.position.copy(target).add(away);
+    camera.position.lerp(away.add(target), k);
+    controls.target.lerp(target, k);
     if (scene.fog && cam.fog) scene.fog.density = cam.fog;
     controls.update();
 }
