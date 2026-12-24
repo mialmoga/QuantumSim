@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # En orden de descarga: primero lo indispensable
 INCLUDE = [
     'index.html', 'app.js', 'QuantumView.html', 'site.webmanifest',
-    'css', 'lib/three', 'js', 'data', 'src', 'ShaderLab',
+    'Sala.html', 'css', 'lib/three', 'lib/qr', 'js', 'data', 'src', 'ShaderLab',
 ]
 # Fuera: solo desarrollo, formatos de fuente repetidos.
 # MediaPipe (18 MB) tampoco va: se guarda al usar los gestos por primera vez.
