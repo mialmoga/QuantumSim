@@ -146,20 +146,7 @@ export class Atom {
 
     // ── Física ─────────────────────────────────────────────────────────────
 
-    applyForce(force) {
-        if (this.frozen) return;
-        this.force.add(force);
-    }
-
-    integrate(dt) {
-        if (this.frozen || !this._ready) return;
-        this.acceleration.copy(this.force).divideScalar(this.mass);
-        this.velocity.addScaledVector(this.acceleration, dt);
-        this.position.addScaledVector(this.velocity, dt);
-        this.force.set(0, 0, 0);
-    }
-
-    resetForce() { this.force.set(0, 0, 0); }
+    // Fuerzas e integración: src/physics/Engine.js. velocity va en pm/fs.
 
     setFrozen(frozen) {
         this.frozen = frozen;
@@ -198,7 +185,14 @@ export class Atom {
 
     addBond(bond)    { this.bonds.add(bond); }
     removeBond(bond) { this.bonds.delete(bond); }
-    canBond()        { return this.bonds.size < this.maxBonds; }
+    canBond()        { return this.usedValence() < this.maxBonds; }
+
+    /** Un enlace doble ocupa dos lugares; los puentes de hidrógeno, ninguno */
+    usedValence() {
+        let n = 0;
+        for (const b of this.bonds) if (b.type !== 'vdw') n += b.order ?? 1;
+        return n;
+    }
 
     // ── Helpers ────────────────────────────────────────────────────────────
 

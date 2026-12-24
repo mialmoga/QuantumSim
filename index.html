@@ -172,18 +172,22 @@
 
         <!-- ── TAB GEOMETRÍA ── -->
         <div class="tab-content tab-content--hidden" id="tab-geometry">
-            <div class="section-title">🏠 <span data-i18n="geometry.ceiling_section">Techo</span></div>
+            <div class="section-title">🧪 <span data-i18n="geometry.box_section">Recipiente cerrado</span></div>
+            <div class="panel-section">
+                <label class="check-row"><input type="checkbox" id="boxToggle"><span data-i18n="geometry.box_physics">Caja con piso y techo</span></label>
+                <div class="slider-row"><span data-i18n="geometry.box_width">Ancho</span><input type="range" id="boxWidthSlider" min="10" max="60" step="1" value="20"><span class="slider-val" id="boxWidthValue">2.0 nm</span></div>
+                <p class="hint" data-i18n="geometry.box_hint">Encierra a los átomos y permite medir la presión</p>
+            </div>
+
+            <div class="section-title" class="mt-lg">🏠 <span data-i18n="geometry.ceiling_section">Techo</span></div>
             <div class="panel-section">
                 <div class="row-with-btn">
                     <label class="check-row"><input type="checkbox" id="ceilingToggle"><span data-i18n="geometry.ceiling_physics">Techo (física)</span></label>
                     <button id="ceilingVisibilityBtn" class="btn-sm">👁 <span data-i18n="geometry.visible_btn">Visible</span></button>
                 </div>
                 <div class="slider-row"><span data-i18n="geometry.opacity">Opacidad</span><input type="range" id="ceilingOpacitySlider" min="0" max="0.6" value="0.15" step="0.05"><span class="slider-val" id="ceilingOpacityValue">0.15</span></div>
-                <div class="slider-row"><span data-i18n="geometry.brightness">Brillo</span><input type="range" id="ceilingBrightnessSlider" min="0" max="1" value="0.1" step="0.1"><span class="slider-val" id="ceilingBrightnessValue">0.1</span></div>
-                <div class="slider-row"><span data-i18n="geometry.bounce">Rebote</span><input type="range" id="ceilingBounceSlider" min="0" max="1" value="0.6" step="0.1"><span class="slider-val" id="ceilingBounceValue">0.6</span></div>
+                <div class="slider-row"><span data-i18n="geometry.bounce">Rebote</span><input type="range" id="ceilingBounceSlider" min="0" max="1" value="1" step="0.1"><span class="slider-val" id="ceilingBounceValue">1.0</span></div>
                 <div class="slider-row"><span data-i18n="geometry.height">Altura</span><input type="range" id="ceilingYSlider" min="5" max="40" step="1" value="15"><span class="slider-val" id="ceilingYValue">15</span></div>
-                <div class="slider-row"><span data-i18n="geometry.curvature">Curvatura</span><input type="range" id="ceilingCurvatureSlider" min="-0.5" max="0.5" step="0.01" value="0"><span class="slider-val" id="ceilingCurvatureValue">0.00</span></div>
-                <p class="hint" data-i18n="geometry.curvature_hint_ceiling">← cóncavo | plano | convexo (cúpula) →</p>
             </div>
 
             <div class="section-title" class="mt-lg">🌍 <span data-i18n="geometry.floor_section">Piso</span></div>
@@ -192,11 +196,8 @@
                     <label class="check-row"><input type="checkbox" id="floorToggle" checked><span data-i18n="geometry.floor_physics">Piso (física)</span></label>
                     <button id="floorVisibilityBtn" class="btn-sm">👁 <span data-i18n="geometry.visible_btn">Visible</span></button>
                 </div>
-                <div class="slider-row"><span data-i18n="geometry.opacity">Opacidad</span><input type="range" id="floorOpacitySlider" min="0" max="1" value="0.15" step="0.05"><span class="slider-val" id="floorOpacityValue">0.15</span></div>
-                <div class="slider-row"><span data-i18n="geometry.brightness">Brillo</span><input type="range" id="floorBrightnessSlider" min="0" max="1" value="0.1" step="0.1"><span class="slider-val" id="floorBrightnessValue">0.1</span></div>
-                <div class="slider-row"><span data-i18n="geometry.bounce">Rebote</span><input type="range" id="bounceSlider" min="0" max="1" value="0.6" step="0.1"><span class="slider-val" id="bounceValue">0.6</span></div>
-                <div class="slider-row"><span data-i18n="geometry.curvature">Curvatura</span><input type="range" id="floorCurvatureSlider" min="-0.5" max="0.5" step="0.01" value="0"><span class="slider-val" id="floorCurvatureValue">0.0</span></div>
-                <p class="hint" data-i18n="geometry.curvature_hint_floor">← cóncavo (bowl) | plano | convexo (dome) →</p>
+                <div class="slider-row"><span data-i18n="geometry.opacity">Opacidad</span><input type="range" id="floorOpacitySlider" min="0" max="1" value="1" step="0.05"><span class="slider-val" id="floorOpacityValue">1.00</span></div>
+                <div class="slider-row"><span data-i18n="geometry.bounce">Rebote</span><input type="range" id="bounceSlider" min="0" max="1" value="1" step="0.1"><span class="slider-val" id="bounceValue">1.0</span></div>
             </div>
 
             <div class="section-title" class="mt-lg">🔮 <span data-i18n="geometry.sphere_section">Esfera recipiente</span></div>
@@ -206,12 +207,12 @@
                     <button id="sphereVisibilityBtn" class="btn-sm">👁 <span data-i18n="geometry.visible_btn">Visible</span></button>
                 </div>
                 <div class="slider-row"><span data-i18n="geometry.opacity">Opacidad</span><input type="range" id="sphereOpacitySlider" min="0" max="0.5" value="0.08" step="0.02"><span class="slider-val" id="sphereOpacityValue">0.08</span></div>
-                <div class="slider-row"><span data-i18n="geometry.bounce">Rebote</span><input type="range" id="sphereBounceSlider" min="0" max="1" value="0.6" step="0.1"><span class="slider-val" id="sphereBounceValue">0.6</span></div>
+                <div class="slider-row"><span data-i18n="geometry.bounce">Rebote</span><input type="range" id="sphereBounceSlider" min="0" max="1" value="1" step="0.1"><span class="slider-val" id="sphereBounceValue">1.0</span></div>
                 <div class="slider-row"><span data-i18n="geometry.sphere_center_y">Centro Y</span><input type="range" id="sphereCenterYSlider" min="-15" max="15" value="0" step="1"><span class="slider-val" id="sphereCenterYValue">0</span></div>
                 <div class="slider-row"><span data-i18n="geometry.sphere_radius">Radio</span><input type="range" id="sphereRadiusSlider" min="5" max="50" step="1" value="20"><span class="slider-val" id="sphereRadiusValue">20</span></div>
                 <div class="section-title" class="mt-sm text-xs">🌡️ <span data-i18n="geometry.thermal_poles_section">Polos térmicos</span></div>
-                <div class="slider-row"><span>🔴 <span data-i18n="geometry.pole_south">Polo Sur</span></span><input type="range" id="sphereBottomTempSlider" min="0" max="2000" step="10" value="0"><span class="slider-val" id="sphereBottomTempValue">0 K</span></div>
-                <div class="slider-row"><span>🔵 <span data-i18n="geometry.pole_north">Polo Norte</span></span><input type="range" id="sphereTopTempSlider" min="0" max="2000" step="10" value="0"><span class="slider-val" id="sphereTopTempValue">0 K</span></div>
+                <div class="slider-row"><span>🔴 <span data-i18n="geometry.pole_south">Polo Sur</span></span><input type="range" id="sphereBottomTempSlider" min="0" max="2000" step="10" value="800"><span class="slider-val" id="sphereBottomTempValue">800 K</span></div>
+                <div class="slider-row"><span>🔵 <span data-i18n="geometry.pole_north">Polo Norte</span></span><input type="range" id="sphereTopTempSlider" min="0" max="2000" step="10" value="300"><span class="slider-val" id="sphereTopTempValue">300 K</span></div>
                 <p class="hint" data-i18n="geometry.thermal_gradient_hint">Gradiente vertical: calor abajo ↔ frío arriba</p>
             </div>
         </div>
@@ -221,14 +222,12 @@
             <p class="lab-warning">⚠️ <span data-i18n="lab.warning">Valores por defecto = física real</span><br><span data-i18n="lab.caution">Experimenta bajo tu propio riesgo</span></p>
             <div class="slider-row"><span>🌍 <span data-i18n="lab.gravity">Gravedad</span></span><input type="range" id="gravityLabSlider" min="0" max="1e-10" step="1e-12" value="0"><span class="slider-val" id="gravityLabValue">0</span></div>
             <div class="slider-row"><span>⚛️ <span data-i18n="lab.pauli_strength">Pauli Strength</span></span><input type="range" id="pauliStrengthSlider" min="0" max="1000" step="10" value="500"><span class="slider-val" id="pauliStrengthValue">500</span></div>
-            <div class="slider-row"><span>⚛️ <span data-i18n="lab.pauli_factor">Pauli Factor</span></span><input type="range" id="pauliFactorSlider" min="1.0" max="3.0" step="0.1" value="2.0"><span class="slider-val" id="pauliFactorValue">2.0</span></div>
-            <div class="slider-row"><span>💨 <span data-i18n="lab.friction">Fricción</span></span><input type="range" id="frictionSlider" min="0.80" max="1.0" step="0.01" value="0.98"><span class="slider-val" id="frictionValue">0.98</span></div>
-            <div class="slider-row"><span>🚀 <span data-i18n="lab.terminal_velocity_short">Vel. Terminal</span></span><input type="range" id="terminalVelSlider" min="0.5" max="10" step="0.5" value="2.0"><span class="slider-val" id="terminalVelValue">2.0</span></div>
+            <div class="slider-row"><span>💨 <span data-i18n="lab.friction">Fricción</span></span><input type="range" id="frictionSlider" min="0.80" max="1.0" step="0.01" value="1"><span class="slider-val" id="frictionValue">1.00</span></div>
             <div class="slider-row"><span>🔗 <span data-i18n="lab.bond_spring_short">Spring Enlace</span></span><input type="range" id="bondSpringSlider" min="0.1" max="3.0" step="0.1" value="1.0"><span class="slider-val" id="bondSpringValue">1.0</span></div>
             <div class="slider-row"><span>📐 <span data-i18n="lab.angle_force">Fuerza Ángulos</span></span><input type="range" id="bondAnglesSlider" min="0" max="1.0" step="0.05" value="0.5"><span class="slider-val" id="bondAnglesValue">0.5</span></div>
-            <div class="slider-row"><span>🌊 <span data-i18n="lab.lennard_jones">Lennard-Jones</span></span><input type="range" id="lennardJonesSlider" min="0" max="1.0" step="0.05" value="0.1"><span class="slider-val" id="lennardJonesValue">0.1</span></div>
-            <div class="slider-row"><span>🌡️ <span data-i18n="lab.radiation_range_short">Rango Irrad.</span></span><input type="range" id="surfaceRadRangeSlider" min="1" max="20" step="0.5" value="6.0"><span class="slider-val" id="surfaceRadRangeValue">6.0</span></div>
-            <div class="slider-row"><span>🔥 <span data-i18n="lab.radiation_intensity_short">Int. Irrad.</span></span><input type="range" id="surfaceRadStrengthSlider" min="0" max="1" step="0.05" value="0.4"><span class="slider-val" id="surfaceRadStrengthValue">0.4</span></div>
+            <div class="slider-row"><span>🌊 <span data-i18n="lab.lennard_jones">Lennard-Jones</span></span><input type="range" id="lennardJonesSlider" min="0" max="3" step="0.1" value="1"><span class="slider-val" id="lennardJonesValue">1.0</span></div>
+            <div class="slider-row"><span>🐌 <span data-i18n="lab.time_speed">Cámara lenta</span></span><input type="range" id="timeSpeedSlider" min="10" max="300" step="10" value="100"><span class="slider-val" id="timeSpeedValue">100 fs/s</span></div>
+            <p class="hint" data-i18n="lab.time_hint">1 s aquí = 100 femtosegundos reales. Más alto = más rápido.</p>
             <div class="btn-row" class="mt-lg">
                 <button id="resetPhysicsDefaults" class="btn btn--blue">🔄 <span data-i18n="lab.reset">Reset</span></button>
                 <button id="randomizePhysics" class="btn btn--gold">🎲 <span data-i18n="lab.random">Random</span></button>
@@ -237,21 +236,15 @@
 
         <!-- ── TAB TEMPERATURA ── -->
         <div class="tab-content tab-content--hidden" id="tab-temperature">
-            <div class="mode-row">
-                <span class="label-xs" data-i18n="temperature.mode_label">Modo:</span>
-                <div class="seg-ctrl">
-                    <button class="seg-btn seg-btn--active" id="tempModeDidactic">🎓 <span data-i18n="temperature.mode_didactic">Didáctico</span></button>
-                    <button class="seg-btn" id="tempModeRealistic">⚗️ <span data-i18n="temperature.mode_realistic">Realista</span></button>
-                </div>
-            </div>
-            <p class="hint" id="tempModeDesc">Escala pedagógica — valores inventados para visibilidad.</p>
             <div class="panel-section">
-                <label class="check-row"><input type="checkbox" id="tempEnabledToggle"><span data-i18n="temperature.activate">Activar sistema de temperatura</span></label>
+                <label class="check-row"><input type="checkbox" id="tempEnabledToggle" checked><span data-i18n="temperature.activate">Activar sistema de temperatura</span></label>
             </div>
             <div class="section-title" class="mt-md">🌍 <span data-i18n="temperature.ambient_section">Temperatura Ambiental</span></div>
-            <div class="slider-row"><span>🌡️ <span data-i18n="temperature.target_short">Objetivo</span></span><input type="range" id="tempSlider" min="0" max="2000" step="10" value="300"><span class="slider-val" id="tempTargetValue">300 K</span></div>
+            <div class="slider-row"><span>🌡️ <span data-i18n="temperature.target_short">Objetivo</span></span><input type="range" id="tempSlider" min="0" max="6000" step="10" value="300"><span class="slider-val" id="tempTargetValue">300 K</span></div>
             <div class="readout-box">
                 <div class="readout-row"><span>T actual:</span><span id="tempCurrentValue" class="readout-val">— K</span></div>
+                <div class="readout-row"><span data-i18n="temperature.pressure">Presión:</span><span id="pressureValue" class="readout-val">—</span></div>
+                <div class="readout-row"><span data-i18n="temperature.sim_time">Tiempo real simulado:</span><span id="simTimeValue" class="readout-val">—</span></div>
                 <div class="readout-row"><span>Fase:</span><span id="tempPhaseValue" class="readout-phase">—</span></div>
             </div>
             <div class="panel-section">
@@ -259,7 +252,6 @@
                 <p class="hint" data-i18n="temperature.color_by_temp_desc">azul = frío · naranja = caliente · ámbar = plasma</p>
             </div>
             <div class="panel-section">
-                <label class="check-row"><input type="checkbox" id="tempBondBreakToggle"><span>🔥 <span data-i18n="temperature.bond_rupture">Ruptura de enlaces por calor</span></span></label>
                 <label class="check-row"><input type="checkbox" id="thermalDissociationToggle"><span>⚛️ <span data-i18n="temperature.thermal_dissociation">Disociación Térmica (Boltzmann)</span></span></label>
                 <label class="check-row"><input type="checkbox" id="metathesisToggle"><span>⚗️ <span data-i18n="temperature.metathesis">Metátesis (A-B + C-D → A-C + B-D)</span></span></label>
             </div>
@@ -267,11 +259,12 @@
             <p class="hint" data-i18n="temperature.thermostat_desc">Bajo = brusco · Alto = gradual y suave</p>
             <div class="section-title" class="mt-md">🔥 <span data-i18n="temperature.floor_temp_section">Temperatura del Suelo</span></div>
             <label class="check-row"><input type="checkbox" id="floorTempToggle"><span data-i18n="temperature.floor_temp_toggle">Irradiar calor desde el suelo</span></label>
-            <div class="slider-row"><span data-i18n="temperature.floor_temp_short">T suelo</span><input type="range" id="floorTempSlider" min="0" max="3000" step="50" value="0"><span class="slider-val" id="floorTempValue">0 K</span></div>
+            <div class="slider-row"><span data-i18n="temperature.floor_temp_short">T suelo</span><input type="range" id="floorTempSlider" min="0" max="3000" step="50" value="800"><span class="slider-val" id="floorTempValue">800 K</span></div>
             <p class="hint" data-i18n="temperature.floor_temp_desc">Calienta átomos por contacto y proximidad</p>
+            <p class="hint" data-i18n="temperature.wall_hint">Si una pared irradia, manda el recipiente y el ambiente se apaga</p>
             <div class="section-title" class="mt-md">❄️ <span data-i18n="temperature.ceiling_temp_section">Temperatura del Techo</span></div>
             <label class="check-row"><input type="checkbox" id="ceilingTempToggle"><span data-i18n="temperature.ceiling_temp_toggle">Irradiar calor desde el techo</span></label>
-            <div class="slider-row"><span data-i18n="temperature.ceiling_temp_short">T techo</span><input type="range" id="ceilingTempSlider" min="0" max="3000" step="50" value="0"><span class="slider-val" id="ceilingTempValue">0 K</span></div>
+            <div class="slider-row"><span data-i18n="temperature.ceiling_temp_short">T techo</span><input type="range" id="ceilingTempSlider" min="0" max="3000" step="50" value="300"><span class="slider-val" id="ceilingTempValue">300 K</span></div>
             <p class="hint" data-i18n="temperature.ceiling_temp_desc">Enfría o calienta átomos por proximidad</p>
             <div class="section-title" class="mt-md">🌐 <span data-i18n="temperature.sphere_temp_section">Temperatura de la Esfera</span></div>
             <label class="check-row"><input type="checkbox" id="sphereTempToggle"><span data-i18n="temperature.sphere_temp_toggle">Irradiar calor desde la esfera</span></label>

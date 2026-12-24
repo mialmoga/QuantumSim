@@ -104,7 +104,7 @@ function _connectCrystalButtons() {
 
     btn('crystalNaCl',    () => _crystals.generateNaCl(_getCrystalSize()),    `🧂 ${t('add.crystal_nacl')}`);
     btn('crystalFe',      () => _crystals.generateBCC(_getCrystalSize()),     `🔩 ${t('add.crystal_iron')}`);
-    btn('crystalDiamond', () => _crystals.generateFCC(_getCrystalSize(), 'C'),`💎 ${t('add.crystal_diamond')}`);
+    btn('crystalDiamond', () => _crystals.generateDiamond(_getCrystalSize()),`💎 ${t('add.crystal_diamond')}`);
     btn('crystalIce',     () => _crystals.generateIce(_getCrystalSize()),     `❄️ ${t('add.crystal_ice')}`);
 }
 

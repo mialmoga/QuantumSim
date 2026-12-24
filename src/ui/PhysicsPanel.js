@@ -60,22 +60,19 @@ let _elAtomCount     = null;
 let _elMoleculeCount = null;
 let _elBondCount     = null;
 
-// Temperatura
-let _tempEnabled    = false;
-let _tempTarget     = 300;    // K — objetivo del termostato
-let _tempCurrent    = 300;    // K — temperatura actual (lerp)
-let _tempTau        = 60;     // velocidad del termostato (frames)
-let _tempMode       = 'didactic';  // 'didactic' | 'realistic'
+// Temperatura — el estado físico vive en world.thermal
+let _tempEnabled      = true;
 let _tempColorEnabled = true;
-let _tempBondBreak    = false;
-let _floorTemp        = 0;
-let _ceilingTemp      = 0;
-let _floorTempEnabled   = false;  // toggle independiente — suelo irradia calor
-let _ceilingTempEnabled = false;  // toggle independiente — techo irradia calor
-let _sphereTempEnabled  = false;  // toggle independiente — esfera irradia calor
-const _tmpSpherePos   = new THREE.Vector3(); // pre-alloc — evita new() en hot path
-let _sphereTopTemp    = 0;     // Polo norte de la esfera (arriba) — K
-let _sphereBottomTemp = 0;     // Polo sur de la esfera (abajo) — K
+const _wall = {                       // T elegida y si la pared irradia
+    floor:   { T: 800, on: false },
+    ceiling: { T: 300, on: false },
+    sphere:  { T: [800, 300], on: false },   // [polo sur, polo norte]
+};
+
+/** Pasa las paredes activas al mundo */
+function _syncWalls() {
+    for (const k of ['floor', 'ceiling', 'sphere']) _world.thermal[k] = _wall[k].on ? _wall[k].T : null;
+}
 
 // Geometría — contenedores
 let _floorMesh   = null;  // referencia al piso que ya existe en la escena
@@ -137,21 +134,23 @@ export const PhysicsPanel = {
         _updateStats();
 
         // ── Sistema de temperatura ──────────────────────────────────────
-        if (_tempEnabled) {
-            _tickTemperature(dt);
-        }
+        if (_world._running) _tickTemperature();
     },
 
     /** Acceso externo al estado de temperatura */
-    get temperature()    { return _tempCurrent; },
+    get temperature()    { return _world?.engine.temperature ?? 0; },
     get tempEnabled()    { return _tempEnabled; },
-    get tempMode()       { return _tempMode; },
 };
 
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  TAB: FÍSICA
 // ═══════════════════════════════════════════════════════════════════════════
+
+// Gravedad: el slider va al cubo. Abajo se puede dosificar para que compita con el
+// calor (los átomos pesados se asientan); arriba, todo cae en ~1 s.
+const _sliderToGravity = v => v ** 3 * 1e-13;
+const _gravityToSlider = m => Math.cbrt(m / 1e-13);
 
 /** Aplica o revierte el color CPK a un átomo individual */
 function _applyCpkToAtom(atom, cpkEnabled) {
@@ -181,8 +180,7 @@ function _initPhysicsTab() {
     // x1 en slider = 1e-11 de multiplicador → caída suave en ~3s
     // x10 en slider = 1e-10 → caída rápida en ~1s
     _wireSlider('gravitySlider', 'gravityValue', v => {
-        // Mapear slider 0-10 a multiplicador 0..1e-10
-        const mult = v * 1e-11;
+        const mult = _sliderToGravity(v);
         _world.setParams({ gravityMultiplier: mult });
     }, v => v > 0 ? `x${v}` : 'OFF');
 
@@ -321,6 +319,7 @@ function _initGeometryTab() {
     _wireSlider('ceilingYSlider', 'ceilingYValue', v => {
         _world.setParams({ ceilingY: v * 100 }); // slider en unidades "visuales", convertir a wu
         if (_ceilingMesh) _ceilingMesh.position.y = v * 100;
+        _drawBox();
     });
 
     _wireSlider('ceilingBounceSlider', 'ceilingBounceValue', v => {
@@ -331,7 +330,35 @@ function _initGeometryTab() {
         if (_ceilingMesh?.material) _ceilingMesh.material.opacity = v;
     }, v => v.toFixed(2));
 
+    // Opacidad del piso
+    _wireSlider('floorOpacitySlider', 'floorOpacityValue', v => {
+        _scene?.traverse(obj => {
+            if ((obj.isMesh && obj.geometry?.type === 'PlaneGeometry' && obj !== _ceilingMesh &&
+                 Math.abs(obj.position.y - _world.params.floorY) < 10) || obj.isGridHelper) {
+                obj.material.transparent = true;
+                obj.material.opacity = v;
+            }
+        });
+    }, v => v.toFixed(2));
+
+    // ── Caja: recipiente cerrado (paredes + piso + techo) ───────────────
+    _wireCheck('boxToggle', checked => {
+        _world.setParams({ boxEnabled: checked });
+        for (const id of ['floorToggle', 'ceilingToggle']) {
+            const el = document.getElementById(id);
+            if (checked && el && !el.checked) { el.checked = true; el.dispatchEvent(new Event('change')); }
+        }
+        _drawBox();
+    });
+    _wireSlider('boxWidthSlider', 'boxWidthValue', v => {
+        _world.setParams({ boxHalf: v * 50 });
+        _drawBox();
+    }, v => `${(v / 10).toFixed(1)} nm`);
+
     // ── Esfera recipiente ───────────────────────────────────────────────
+    _wireSlider('sphereBounceSlider', 'sphereBounceValue', v => {
+        _world.setParams({ sphereRestitution: v });
+    }, v => v.toFixed(1));
     _wireCheck('sphereToggle', checked => {
         _sphereEnabled = checked;
         _world.setParams({ sphereEnabled: checked });
@@ -369,14 +396,28 @@ function _initGeometryTab() {
 
     // Polos térmicos de la esfera
     _wireSlider('sphereBottomTempSlider', 'sphereBottomTempValue', v => {
-        _sphereBottomTemp = v;
+        _wall.sphere.T[0] = v;
     }, v => `${v} K`);
 
     _wireSlider('sphereTopTempSlider', 'sphereTopTempValue', v => {
-        _sphereTopTemp = v;
+        _wall.sphere.T[1] = v;
     }, v => `${v} K`);
 }
 
+
+// ── Aristas de la caja ──────────────────────────────────────────────────
+let _boxLines = null;
+function _drawBox() {
+    const q = _world.params;
+    if (_boxLines) { _scene.remove(_boxLines); _boxLines.geometry.dispose(); _boxLines.material.dispose(); _boxLines = null; }
+    if (!q.boxEnabled || !_scene) return;
+    const h = q.ceilingY - q.floorY, box = new THREE.BoxGeometry(q.boxHalf * 2, h, q.boxHalf * 2);
+    _boxLines = new THREE.LineSegments(new THREE.EdgesGeometry(box),
+        new THREE.LineBasicMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.45 }));
+    box.dispose();
+    _boxLines.position.y = q.floorY + h / 2;
+    _scene.add(_boxLines);
+}
 
 // ── Contenedores geométricos — lazy creation ────────────────────────────
 
@@ -432,12 +473,9 @@ function _initLabTab() {
         // Sincronizar el slider del panel Física
         const gs = document.getElementById('gravitySlider');
         if (gs) {
-            gs.value = v / 1e-11;
+            gs.value = _gravityToSlider(v);
             const gv = document.getElementById('gravityValue');
-            if (gv) {
-                const sv = v / 1e-11;
-                gv.textContent = sv > 0 ? `x${sv.toFixed(1)}` : 'OFF';
-            }
+            if (gv) gv.textContent = v > 0 ? `x${_gravityToSlider(v).toFixed(1)}` : 'OFF';
         }
     }, v => v.toExponential(1));
 
@@ -446,19 +484,10 @@ function _initLabTab() {
         _world.setParams({ pauliStrength: v });
     }, v => v.toFixed(2));
 
-    _wireSlider('pauliFactorSlider', 'pauliFactorValue', v => {
-        _world.setParams({ pauliFactor: v });
-    }, v => v.toFixed(1));
-
     // Fricción (damping)
     _wireSlider('frictionSlider', 'frictionValue', v => {
         _world.setParams({ damping: v });
     }, v => v.toFixed(2));
-
-    // Velocidad terminal — todavía no implementada en World, pero guardamos el param
-    _wireSlider('terminalVelSlider', 'terminalVelValue', v => {
-        _world.setParams({ terminalVelocity: v });
-    }, v => v.toFixed(1));
 
     // Spring de enlace — multiplica stiffness de todos los bonds
     _wireSlider('bondSpringSlider', 'bondSpringValue', v => {
@@ -475,27 +504,28 @@ function _initLabTab() {
         _world.setParams({ ljStrength: v });
     }, v => v.toFixed(2));
 
-    // Irradiancia de superficie
-    _wireSlider('surfaceRadRangeSlider', 'surfaceRadRangeValue', v => {
-        _world.setParams({ surfaceRadRange: v });
-    }, v => v.toFixed(1));
-
-    _wireSlider('surfaceRadStrengthSlider', 'surfaceRadStrengthValue', v => {
-        _world.setParams({ surfaceRadStrength: v });
-    }, v => v.toFixed(2));
+    // Cámara lenta: cuántos femtosegundos pasan por segundo visto
+    _wireSlider('timeSpeedSlider', 'timeSpeedValue', v => {
+        _world.setParams({ fsPerSecond: v });
+    }, v => `${v} fs/s`);
 
     // Botones Reset y Random
     _wire('resetPhysicsDefaults', 'click', () => {
         _world.setParams({
             gravity:          9.807e12,    // valor real — no tocar
-            damping:           0.98,
-            restitution:       0.3,
-            pauliStrength:     500.0,
-            pauliFactor:       2.0,
             gravityMultiplier: 0,          // OFF — honesto
             gravityEnabled:    false,
-            floorEnabled:      true,
+            damping:           1.0,
+            restitution:       1.0,
+            ceilingRestitution: 1.0,
+            sphereRestitution: 1.0,
             pauliEnabled:      true,
+            pauliStrength:     500.0,
+            ljStrength:        1.0,
+            bondStiffnessMultiplier: 1.0,
+            bondAngleStrength: 0.5,
+            fsPerSecond:       100,
+            floorEnabled:      true,
             autoBond:          true,
             bondsVisible:      true,
         });
@@ -505,12 +535,13 @@ function _initLabTab() {
 
     _wire('randomizePhysics', 'click', () => {
         _world.setParams({
-            gravityMultiplier: Math.random() * 1e-10,
+            gravityMultiplier: Math.random() ** 3 * 1e-10,
             gravityEnabled:    true,
-            damping:           0.85 + Math.random() * 0.15,
-            pauliStrength:     Math.random() * 2,
-            pauliFactor:       1.0 + Math.random() * 2.0,
-            restitution:       Math.random(),
+            damping:           1 - Math.random() * 0.05,
+            pauliStrength:     100 + Math.random() * 900,
+            ljStrength:        Math.random() * 3,
+            bondStiffnessMultiplier: 0.3 + Math.random() * 1.7,
+            restitution:       0.3 + Math.random() * 0.7,
         });
         _syncLabSliders();
         console.log('[PhysicsPanel] 🎲 Parámetros randomizados');
@@ -523,12 +554,17 @@ function _syncLabSliders() {
 
     _setSlider('gravityLabSlider',       'gravityLabValue',       p.gravityMultiplier,      v => v.toExponential(1));
     _setSlider('pauliStrengthSlider',    'pauliStrengthValue',    p.pauliStrength,          v => v.toFixed(2));
-    _setSlider('pauliFactorSlider',      'pauliFactorValue',      p.pauliFactor,            v => v.toFixed(1));
+    _setSlider('lennardJonesSlider',     'lennardJonesValue',     p.ljStrength,             v => v.toFixed(1));
+    _setSlider('bondSpringSlider',       'bondSpringValue',       p.bondStiffnessMultiplier, v => v.toFixed(1));
+    _setSlider('bondAnglesSlider',       'bondAnglesValue',       p.bondAngleStrength,      v => v.toFixed(2));
+    _setSlider('timeSpeedSlider',        'timeSpeedValue',        p.fsPerSecond,            v => `${v} fs/s`);
+    _setSlider('ceilingBounceSlider',    'ceilingBounceValue',    p.ceilingRestitution,     v => v.toFixed(1));
+    _setSlider('sphereBounceSlider',     'sphereBounceValue',     p.sphereRestitution,      v => v.toFixed(1));
     _setSlider('frictionSlider',         'frictionValue',         p.damping,                v => v.toFixed(2));
     _setSlider('bounceSlider',           'bounceValue',           p.restitution,            v => v.toFixed(1));
 
     // Slider de gravedad del panel Física — mapear multiplier a 0-10
-    const sv = p.gravityMultiplier / 1e-11;
+    const sv = _gravityToSlider(p.gravityMultiplier);
     _setSlider('gravitySlider',          'gravityValue',          sv,                       v => v > 0 ? `x${v.toFixed(1)}` : 'OFF');
 
     // Checkboxes
@@ -560,19 +596,19 @@ function _initTemperatureTab() {
 
     // Toggle principal
     _wireCheck('tempEnabledToggle', checked => {
-        _tempEnabled = checked;
+        _tempEnabled = _world.thermal.bath = checked;
         // Mostrar/ocultar temp HUD
         document.getElementById('temp-hud')?.classList.toggle('hidden', !checked);
     });
 
     // Slider de temperatura objetivo
     _wireSlider('tempSlider', 'tempTargetValue', v => {
-        _tempTarget = v;
+        _world.thermal.T = v;
     }, v => `${v} K`);
 
     // Velocidad del termostato
     _wireSlider('tempTauSlider', 'tempTauValue', v => {
-        _tempTau = v;
+        _world.thermal.tau = v;
     });
 
     // Color de ambiente por temperatura
@@ -582,11 +618,6 @@ function _initTemperatureTab() {
             // Restaurar color por defecto
             document.documentElement.style.setProperty('--ambient-temp-rgb', '5, 7, 14');
         }
-    });
-
-    // Ruptura de enlaces por calor
-    _wireCheck('tempBondBreakToggle', checked => {
-        _tempBondBreak = checked;
     });
 
     // 🔥 Disociación Térmica — Boltzmann P = exp(-De/kBT) por frame
@@ -601,223 +632,57 @@ function _initTemperatureTab() {
 
     // Temperatura del suelo
     _wireSlider('floorTempSlider', 'floorTempValue', v => {
-        _floorTemp = v;
+        _wall.floor.T = v; _syncWalls();
     }, v => `${v} K`);
 
     // Toggle independiente — el slider define la T, pero el toggle decide si irradia
-    _wireCheck('floorTempToggle',   checked => { _floorTempEnabled   = checked; });
-    _wireCheck('ceilingTempToggle', checked => { _ceilingTempEnabled = checked; });
-    _wireCheck('sphereTempToggle',  checked => { _sphereTempEnabled  = checked; });
+    // Encender una pared enciende también su superficie: sin ella no hay contacto
+    for (const [key, surface] of [['floor', 'floorToggle'], ['ceiling', 'ceilingToggle'], ['sphere', 'sphereToggle']])
+        _wireCheck(`${key}TempToggle`, checked => {
+            _wall[key].on = checked;
+            const el = document.getElementById(surface);
+            if (checked && el && !el.checked) { el.checked = true; el.dispatchEvent(new Event('change')); }
+            _syncWalls();
+        });
 
     // Temperatura del techo
     _wireSlider('ceilingTempSlider', 'ceilingTempValue', v => {
-        _ceilingTemp = v;
+        _wall.ceiling.T = v; _syncWalls();
     }, v => `${v} K`);
 
-    // Modo didáctico vs realista
-    _wire('tempModeDidactic', 'click', () => {
-        _tempMode = 'didactic';
-        document.getElementById('tempModeDidactic')?.classList.add('seg-btn--active');
-        document.getElementById('tempModeRealistic')?.classList.remove('seg-btn--active');
-        const desc = document.getElementById('tempModeDesc');
-        if (desc) desc.textContent = t('temperature.mode_didactic_desc');
-    });
-
-    _wire('tempModeRealistic', 'click', () => {
-        _tempMode = 'realistic';
-        document.getElementById('tempModeRealistic')?.classList.add('seg-btn--active');
-        document.getElementById('tempModeDidactic')?.classList.remove('seg-btn--active');
-        const desc = document.getElementById('tempModeDesc');
-        if (desc) desc.textContent = t('temperature.mode_realistic_desc');
-    });
+    document.getElementById('temp-hud')?.classList.toggle('hidden', !_tempEnabled);
 }
 
 
 // ── Sistema de temperatura — tick cada frame ────────────────────────────
 
-function _tickTemperature(dt) {
-    // ── Berendsen thermostat — convergencia suave ─────────────────────
-    // λ = sqrt(1 + (1/τ) × (T_target/T_actual - 1))
-    // Clamp λ a ±5% por frame para evitar explosiones
-    if (_tempCurrent > 0.1) {
-        const ratio    = _tempTarget / _tempCurrent;
-        const lambdaSq = 1 + (1 / Math.max(_tempTau, 1)) * (ratio - 1);
-        if (lambdaSq > 0) {
-            const lambda = Math.max(0.95, Math.min(1.05, Math.sqrt(lambdaSq)));
-            for (const atom of _world.atoms.values()) {
-                if (atom.frozen) continue;
-                atom.velocity.multiplyScalar(lambda);
-            }
-        }
-    }
-
-    // ── Agitación térmica — impulso Maxwell-Boltzmann ─────────────────
-    // IMPORTANTE: usar _tempTarget (el objetivo), NO _tempCurrent (medida)
-    // Si usamos _tempCurrent, el kick amplifica la T medida → feedback loop → millones de K
-    const k_B_sim = 8.617e-5; // eV/K
-    for (const atom of _world.atoms.values()) {
-        if (atom.frozen) continue;
-
-        const thermalV = Math.sqrt(2 * k_B_sim * _tempTarget / Math.max(atom.mass, 0.1));
-        const kick = thermalV * dt * 0.5;
-
-        atom.applyForce(new THREE.Vector3(
-            (Math.random() - 0.5) * kick * atom.mass,
-            (Math.random() - 0.5) * kick * atom.mass,
-            (Math.random() - 0.5) * kick * atom.mass,
-        ));
-
-        // ── Irradiación del suelo ─────────────────────────────────────
-        if (_floorTemp > 0 && _world.params.floorEnabled && _floorTempEnabled) {
-            const distToFloor = atom.position.y - _world.params.floorY;
-            const range = atom.radius * 6;
-            if (distToFloor < range) {
-                const influence = (1 - distToFloor / range) * 0.3;
-                _applyThermalForce(atom, _floorTemp, influence, dt);
-            }
-        }
-
-        // ── Irradiación del techo ─────────────────────────────────────
-        if (_ceilingTemp > 0 && _world.params.ceilingEnabled && _ceilingTempEnabled) {
-            const distToCeil = _world.params.ceilingY - atom.position.y;
-            const range = atom.radius * 6;
-            if (distToCeil < range) {
-                const influence = (1 - distToCeil / range) * 0.3;
-                _applyThermalForce(atom, _ceilingTemp, influence, dt);
-            }
-        }
-
-        // ── Polos de la esfera contenedora ────────────────────────────
-        if (_world.params.sphereEnabled && _sphereTempEnabled &&
-            (_sphereTopTemp > 0 || _sphereBottomTemp > 0)) {
-            const cy = _world.params.sphereCenterY;
-            const R  = _world.params.sphereRadius;
-            const dy = atom.position.y - cy;
-            // Pre-alloc: reutilizar vector temporal sin new()
-            _tmpSpherePos.set(0, cy, 0);
-            const distToSurface = R - atom.position.distanceTo(_tmpSpherePos);
-
-            if (distToSurface < R * 0.2 && distToSurface > 0) {
-                const surfaceInfluence = (1 - distToSurface / (R * 0.2)) * 0.25;
-                const normalizedY = Math.max(-1, Math.min(1, dy / R));
-                const t = normalizedY * 0.5 + 0.5;
-                const T_local = _sphereBottomTemp * (1 - t) + _sphereTopTemp * t;
-                if (T_local > 0) _applyThermalForce(atom, T_local, surfaceInfluence, dt);
-            }
-        }
-    }
-
-    // ── Medir temperatura real desde velocidades ──────────────────────
-    // Restamos la velocidad del centro de masa (movimiento coherente)
-    // para que la gravedad no se confunda con temperatura.
-    // T = solo la componente ALEATORIA (browniana) de la velocidad.
-    let totalEk = 0, count = 0;
-    const vCOM = new THREE.Vector3(); // velocidad del centro de masa
-    for (const atom of _world.atoms.values()) {
-        if (atom.frozen) continue;
-        vCOM.add(atom.velocity);
-        count++;
-    }
-    if (count > 0) {
-        vCOM.divideScalar(count); // velocidad media del sistema
-        for (const atom of _world.atoms.values()) {
-            if (atom.frozen) continue;
-            // Velocidad térmica = velocidad total - velocidad coherente
-            const vTherm = atom.velocity.clone().sub(vCOM);
-            totalEk += 0.5 * atom.mass * vTherm.lengthSq();
-        }
-        const T_raw = (2 / 3) * (totalEk / count) / k_B_sim;
-        const T_clamped = Math.min(T_raw, Math.max(_tempTarget * 10, 5000));
-
-        // EMA — suavizar la medición para evitar fluctuaciones por colisiones/kicks
-        // α=0.05: ventana efectiva de ~20 frames (~0.33s a 60fps)
-        // Sin esto: cada pico de Pauli o kick aleatorio aparece como spike de temperatura
-        const alpha = 0.05;
-        _tempCurrent = _tempCurrent * (1 - alpha) + T_clamped * alpha;
-    }
-
-    // Propagar temperatura medida al World — usada por _applyThermalDissociation (Boltzmann)
-    _world.setTemperature?.(_tempCurrent);
-
-    // ── Ruptura de enlaces por calor ──────────────────────────────────
-    // _tempBondBreak: heurística simple por estiramiento (legacy, mantener)
-    // thermalDissociation en World: Boltzmann físico real (nuevo)
-    if (_tempBondBreak && _tempCurrent > 500) {
-        for (const bond of _world.bonds.values()) {
-            if (bond.broken) continue;
-            const stretch = Math.abs(bond.stretch()) / bond.equilibriumLength;
-            const breakProb = stretch * _tempCurrent * 1e-6 * dt;
-            if (Math.random() < breakProb) {
-                bond._breakBond();
-            }
-        }
-    }
-
-    // Actualizar readouts
+// La física del calor está en Engine.js; aquí solo se muestra.
+let _uiTick = 0;
+function _tickTemperature() {
+    if (_uiTick++ % 6) return;          // ~10 veces por segundo basta para leer
     _updateTempReadouts();
-
-    // Color de ambiente
-    if (_tempColorEnabled) {
-        _updateAmbientColor(_tempCurrent);
-    }
-}
-
-/**
- * Aplica calor de una superficie como fuerza aleatoria (Maxwell-Boltzmann).
- * Usa applyForce en vez de modificar velocity directamente — así el integrador
- * resuelve todas las fuerzas juntas y Berendsen no compite frame a frame.
- */
-function _applyThermalForce(atom, targetT, influence, dt) {
-    if (influence <= 0 || targetT <= 0) return;
-    const k_B_sim = 8.617e-5;
-    // Velocidad objetivo a esa temperatura
-    const targetSpeed = Math.sqrt(2 * k_B_sim * targetT / Math.max(atom.mass, 0.1));
-    const currentSpeed = atom.velocity.length();
-    // Delta de velocidad necesario — escalado por influencia y dt
-    const dv = (targetSpeed - currentSpeed) * influence * dt * 30;
-    if (Math.abs(dv) < 0.0001) return;
-    // Dirección aleatoria (browniano) — no sesgamos el movimiento
-    const fx = (Math.random() - 0.5);
-    const fy = (Math.random() - 0.5);
-    const fz = (Math.random() - 0.5);
-    const len = Math.sqrt(fx*fx + fy*fy + fz*fz) || 1;
-    atom.applyForce(new THREE.Vector3(
-        (fx/len) * dv * atom.mass,
-        (fy/len) * dv * atom.mass,
-        (fz/len) * dv * atom.mass,
-    ));
+    if (_tempColorEnabled) _updateAmbientColor(_world.engine.temperature);
 }
 
 function _updateTempReadouts() {
-    // Panel readout
-    const elCurrent = document.getElementById('tempCurrentValue');
-    const elPhase   = document.getElementById('tempPhaseValue');
-    if (elCurrent) elCurrent.textContent = `${_tempCurrent.toFixed(0)} K`;
+    const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    const { temperature: T, pressure: P, time } = _world.engine;
+    set('tempCurrentValue', `${T.toFixed(0)} K`);
+    set('hudAmbientTemp',   `${T.toFixed(0)} K`);
+    set('hudFloorTemp',     _wall.floor.on   ? `${_wall.floor.T} K`   : '—');
+    set('hudCeilingTemp',   _wall.ceiling.on ? `${_wall.ceiling.T} K` : '—');
+    set('pressureValue',    P > 0 ? `${P >= 100 ? P.toFixed(0) : P.toFixed(1)} atm` : '—');
+    set('simTimeValue',     time >= 1000 ? `${(time / 1000).toFixed(1)} ps` : `${time.toFixed(0)} fs`);
 
-    // Fase del primer átomo (o genérica)
-    if (elPhase && _world.atoms.size > 0) {
-        const firstAtom = _world.atoms.values().next().value;
-        const phase = firstAtom?.phaseAt?.(_tempCurrent) ?? '—';
-        elPhase.textContent = phase;
-
-        // Color de la fase
-        const colors = { solid: '#88ccff', liquid: '#4fc3f7', gas: '#ff9933', plasma: '#ff4444' };
-        elPhase.style.color = colors[phase] ?? 'var(--text-dim)';
-    }
-
-    // HUD flotante
-    const hudAmb   = document.getElementById('hudAmbientTemp');
-    const hudPhase = document.getElementById('hudPhase');
-    const hudFloor = document.getElementById('hudFloorTemp');
-    const hudCeil  = document.getElementById('hudCeilingTemp');
-
-    if (hudAmb)   hudAmb.textContent   = `${_tempCurrent.toFixed(0)} K`;
-    if (hudFloor) hudFloor.textContent = _floorTemp > 0 ? `${_floorTemp} K` : '— K';
-    if (hudCeil)  hudCeil.textContent  = _ceilingTemp > 0 ? `${_ceilingTemp} K` : '— K';
-    if (hudPhase && _world.atoms.size > 0) {
-        const firstAtom = _world.atoms.values().next().value;
-        hudPhase.textContent = firstAtom?.phaseAt?.(_tempCurrent) ?? '—';
-    }
+    // La fase solo se sabe de un elemento puro: el oxígeno del agua no es gas
+    let sym = null, pure = _world.atoms.size > 0;
+    for (const a of _world.atoms.values()) { sym ??= a; if (a.symbol !== sym.symbol) { pure = false; break; } }
+    const phase = pure ? (sym.phaseAt?.(T) ?? '—') : '—';
+    set('tempPhaseValue', phase);
+    set('hudPhase', phase);
+    const colors = { solid: '#88ccff', liquid: '#4fc3f7', gas: '#ff9933', plasma: '#ff4444' };
+    const el = document.getElementById('tempPhaseValue');
+    if (el) el.style.color = colors[phase] ?? 'var(--text-dim)';
 }
 
 /**

@@ -4,7 +4,7 @@
  * Cristales disponibles:
  *   - NaCl (iónico, cúbico simple alternado)
  *   - BCC  (hierro, cúbico centrado en el cuerpo)
- *   - FCC  (diamante, cúbico centrado en las caras)
+ *   - Diamante (red cúbica de diamante, 4 vecinos)
  *   - Hielo Ih (hexagonal, con puentes de hidrógeno)
  *
  * Todas las distancias en pm (= wu del simulador).
@@ -71,7 +71,7 @@ export class CrystalFactory {
                     const a = grid[`${x},${y},${z}`];
                     for (const [dx, dy, dz] of [[1,0,0],[0,1,0],[0,0,1]]) {
                         const b = grid[`${x+dx},${y+dy},${z+dz}`];
-                        if (b) this._world.addBond(a, b, { type: 'ionic' });
+                        if (b) this._world.addBond(a, b, { type: 'ionic', lattice: true, equilibrium: a.position.distanceTo(b.position) });
                     }
                 }
             }
@@ -143,7 +143,7 @@ export class CrystalFactory {
                         [0,0,1],[1,0,1],[0,1,1],[1,1,1]
                     ]) {
                         const cor = corners[`${x+dx},${y+dy},${z+dz}`];
-                        if (cor) this._world.addBond(cen, cor, { type: 'metallic' });
+                        if (cor) this._world.addBond(cen, cor, { type: 'metallic', lattice: true, equilibrium: cen.position.distanceTo(cor.position) });
                     }
                 }
             }
@@ -157,80 +157,42 @@ export class CrystalFactory {
     }
 
     // ═══════════════════════════════════════════════════════════════════════
-    //  FCC — Diamante (cúbico centrado en las caras)
+    //  Diamante
     // ═══════════════════════════════════════════════════════════════════════
 
     /**
-     * @param {number} size
-     * @param {string} element — default 'C'
-     * @returns {Promise<Atom[]>}
+     * Diamante: red cúbica de diamante. Cada carbono con 4 vecinos a 154 pm y
+     * 109.5° — por eso es tan duro. (Una FCC pondría 12 vecinos.)
+     * @param {number} size — lado en medias celdas de 357 pm
      */
-    async generateFCC(size = 3, element = 'C') {
-        // d(C-C) en diamante = 154 pm
-        const spacing = 154;
-        const off = -(size - 1) * spacing / 2;
-        const atoms = [];
-        const allPositions = []; // para conectar por distancia
-
+    async generateDiamond(size = 3) {
+        const a = 356.7, q = a / 4, N = size * 2;         // todo cae en múltiplos de a/4
+        const off = N * q / 2;
         const prevAuto = this._world.params.autoBond;
         this._world.params.autoBond = false;
-
-        for (let x = 0; x < size; x++) {
-            for (let y = 0; y < size; y++) {
-                for (let z = 0; z < size; z++) {
-                    // Átomo base
-                    const base = {
-                        x: off + x * spacing,
-                        y: off + y * spacing,
-                        z: off + z * spacing,
-                    };
-                    const a0 = await this._world.addAtom(element, base, { frozen: true });
-                    atoms.push(a0);
-
-                    // Átomos de cara (3 por celda, compartidos)
-                    const faces = [
-                        [spacing / 2, spacing / 2, 0],
-                        [spacing / 2, 0, spacing / 2],
-                        [0, spacing / 2, spacing / 2],
-                    ];
-                    for (const [dx, dy, dz] of faces) {
-                        if ((dx > 0 && x === size - 1) ||
-                            (dy > 0 && y === size - 1) ||
-                            (dz > 0 && z === size - 1)) continue;
-                        const fp = {
-                            x: base.x + dx,
-                            y: base.y + dy,
-                            z: base.z + dz,
-                        };
-                        const a = await this._world.addAtom(element, fp, { frozen: true });
-                        atoms.push(a);
-                    }
-                }
+        const base = [[0,0,0],[2,2,0],[2,0,2],[0,2,2],[1,1,1],[3,3,1],[3,1,3],[1,3,3]];
+        const atoms = [], at = new Map();
+        for (let x = 0; x <= N; x += 4) for (let y = 0; y <= N; y += 4) for (let z = 0; z <= N; z += 4)
+            for (const [i, j, k] of base) {
+                const p = [x + i, y + j, z + k];
+                if (Math.max(...p) > N) continue;
+                const atom = await this._world.addAtom('C', {
+                    x: p[0] * q - off, y: p[1] * q - off, z: p[2] * q - off,
+                }, { frozen: true });
+                atoms.push(atom); at.set(p.join(), { atom, p });
             }
-        }
-
-        // Conectar vecinos más cercanos por distancia real
-        this._connectByDistance(atoms, spacing * 1.15);
-
+        for (const { atom, p } of at.values())
+            for (const d of [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]]) {
+                const o = at.get([p[0] + d[0], p[1] + d[1], p[2] + d[2]].join());
+                if (o && !(p[0] & 1))                      // cada enlace una vez: de la red par a la impar
+                    this._world.addBond(atom, o.atom, { lattice: true, equilibrium: atom.position.distanceTo(o.atom.position) });
+            }
         this._world.params.autoBond = prevAuto;
         this._freezeAll(atoms);
-
-        console.log(`[CrystalFactory] 💎 FCC ${element} ${size}³ — ${atoms.length} átomos`);
+        console.log(`[CrystalFactory] 💎 Diamante ${size} — ${atoms.length} átomos`);
         return atoms;
     }
 
-    // ═══════════════════════════════════════════════════════════════════════
-    //  Hielo Ih — red hexagonal con puentes de hidrógeno
-    // ═══════════════════════════════════════════════════════════════════════
-
-    /**
-     * Red hexagonal P6₃/mmc del hielo Ih.
-     * 4 oxígenos por celda unitaria, cada O con 2H covalentes
-     * y 2 puentes de hidrógeno (reglas Bernal-Fowler).
-     *
-     * @param {number} size — repeticiones de celda
-     * @returns {Promise<Atom[]>}
-     */
     async generateIce(size = 2) {
         const d_OH = 96;     // pm — enlace covalente O-H
         const d_OO = 276;    // pm — distancia O···O total
@@ -352,20 +314,17 @@ export class CrystalFactory {
     //  Helpers
     // ═══════════════════════════════════════════════════════════════════════
 
-    /** Conectar átomos por distancia — para FCC donde la grid es compleja */
-    _connectByDistance(atoms, maxDist) {
-        for (let i = 0; i < atoms.length; i++) {
-            for (let j = i + 1; j < atoms.length; j++) {
-                const d = atoms[i].position.distanceTo(atoms[j].position);
-                if (d < maxDist && d > 1) {
-                    this._world.addBond(atoms[i], atoms[j]);
-                }
-            }
-        }
+    /** Un cristal grande no debe nacer atravesando el piso */
+    _liftAboveFloor(atoms) {
+        const floor = (this._world.params.floorY ?? -500) + 20;
+        let low = Infinity;
+        for (const a of atoms) low = Math.min(low, a.position.y - a.radius);
+        if (low < floor) for (const a of atoms) a.position.y += floor - low;
     }
 
     /** Congelar todos los átomos del cristal */
     _freezeAll(atoms) {
+        this._liftAboveFloor(atoms);
         for (const atom of atoms) {
             atom.frozen = true;
             atom.velocity.set(0, 0, 0);

@@ -27,6 +27,8 @@ import * as THREE from 'three';
 import { Atom } from './Atom.js';
 import { Bond } from './Bond.js';
 import { ElementLoader } from '../data/ElementLoader.js';
+import { Engine }        from '../physics/Engine.js';
+import { bondData }      from '../physics/BondData.js';
 
 // ── Constantes ─────────────────────────────────────────────────────────────
 
@@ -36,7 +38,7 @@ const GRID_CELL_SIZE = 400;  // pm = wu — celda de ~4Å
 
 // Factor de overlap para detección de bond: si dist < (rA + rB) * factor → bond
 // El umbral es dinámico por elemento — no hay tope fijo en wu
-const BOND_OVERLAP_FACTOR = 1.15;
+const BOND_OVERLAP_FACTOR = 1.25;
 
 // Gravedad real en wu/s² — a escala atómica es imperceptible sin multiplicador
 // g = 9.807e12 wu/s² (valor real con 1wu=1pm)
@@ -44,14 +46,15 @@ const BOND_OVERLAP_FACTOR = 1.15;
 const G_REAL = 9.807e12;
 const DEFAULT_GRAVITY_MULTIPLIER = 0;  // OFF por defecto — honesto: a esta escala no se siente
 
-// Amortiguamiento global de velocidad (air friction)
-const DEFAULT_DAMPING = 0.98;
+// Fricción del aire: 1 = ninguna. En la realidad los átomos no la tienen; el calor
+// se intercambia con el baño térmico o con las paredes (ver Engine.js)
+const DEFAULT_DAMPING = 1.0;
 
 // Piso del mundo
 const FLOOR_Y = -500;               // pm = wu
 
-// Coeficiente de rebote en el piso
-const DEFAULT_RESTITUTION = 0.3;
+// Rebote: 1 = elástico, no se pierde energía al chocar
+const DEFAULT_RESTITUTION = 1.0;
 
 // ── SpatialHashGrid ────────────────────────────────────────────────────────
 
@@ -156,35 +159,39 @@ export class World {
             autoBond:         true,       // detección automática de bonds
             thermalDissociation: false,   // 🔥 romper bonds por energía cinética (kBT > De)
             metathesisEnabled:   false,   // ⚗️ intercambio A-B + C-D → A-C + B-D
-            pauliStrength:    500.0,      // fuerza cuadrática — calibrada para integrador dt-based
-            pauliFactor:      2.0,        // exponente: 2=cuadrático (suave pero firme)
+            pauliStrength:    500.0,      // repulsión de contacto; 500 = real
             gravityMultiplier: DEFAULT_GRAVITY_MULTIPLIER,
 
-            // Lennard-Jones (Van der Waals) — atracción intermolecular
-            ljEnabled:        false,      // OFF por defecto — toggle en panel Física
-            ljStrength:       0.02,       // escala global (0-1)
-            ljCutoff:         800,        // pm — radio de corte
+            // Van der Waals: atracción entre moléculas. 1 = real
+            ljEnabled:        true,
+            ljStrength:       1.0,
+            bondStiffnessMultiplier: 1.0,  // energía de los enlaces. 1 = real
+            fsPerSecond:      100,         // cámara lenta: fs simulados por segundo visto
 
-            // Fuerzas angulares — geometría VSEPR emergente por potencial armónico angular
-            // ON por defecto — reemplaza XPBD con física real (gradiente de energía angular)
+            // Caja: paredes laterales. Con piso y techo forma un recipiente cerrado
+            boxEnabled:       false,
+            boxHalf:          1000,        // wu — mitad del ancho
+
+            // Fuerzas angulares — geometría VSEPR por potencial armónico
             bondAnglesEnabled: true,
-            bondAngleStrength: 0.5,       // 0-1 — escala k_theta = strength * 800
+            bondAngleStrength: 0.5,       // 0.5 = rigidez del agua real (4.5 eV/rad²)
 
             // Techo — plano superior que confina átomos
             ceilingEnabled:     false,
             ceilingY:           1500,      // wu (15 × 100, misma escala visual que el slider)
-            ceilingRestitution: 0.6,
+            ceilingRestitution: 1.0,
 
             // Esfera recipiente — confina átomos dentro de un radio
             sphereEnabled:      false,
             sphereRadius:       2000,      // wu
             sphereCenterY:      0,         // wu
-            sphereRestitution:  0.6,
+            sphereRestitution:  1.0,
         };
 
-        // Cache de moléculas para LJ — evita comparar átomos de la misma molécula
-        this._ljMoleculeCache = null;
-        this._ljCacheDirty    = true;
+        // Calor: el baño rodea a todos los átomos; las paredes calientan al contacto.
+        // Si alguna pared tiene temperatura, el baño se retira: manda el recipiente.
+        this.thermal = { bath: true, T: 300, tau: 60, floor: null, ceiling: null, sphere: null };
+        this.engine  = new Engine();
 
         // Estado
         this._running = false;
@@ -359,7 +366,7 @@ export class World {
         // 🎧 Flash sonoro — resolución armónica (LSM)
         if (this._onBondCreated) this._onBondCreated(atomA, atomB);
 
-        this._ljCacheDirty = true;
+        this.engine.dirty = true;
         this._recomputeMoleculeCount();
         return bond;
     }
@@ -387,7 +394,7 @@ export class World {
         this.scene.remove(bond.mesh);
         bond.dispose();
         this.bonds.delete(bondId);
-        this._ljCacheDirty = true;
+        this.engine.dirty = true;
         this._recomputeMoleculeCount();
     }
 
@@ -411,32 +418,19 @@ export class World {
         // 1. Reconstruir grid espacial
         this._rebuildGrid();
 
-        // 2. Aplicar fuerzas externas (gravedad, Pauli)
-        this._applyExternalForces();
-
-        // 2b. Lennard-Jones (Van der Waals) — atracción/repulsión intermolecular
-        if (this.params.ljEnabled) this._applyLennardJones();
-
-        // 3. Aplicar fuerzas de bonds + tick de bond_progress
-        this._applyBondForces(dt);
-
-        // 3b. Fuerzas angulares — geometría VSEPR emergente por potencial armónico puro.
-        // Corre ANTES de integrate para que todas las fuerzas se acumulen juntas.
-        if (this.params.bondAnglesEnabled) this._applyAngularForces(dt);
-
-        // 4. Integrar física
-        this._integrate(dt);
+        // 2. Física: fuerzas, integración, paredes y calor (src/physics/Engine.js)
+        const e = this.engine, t0 = e.time;
+        e.fsPerSecond = this.params.fsPerSecond;
+        for (const bond of this.bonds.values()) bond.tick(dt);   // progress visual y muerte
+        e.step(this.atoms, this.bonds, dt, this._environment());
+        this._dtFs = e.time - t0;
+        this._temperature = e.temperature;
 
         // 4d. Relajación continua de pelitos — solo visual (orienta la jaula VSEPR)
         this._relaxPelitoOrientations();
         // Después de que los átomos se estabilicen, re-orientar los pelitos
         // para alinearlos con la posición real del vecino (no la del frame del bond)
         this._processDelayedAlignments();
-
-        // 5. Resolver colisiones con superficies
-        this._resolveFloor();
-        this._resolveCeiling();
-        this._resolveSphere();
 
         // 6. Detección automática de bonds
         if (this.params.autoBond) this._detectBonds();
@@ -548,265 +542,51 @@ export class World {
         }
     }
 
-    _applyExternalForces() {
-        // g_effective = g_real * multiplier — por defecto 0 (imperceptible a escala atómica)
-        const gEff = this.params.gravityEnabled
-            ? -this.params.gravity * this.params.gravityMultiplier
-            : 0;
-        const gravVec = new THREE.Vector3(0, gEff, 0);
-
-        for (const atom of this.atoms.values()) {
-            if (atom.frozen) continue;
-
-            // Gravedad: F = m * g
-            if (this.params.gravityEnabled) {
-                atom.applyForce(gravVec.clone().multiplyScalar(atom.mass));
-            }
-
-            // Amortiguamiento de velocidad (air friction)
-            atom.velocity.multiplyScalar(this.params.damping);
-
-            // Repulsión de Pauli con vecinos cercanos
-            if (this.params.pauliEnabled) {
-                this._applyPauli(atom);
-            }
+    /** Traduce los controles al lenguaje del motor físico (ver Engine.js) */
+    _environment() {
+        const p = this.params, h = this.thermal, per = 1 / (p.fsPerSecond * p.fsPerSecond);
+        const hot = (p.floorEnabled && h.floor !== null) || (p.ceilingEnabled && h.ceiling !== null)
+                 || (p.sphereEnabled && h.sphere !== null);
+        const env = {
+            gravity:       p.gravityEnabled ? p.gravity * p.gravityMultiplier * per : 0,
+            repulsion:     p.pauliEnabled ? p.pauliStrength / 500 : 0,
+            attraction:    p.ljEnabled ? p.ljStrength : 0,
+            bondStrength:  p.bondStiffnessMultiplier,
+            angleStrength: p.bondAnglesEnabled ? p.bondAngleStrength : 0,
+            bathT:         h.bath && !hot ? h.T : null,
+            bathTau:       h.tau * 5,                                   // fs
+            startT:        h.bath ? h.T : 300,
+            drag:          p.damping < 1 ? -Math.log(p.damping) * 60 / p.fsPerSecond : 0,
+            floor:         p.floorEnabled   ? { y: p.floorY,   T: h.floor,   e: p.restitution }        : null,
+            ceiling:       p.ceilingEnabled ? { y: p.ceilingY, T: h.ceiling, e: p.ceilingRestitution } : null,
+            box:           p.boxEnabled     ? { half: p.boxHalf, e: 1 }                                : null,
+            sphere:        p.sphereEnabled  ? { y: p.sphereCenterY, R: p.sphereRadius, T: h.sphere, e: p.sphereRestitution } : null,
+            autoBond:      p.autoBond,
+            canPair:       (a, b) => this._canBond(a, b),
+            pairEnergy:    (a, b) => bondData(a, b).eV,
+            wallArea:      0,
+        };
+        if (this._angleSeen !== env.angleStrength || this._autoSeen !== p.autoBond) {
+            this._angleSeen = env.angleStrength; this._autoSeen = p.autoBond;
+            this.engine.dirty = true;
         }
+        // Presión: solo tiene sentido en un recipiente cerrado
+        const s = this._atomSize();
+        if (p.sphereEnabled) env.wallArea = 4 * Math.PI * Math.max(p.sphereRadius - s, 1) ** 2;
+        else if (p.boxEnabled && p.floorEnabled && p.ceilingEnabled) {
+            const L = Math.max(2 * (p.boxHalf - s), 1), H = Math.max(p.ceilingY - p.floorY - 2 * s, 1);
+            env.wallArea = 2 * L * L + 4 * L * H;
+        }
+        return env;
     }
 
-    _applyPauli(atom) {
-        const nearby = this.grid.getNearby(atom.position);
-        for (const other of nearby) {
-            if (other.id === atom.id) continue;
-
-            // Excluir pares enlazados — el potencial de Morse maneja su interacción.
-            // Pauli es exclusivamente para contactos no-enlazados (van der Waals).
-            // Sin esto: todos los bonds aromáticos (C-C 140pm < threshold 154pm)
-            // y cualquier H en geometría apretada reciben repulsión masiva.
-            let bonded = false;
-            for (const b of atom.bonds) {
-                if (b.atomA === other || b.atomB === other) { bonded = true; break; }
-            }
-            if (bonded) continue;
-
-            const ab   = new THREE.Vector3().subVectors(atom.position, other.position);
-            const dist = ab.length();
-            if (dist < 0.1) continue;
-
-            const minDist = atom.radius + other.radius;
-            if (dist < minDist) {
-                const overlap  = minDist - dist;
-                const forceMag = this.params.pauliStrength
-                               * Math.pow(overlap, this.params.pauliFactor)
-                               / minDist;
-                const force    = ab.normalize().multiplyScalar(forceMag);
-                atom.applyForce(force);
-            }
-        }
-    }
-
-    // ── Lennard-Jones (Van der Waals) ──────────────────────────────────────
-    //
-    // Fuerza intermolecular: atracción a larga distancia, repulsión a corta.
-    // F = 24ε/r × [2(σ/r)¹² - (σ/r)⁶]
-    // Solo entre átomos de DIFERENTES moléculas (LJ es intermolecular).
-    // Usa SpatialHashGrid para O(N) en lugar de O(N²).
-
-    _applyLennardJones() {
-        const atoms = [...this.atoms.values()];
-        if (atoms.length < 2) return;
-
-        // Reconstruir cache de moléculas si está sucio
-        if (this._ljCacheDirty) {
-            this._buildMoleculeCache(atoms);
-            this._ljCacheDirty = false;
-        }
-
-        const cutoff   = this.params.ljCutoff;
-        const strength = this.params.ljStrength;
-        const processed = new Set();
-        const _delta = new THREE.Vector3();
-
-        for (const a of atoms) {
-            if (a.frozen) continue;
-            const nearby = this.grid.getNearby(a.position);
-
-            for (const b of nearby) {
-                if (a.id >= b.id) continue;           // evitar duplicados
-                if (a.frozen && b.frozen) continue;
-
-                // Clave única por par
-                const pairKey = a.id < b.id ? `${a.id}-${b.id}` : `${b.id}-${a.id}`;
-                if (processed.has(pairKey)) continue;
-                processed.add(pairKey);
-
-                // Skip misma molécula — LJ es solo intermolecular
-                if (this._sameMolecule(a, b)) continue;
-
-                _delta.subVectors(b.position, a.position);
-                const r = _delta.length();
-                if (r > cutoff || r < 1) continue;
-
-                // Parámetros LJ combinados (Lorentz-Berthelot)
-                const sigma   = this._ljSigma(a, b);
-                const epsilon = this._ljEpsilon(a, b);
-
-                // F = 24ε/r × [2(σ/r)¹² - (σ/r)⁶]
-                const sr  = sigma / r;
-                const sr6 = sr * sr * sr * sr * sr * sr;
-                const sr12 = sr6 * sr6;
-                const forceMag = (24 * epsilon / r) * (2 * sr12 - sr6) * strength;
-
-                // Escalar para integrador dt-based (mismo factor que Pauli)
-                const force = _delta.normalize().multiplyScalar(forceMag * 500);
-
-                if (!a.frozen) a.applyForce(force);
-                if (!b.frozen) b.applyForce(force.clone().negate());
-            }
-        }
-    }
-
-    /** σ combinado = media aritmética de radios VdW */
-    _ljSigma(a, b) {
-        const rA = a.elementData?.atomic_structure?.vanderwaals_radius_pm
-                 ?? a.radius * 2.5;
-        const rB = b.elementData?.atomic_structure?.vanderwaals_radius_pm
-                 ?? b.radius * 2.5;
-        return (rA + rB) / 2;
-    }
-
-    /** ε combinado = media geométrica (estimación por polarizabilidad) */
-    _ljEpsilon(a, b) {
-        // Estimación simple: εAB = sqrt(εA × εB)
-        // ε ∝ polarizabilidad ∝ Z × 0.01 (muy simplificado)
-        const zA = a.elementData?.identity?.number ?? 1;
-        const zB = b.elementData?.identity?.number ?? 1;
-        return Math.sqrt(zA * zB) * 0.0001;
-    }
-
-    /** Construir cache de moléculas por BFS */
-    _buildMoleculeCache(atoms) {
-        this._ljMoleculeCache = new Map(); // atomId → moleculeId
-        const visited = new Set();
-        let molId = 0;
-
-        for (const atom of atoms) {
-            if (visited.has(atom.id)) continue;
-            const queue = [atom];
-            visited.add(atom.id);
-            while (queue.length > 0) {
-                const current = queue.shift();
-                this._ljMoleculeCache.set(current.id, molId);
-                for (const bond of current.bonds) {
-                    const nb = bond.atomA.id === current.id ? bond.atomB : bond.atomA;
-                    if (!visited.has(nb.id)) {
-                        visited.add(nb.id);
-                        queue.push(nb);
-                    }
-                }
-            }
-            molId++;
-        }
-    }
-
-    /** ¿Pertenecen al mismo cluster de bonds? */
-    _sameMolecule(a, b) {
-        if (!this._ljMoleculeCache) return false;
-        const mA = this._ljMoleculeCache.get(a.id);
-        const mB = this._ljMoleculeCache.get(b.id);
-        return mA !== undefined && mA === mB;
-    }
-
-    // ── Angular Bending Potential ─────────────────────────────────────────
-    //
-    // Geometría emergente basada en fuerzas puras (Éter / Gemini).
-    // Reemplaza XPBD: en vez de teletransportar posiciones, calcula el
-    // gradiente de energía angular y lo aplica como fuerza física real.
-    // El integrador de Euler produce la geometría VSEPR correcta de forma
-    // natural — sin patches, sin condiciones especiales por molécula.
-    //
-    // F = -k_θ * (θ - θ₀) / len  → perpendicular al enlace, en el plano A1-C-A2
-    // Tercera ley de Newton: el átomo central absorbe -( f1 + f2 )
-
-    _applyAngularForces(dt) {
-        const k_global = this.params.bondAngleStrength * 500;
-
-        for (const atom of this.atoms.values()) {
-            if (atom.frozen || atom.bonds.size < 2) continue;
-
-            const bonds = [...atom.bonds];
-            const idealDeg = atom.elementData?.reactivity?.ideal_bond_angle
-                          ?? this._idealAngle(bonds.length, atom);
-            const idealRad = idealDeg * (Math.PI / 180);
-
-            for (let i = 0; i < bonds.length; i++) {
-                for (let j = i + 1; j < bonds.length; j++) {
-                    const b1 = bonds[i];
-                    const b2 = bonds[j];
-                    if (b1.progress < 0.5 || b2.progress < 0.5) continue;
-
-                    const a1 = b1.atomA.id === atom.id ? b1.atomB : b1.atomA;
-                    const a2 = b2.atomA.id === atom.id ? b2.atomB : b2.atomA;
-
-                    const r1 = new THREE.Vector3().subVectors(a1.position, atom.position);
-                    const r2 = new THREE.Vector3().subVectors(a2.position, atom.position);
-                    const len1 = r1.length();
-                    const len2 = r2.length();
-
-                    // 🛑 Seguridad: evitar división por cero en colisiones/vibraciones rápidas
-                    if (len1 < 5 || len2 < 5) continue;
-
-                    const d1 = r1.clone().divideScalar(len1);
-                    const d2 = r2.clone().divideScalar(len2);
-                    const dot = Math.max(-1, Math.min(1, d1.dot(d2)));
-
-                    if (bonds.length === 6 && dot < -0.7) continue;
-
-                    const currentRad = Math.acos(dot);
-                    const diff = currentRad - idealRad;
-                    if (Math.abs(diff) < 0.01) continue;
-
-                    const normal = new THREE.Vector3().crossVectors(d1, d2);
-                    if (normal.lengthSq() < 0.0001) continue;
-                    normal.normalize();
-
-                    const f1Dir = new THREE.Vector3().crossVectors(d1, normal).normalize();
-                    const f2Dir = new THREE.Vector3().crossVectors(normal, d2).normalize();
-
-                    // Escalar por bond_energy_ev del elemento central — bonds fuertes
-                    // resisten más la deformación angular (emerge de los datos reales)
-                    const bondEnergyScl = atom.elementData?.reactivity?.bond_energy_ev ?? 1.0;
-                    const forceMag = -k_global * bondEnergyScl * diff;
-
-                    // Normalizar por dt*60: calibrado para 60fps, estable a cualquier framerate
-                    const f1 = f1Dir.multiplyScalar((forceMag / len1) * dt * 60);
-                    const f2 = f2Dir.multiplyScalar((forceMag / len2) * dt * 60);
-                    const fC = new THREE.Vector3().addVectors(f1, f2).negate();
-
-                    if (!a1.frozen)   a1.applyForce(f1);
-                    if (!a2.frozen)   a2.applyForce(f2);
-                    if (!atom.frozen) atom.applyForce(fC);
-                }
-            }
-        }
-    }
-
-    /** Ángulo ideal VSEPR — fallback cuando elementData.reactivity.ideal_bond_angle no existe */
-    _idealAngle(n, atom) {
-        // Overrides por pares solitarios (lone pairs empujan ángulos hacia abajo)
-        if (atom) {
-            const sym = atom.symbol;
-            if (sym === 'O' && n === 2) return 104.5;
-            if (sym === 'N' && n === 3) return 107;
-            if (sym === 'S' && n === 2) return 104.5;
-        }
-        switch (n) {
-            case 2: return 180;
-            case 3: return 120;
-            case 4: return 109.5;
-            case 5: return 90;
-            case 6: return 90;
-            default: return 120;
-        }
+    /** Radio medio de los átomos: el centro de un átomo no llega a la pared */
+    _atomSize() {
+        if (this._sizeOf === this.atoms.size) return this._size;
+        let s = 0;
+        for (const a of this.atoms.values()) s += a.radius;
+        this._sizeOf = this.atoms.size;
+        return this._size = this.atoms.size ? s / this.atoms.size : 0;
     }
 
     // ── Orientación de pelitos (Step 1) — corre en AMBOS modos ───────────
@@ -917,107 +697,17 @@ export class World {
         }
     }
 
-    _applyBondForces(dt) {
-        for (const bond of this.bonds.values()) {
-            // tick(): avanza bond_progress y detecta muerte real del enlace (Bond v3)
-            bond.tick(dt);
-            bond.applyForces();
-        }
-    }
-
-    _integrate(dt) {
-        for (const atom of this.atoms.values()) {
-            atom.integrate(dt);
-        }
-    }
-
-    _resolveFloor() {
-        if (!this.params.floorEnabled) return;
-
-        for (const atom of this.atoms.values()) {
-            if (atom.frozen) continue;
-            const floorContact = this.params.floorY + atom.radius;
-            if (atom.position.y < floorContact) {
-                atom.position.y = floorContact;
-                // Rebote
-                if (atom.velocity.y < 0) {
-                    atom.velocity.y *= -this.params.restitution;
-                    // Fricción lateral en el piso
-                    atom.velocity.x *= 0.85;
-                    atom.velocity.z *= 0.85;
-                }
-            }
-        }
-    }
-
-    _resolveCeiling() {
-        if (!this.params.ceilingEnabled) return;
-
-        for (const atom of this.atoms.values()) {
-            if (atom.frozen) continue;
-            const ceilContact = this.params.ceilingY - atom.radius;
-            if (atom.position.y > ceilContact) {
-                atom.position.y = ceilContact;
-                if (atom.velocity.y > 0) {
-                    atom.velocity.y *= -this.params.ceilingRestitution;
-                    atom.velocity.x *= 0.85;
-                    atom.velocity.z *= 0.85;
-                }
-            }
-        }
-    }
-
-    _resolveSphere() {
-        if (!this.params.sphereEnabled) return;
-
-        const cx = 0;
-        const cy = this.params.sphereCenterY;
-        const cz = 0;
-        const R  = this.params.sphereRadius;
-
-        for (const atom of this.atoms.values()) {
-            if (atom.frozen) continue;
-            const limit = R - atom.radius;
-            if (limit <= 0) continue;
-
-            const dx = atom.position.x - cx;
-            const dy = atom.position.y - cy;
-            const dz = atom.position.z - cz;
-            const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-
-            if (dist > limit) {
-                // Empujar hacia adentro — sobre la superficie de la esfera
-                const nx = dx / dist;
-                const ny = dy / dist;
-                const nz = dz / dist;
-                atom.position.x = cx + nx * limit;
-                atom.position.y = cy + ny * limit;
-                atom.position.z = cz + nz * limit;
-
-                // Rebote: reflejar componente radial de la velocidad
-                const vDot = atom.velocity.x * nx + atom.velocity.y * ny + atom.velocity.z * nz;
-                if (vDot > 0) {
-                    const bounce = -(1 + this.params.sphereRestitution) * vDot;
-                    atom.velocity.x += nx * bounce;
-                    atom.velocity.y += ny * bounce;
-                    atom.velocity.z += nz * bounce;
-                }
-            }
-        }
-    }
-
     // ── Disociación Térmica ────────────────────────────────────────────────
     //
-    // Cada frame, cada bond tiene probabilidad P = exp(-De/kBT) de romperse.
-    // No reemplaza Morse — es un check adicional que modela la química térmica.
-    // kBT viene de PhysicsPanel vía setTemperature().
+    // Además de romperse por estiramiento, cada enlace intenta soltarse al ritmo de
+    // su vibración con probabilidad exp(−De/kBT). No depende de los FPS.
 
     _applyThermalDissociation() {
         const kB  = 8.617e-5; // eV/K
         const kBT = kB * (this._temperature ?? 300);
 
         for (const bond of this.bonds.values()) {
-            if (bond.checkThermalDissociation(kBT)) {
+            if (bond.checkThermalDissociation(kBT, this._dtFs)) {
                 bond.targetProgress = 0;
                 console.log(`[World] 🔥 Disociación térmica: ${bond.atomA.symbol}-${bond.atomB.symbol} (T=${(this._temperature ?? 300).toFixed(0)}K)`);
             }
@@ -1101,6 +791,10 @@ export class World {
             const nearby = this.grid.getNearby(atom.position);
             for (const other of nearby) {
                 if (other.id <= atom.id) continue;   // evitar duplicados
+                // Lo más barato primero: casi todos los pares están lejos
+                const minDist = (atom.radius + other.radius) * BOND_OVERLAP_FACTOR;
+                const dist    = atom.position.distanceTo(other.position);
+                if (dist >= minDist) continue;
                 const canB = other.hasFreePelitos?.() ?? other.canBond();
                 if (!canB) continue;
                 if (this._bondExists(atom, other)) continue;
@@ -1108,16 +802,9 @@ export class World {
                 // Filtro de afinidad química — ¿estos dos elementos PUEDEN enlazarse?
                 if (!this._canBond(atom, other)) continue;
 
-                const dist    = atom.position.distanceTo(other.position);
-                // Distancia de enlace = suma de radios covalentes × factor de solapamiento
-                // No hay tope fijo — cada par de elementos tiene su propia distancia
-                const minDist = (atom.radius + other.radius) * BOND_OVERLAP_FACTOR;
-
-                if (dist < minDist) {
-                    const type = this._detectBondType(atom, other);
-                    this.addBond(atom, other, { type });
-                    console.log(`[World] 🔗 Bond auto-detectado: ${atom.symbol}—${other.symbol} (${type}) dist: ${dist.toFixed(1)}wu | umbral: ${minDist.toFixed(1)}wu`);
-                }
+                const type = this._detectBondType(atom, other);
+                this.addBond(atom, other, { type });
+                console.log(`[World] 🔗 Bond auto-detectado: ${atom.symbol}—${other.symbol} (${type}) dist: ${dist.toFixed(1)}wu | umbral: ${minDist.toFixed(1)}wu`);
             }
         }
     }
@@ -1223,12 +910,8 @@ export class World {
      * ¿Ya existe un bond entre estos dos átomos?
      */
     _bondExists(atomA, atomB) {
-        for (const bond of this.bonds.values()) {
-            if ((bond.atomA.id === atomA.id && bond.atomB.id === atomB.id) ||
-                (bond.atomA.id === atomB.id && bond.atomB.id === atomA.id)) {
-                return true;
-            }
-        }
+        // Solo los enlaces de este átomo (máx ~12), no los de todo el mundo
+        for (const b of atomA.bonds) if (b.atomA === atomB || b.atomB === atomB) return true;
         return false;
     }
 
@@ -1265,8 +948,7 @@ export class World {
         }
 
         // ── 3. Valencia saturada ──────────────────────────────────────────
-        if (a1.bonds.size >= a1.maxBonds) return false;
-        if (a2.bonds.size >= a2.maxBonds) return false;
+        if (!a1.canBond() || !a2.canBond()) return false;
 
         // ── 4. Mismo elemento — solo para diatómicos conocidos ────────────
         if (sym1 === sym2) {

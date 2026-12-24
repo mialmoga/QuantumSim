@@ -29,6 +29,7 @@
 
 import * as THREE from 'three';
 import { POINT_ASPECT } from '../renderer/pointScale.js';
+import { bondData } from '../physics/BondData.js';
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -270,30 +271,20 @@ export class Bond {
         this.atomB = atomB;
         this.order = opts.order ?? 1;
         this.type  = opts.type  ?? 'covalent';
-        this.equilibriumLength = opts.equilibrium ?? (atomA.radius + atomB.radius) * 1.1;
+        // lattice: enlace de un cristal · designed: molécula de la biblioteca, con su geometría
+        this.lattice  = !!opts.lattice;
+        this.designed = opts.equilibrium !== undefined && !this.lattice;
+        const real = bondData(atomA, atomB, this.order);
+        this.equilibriumLength = opts.equilibrium ?? real.pm;
         this.stiffness = opts.stiffness ?? this._defaultStiffness();
 
         // ── Morse: parámetro de curvatura del pozo ───────────────────────
         this.morseA  = opts.morseA  ?? (MORSE_A[this.type] ?? MORSE_A.covalent);
 
-        // De: profundidad del pozo de disociación.
-        // Prioridad: opts.morseDe → bond_energy_ev de la base de datos → stiffness-derivado.
-        //
-        // bond_energy_ev (reactivity.bond_energy_ev) es la energía real del enlace en eV.
-        // Media geométrica de los dos átomos → De del par.
-        // EV_TO_GAME = 300: calibrado para que C-C (3.6eV) → stiffness ~0.8 (coincide).
-        const EV_TO_GAME = 300;
-        const deA = atomA.elementData?.reactivity?.bond_energy_ev;
-        const deB = atomB.elementData?.reactivity?.bond_energy_ev;
-        const deFromData = (deA && deB)
-            ? Math.sqrt(deA * deB) * EV_TO_GAME
-            : (deA || deB)
-                ? (deA || deB) * EV_TO_GAME
-                : null;
-
-        this.morseDe = opts.morseDe
-            ?? deFromData
-            ?? (this.stiffness / (2 * this.morseA * this.morseA));
+        // De: profundidad del pozo = energía real del enlace, en eV.
+        // En un cristal cada átomo reparte su energía entre muchos vecinos.
+        const LATTICE_EV = { ionic: 1.1, metallic: 0.9 };
+        this.deEV = opts.deEV ?? ((this.lattice && LATTICE_EV[this.type]) || real.eV);
 
         // Ruptura natural: cuando r > re + MORSE_RUPTURE_FACTOR/a,
         // la fuerza es negligible y el progress comienza a caer.
@@ -350,49 +341,7 @@ export class Bond {
         }
     }
 
-    // ── Física: Potencial de Morse ─────────────────────────────────────────
-    // Reemplaza el spring armónico V=k(r-r0)²/2 con V=De·(1-e^(-a(r-re)))²
-    //
-    // Ventajas vs spring:
-    //   1. Disociación natural: F→0 cuando r >> re (el spring tira infinito)
-    //   2. Asimetría: más duro en compresión, más suave en extensión (real)
-    //   3. Sin threshold abrupto: la ruptura emerge de la física
-    //
-    // La fuerza se aplica solo si progress > 0 (enlace activo).
-    // Para vdw no hay fuerza Morse (como en v2).
-
-    applyForces() {
-        if (this.broken || this.type === 'vdw') return;
-        if (this.progress < 0.01) return;   // aún naciendo, no transmite fuerza
-
-        _tmpAB.subVectors(this.atomB.position, this.atomA.position);
-        const dist = _tmpAB.length();
-        if (dist < 0.0001) return;
-
-        // Detectar ruptura por distancia → iniciar fade de salida
-        if (dist > this.ruptureLength && this.targetProgress > 0) {
-            this._breakBond();
-            return;
-        }
-
-        // Fuerza de Morse: F(r) = 2·De·a·(1-e^(-a·x))·e^(-a·x)  donde x = r - re
-        // Signo: positivo = repulsión (r < re), negativo = atracción (r > re)
-        const x      = dist - this.equilibriumLength;
-        const expTerm = Math.exp(-this.morseA * x);
-        const inner   = 1.0 - expTerm;
-        // forceMag > 0: fuerza apunta de B→A (se acercan, atracción)
-        // forceMag < 0: fuerza apunta de A→B (se alejan, repulsión — r < re)
-        const forceMag = 2.0 * this.morseDe * this.morseA * inner * expTerm;
-
-        // Escalar por progress: un enlace naciendo transmite menos fuerza
-        const scaledForce = forceMag * this.progress;
-
-        _tmpAB.normalize();
-        _tmpForce.copy(_tmpAB).multiplyScalar(scaledForce);
-        this.atomA.applyForce(_tmpForce);
-        _tmpForce.copy(_tmpAB).multiplyScalar(-scaledForce);
-        this.atomB.applyForce(_tmpForce);
-    }
+    // La fuerza de Morse la calcula src/physics/Engine.js con deEV y morseA.
 
     // ── Visual — GPU-side: solo uniforms ───────────────────────────────────
     // uBondT = bondStrength * progress
@@ -468,26 +417,18 @@ export class Bond {
     snapFormed()    { this.progress = 1.0; this.targetProgress = 1.0; }
 
     // Alias legible para la profundidad del pozo de Morse (usado en disociación térmica)
-    get De() { return this.morseDe; }
+    get De() { return this.deEV; }
 
     /**
-     * Verifica si la energía térmica es suficiente para romper este bond.
-     * Distribución de Boltzmann: P = exp(-De / kBT) por frame.
-     * @param {number} kBT — energía térmica en eV (kB × T_Kelvin)
-     * @returns {boolean}
+     * Ruptura térmica (Arrhenius): intenta ν veces por fs, con probabilidad
+     * exp(−De/kBT). No depende de los FPS.
+     * @param {number} kBT — eV
+     * @param {number} fs  — tiempo simulado desde la última vez
      */
-    checkThermalDissociation(kBT) {
-        if (this.broken || this.progress < 0.5) return false;
-        if (this.targetProgress <= 0) return false; // ya se está rompiendo
-        if (kBT < 0.001) return false;              // ~0K → nunca
-
-        // De en game units → convertir a eV para comparar con kBT
-        // EV_TO_GAME = 300 (mismo factor que en el constructor)
-        const De_eV = this.morseDe / 300;
-        const ratio = De_eV / kBT;
-        if (ratio > 30) return false; // exp(-30) ≈ 0 — skip cálculo
-
-        return Math.random() < Math.exp(-ratio);
+    checkThermalDissociation(kBT, fs) {
+        if (this.broken || this.progress < 0.5 || this.targetProgress <= 0 || kBT < 0.001) return false;
+        const NU = 0.1;   // 1/fs, frecuencia típica de vibración
+        return Math.random() < NU * fs * Math.exp(-this.deEV / kBT);
     }
 
     // Fuerza ruptura con fade (llamar externamente para romper sin física)
@@ -498,7 +439,7 @@ export class Bond {
             id: this.id, atomA: this.atomA.id, atomB: this.atomB.id,
             order: this.order, type: this.type,
             equilibrium: this.equilibriumLength, stiffness: this.stiffness,
-            morseA: this.morseA, morseDe: this.morseDe,
+            morseA: this.morseA, deEV: this.deEV,
             progress: this.progress,
         };
     }
