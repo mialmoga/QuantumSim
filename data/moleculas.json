@@ -705,679 +705,121 @@
     ]
   },
   {
-    "name": "Glucosa (Simplificada)",
-    "name_en": "Glucose (Simplified)",
+    "name": "Glucosa",
+    "name_en": "Glucose",
     "formula": "C₆H₁₂O₆",
     "icon": "🍬",
     "atoms": [
-      {
-        "element": "C",
-        "position": [
-          130,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          65,
-          112.6,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          -65,
-          112.6,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          -130,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          -65,
-          -112.6,
-          0
-        ]
-      },
-      {
-        "element": "O",
-        "position": [
-          65,
-          -112.6,
-          0
-        ]
-      },
-      {
-        "element": "O",
-        "position": [
-          273,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          370,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          130,
-          0,
-          108
-        ]
-      },
-      {
-        "element": "O",
-        "position": [
-          136.5,
-          236.4,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          185,
-          320.4,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          65,
-          112.6,
-          108
-        ]
-      },
-      {
-        "element": "O",
-        "position": [
-          -136.5,
-          236.4,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          -185,
-          320.4,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          -65,
-          112.6,
-          108
-        ]
-      },
-      {
-        "element": "O",
-        "position": [
-          -273,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          -370,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          -130,
-          0,
-          108
-        ]
-      },
-      {
-        "element": "O",
-        "position": [
-          -136.5,
-          -236.4,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          -185,
-          -320.4,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          -65,
-          -112.6,
-          108
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          -65,
-          -112.6,
-          -143
-        ]
-      },
-      {
-        "element": "O",
-        "position": [
-          -115,
-          -112.6,
-          -243
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          -211,
-          -112.6,
-          -243
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          37.6,
-          -112.6,
-          -106.3
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          37.6,
-          -112.6,
-          -179.7
-        ]
-      }
-    ],
+        {"element": "O", "position": [208.3, -271.1, 33.9]},
+        {"element": "C", "position": [176.7, -139.4, 79.4]},
+        {"element": "C", "position": [95.5, -63.9, -27.1]},
+        {"element": "O", "position": [-28.8, -131.7, -56.3]},
+        {"element": "C", "position": [-142.7, -80.4, 11.1]},
+        {"element": "O", "position": [-124.8, -91.1, 151.2]},
+        {"element": "C", "position": [-170.5, 66.0, -30.3]},
+        {"element": "O", "position": [-257.3, 72.8, -145.1]},
+        {"element": "C", "position": [-41.0, 140.2, -66.2]},
+        {"element": "O", "position": [-53.8, 280.8, -39.2]},
+        {"element": "C", "position": [76.9, 83.8, 12.2]},
+        {"element": "O", "position": [195.1, 159.1, -16.9]},
+        {"element": "H", "position": [264.0, -312.0, 102.3]},
+        {"element": "H", "position": [120.7, -149.7, 172.8]},
+        {"element": "H", "position": [270.8, -87.4, 100.1]},
+        {"element": "H", "position": [153.0, -69.4, -120.5]},
+        {"element": "H", "position": [-228.5, -142.5, -16.8]},
+        {"element": "H", "position": [-138.2, -185.5, 171.1]},
+        {"element": "H", "position": [-223.4, 118.0, 50.4]},
+        {"element": "H", "position": [-220.8, 12.7, -212.7]},
+        {"element": "H", "position": [-20.2, 133.4, -173.8]},
+        {"element": "H", "position": [-135.8, 309.4, -84.0]},
+        {"element": "H", "position": [58.9, 95.1, 119.8]},
+        {"element": "H", "position": [166.2, 252.7, -15.3]}
+      ],
     "bonds": [
-      {
-        "from": 0,
-        "to": 1,
-        "order": 1
-      },
-      {
-        "from": 1,
-        "to": 2,
-        "order": 1
-      },
-      {
-        "from": 2,
-        "to": 3,
-        "order": 1
-      },
-      {
-        "from": 3,
-        "to": 4,
-        "order": 1
-      },
-      {
-        "from": 4,
-        "to": 5,
-        "order": 1
-      },
-      {
-        "from": 5,
-        "to": 0,
-        "order": 1
-      },
-      {
-        "from": 0,
-        "to": 6,
-        "order": 1
-      },
-      {
-        "from": 6,
-        "to": 7,
-        "order": 1
-      },
-      {
-        "from": 0,
-        "to": 8,
-        "order": 1
-      },
-      {
-        "from": 1,
-        "to": 9,
-        "order": 1
-      },
-      {
-        "from": 9,
-        "to": 10,
-        "order": 1
-      },
-      {
-        "from": 1,
-        "to": 11,
-        "order": 1
-      },
-      {
-        "from": 2,
-        "to": 12,
-        "order": 1
-      },
-      {
-        "from": 12,
-        "to": 13,
-        "order": 1
-      },
-      {
-        "from": 2,
-        "to": 14,
-        "order": 1
-      },
-      {
-        "from": 3,
-        "to": 15,
-        "order": 1
-      },
-      {
-        "from": 15,
-        "to": 16,
-        "order": 1
-      },
-      {
-        "from": 3,
-        "to": 17,
-        "order": 1
-      },
-      {
-        "from": 4,
-        "to": 18,
-        "order": 1
-      },
-      {
-        "from": 18,
-        "to": 19,
-        "order": 1
-      },
-      {
-        "from": 4,
-        "to": 20,
-        "order": 1
-      },
-      {
-        "from": 4,
-        "to": 21,
-        "order": 1
-      },
-      {
-        "from": 21,
-        "to": 22,
-        "order": 1
-      },
-      {
-        "from": 22,
-        "to": 23,
-        "order": 1
-      },
-      {
-        "from": 21,
-        "to": 24,
-        "order": 1
-      },
-      {
-        "from": 21,
-        "to": 25,
-        "order": 1
-      }
-    ]
+        {"from": 0, "to": 1},
+        {"from": 1, "to": 2},
+        {"from": 2, "to": 3},
+        {"from": 3, "to": 4},
+        {"from": 4, "to": 5},
+        {"from": 4, "to": 6},
+        {"from": 6, "to": 7},
+        {"from": 6, "to": 8},
+        {"from": 8, "to": 9},
+        {"from": 8, "to": 10},
+        {"from": 10, "to": 11},
+        {"from": 10, "to": 2},
+        {"from": 0, "to": 12},
+        {"from": 1, "to": 13},
+        {"from": 1, "to": 14},
+        {"from": 2, "to": 15},
+        {"from": 4, "to": 16},
+        {"from": 5, "to": 17},
+        {"from": 6, "to": 18},
+        {"from": 7, "to": 19},
+        {"from": 8, "to": 20},
+        {"from": 9, "to": 21},
+        {"from": 10, "to": 22},
+        {"from": 11, "to": 23}
+      ]
   },
   {
-    "name": "Cafeína (Simplificada)",
-    "name_en": "Caffeine (Simplified)",
+    "name": "Cafeína",
+    "name_en": "Caffeine",
     "formula": "C₈H₁₀N₄O₂",
     "icon": "☕",
     "atoms": [
-      {
-        "element": "N",
-        "position": [
-          239,
-          69,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          239,
-          -69,
-          0
-        ]
-      },
-      {
-        "element": "N",
-        "position": [
-          119.5,
-          -138,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          0,
-          -69,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          0,
-          69,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          119.5,
-          138,
-          0
-        ]
-      },
-      {
-        "element": "N",
-        "position": [
-          -131.2,
-          111.6,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          -212.4,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "N",
-        "position": [
-          -131.2,
-          -111.6,
-          0
-        ]
-      },
-      {
-        "element": "O",
-        "position": [
-          344.7,
-          -130,
-          0
-        ]
-      },
-      {
-        "element": "O",
-        "position": [
-          119.5,
-          260,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          366.3,
-          142.5,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          119.5,
-          -285,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          -176.7,
-          251.4,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          -320.4,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          284.2,
-          212.6,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          360.6,
-          80.4,
-          88.2
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          360.6,
-          80.4,
-          -88.2
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          221.3,
-          -249,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          68.6,
-          -249,
-          88.2
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          68.6,
-          -249,
-          -88.2
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          -262.4,
-          185.7,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          -117.1,
-          232.9,
-          88.2
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          -117.1,
-          232.9,
-          -88.2
-        ]
-      }
-    ],
+        {"element": "C", "position": [318.5, -98.1, 4.4]},
+        {"element": "N", "position": [215.9, 3.0, 6.3]},
+        {"element": "C", "position": [235.8, 138.4, 13.3]},
+        {"element": "N", "position": [121.6, 204.4, 13.2]},
+        {"element": "C", "position": [26.4, 107.3, 5.8]},
+        {"element": "C", "position": [80.9, -17.4, 1.5]},
+        {"element": "C", "position": [3.3, -136.2, -6.4]},
+        {"element": "O", "position": [53.5, -248.1, -10.3]},
+        {"element": "N", "position": [-134.1, -110.9, -9.1]},
+        {"element": "C", "position": [-224.3, -224.1, -17.0]},
+        {"element": "C", "position": [-194.5, 16.6, -4.7]},
+        {"element": "O", "position": [-317.3, 28.8, -7.6]},
+        {"element": "N", "position": [-109.6, 127.1, 2.9]},
+        {"element": "C", "position": [-163.6, 261.7, 7.8]},
+        {"element": "H", "position": [309.8, -154.8, -88.7]},
+        {"element": "H", "position": [304.7, -163.3, 91.0]},
+        {"element": "H", "position": [416.7, -50.4, 9.4]},
+        {"element": "H", "position": [334.2, 183.2, 18.2]},
+        {"element": "H", "position": [-285.6, -214.5, -107.2]},
+        {"element": "H", "position": [-171.6, -319.8, -20.1]},
+        {"element": "H", "position": [-290.6, -223.0, 70.1]},
+        {"element": "H", "position": [-131.2, 309.9, 100.6]},
+        {"element": "H", "position": [-272.9, 261.9, 4.7]},
+        {"element": "H", "position": [-126.1, 318.4, -78.0]}
+      ],
     "bonds": [
-      {
-        "from": 0,
-        "to": 1,
-        "order": 2
-      },
-      {
-        "from": 1,
-        "to": 2,
-        "order": 1
-      },
-      {
-        "from": 2,
-        "to": 3,
-        "order": 2
-      },
-      {
-        "from": 3,
-        "to": 4,
-        "order": 1
-      },
-      {
-        "from": 4,
-        "to": 5,
-        "order": 2
-      },
-      {
-        "from": 5,
-        "to": 0,
-        "order": 1
-      },
-      {
-        "from": 3,
-        "to": 8,
-        "order": 2
-      },
-      {
-        "from": 8,
-        "to": 7,
-        "order": 1
-      },
-      {
-        "from": 7,
-        "to": 6,
-        "order": 2
-      },
-      {
-        "from": 6,
-        "to": 4,
-        "order": 1
-      },
-      {
-        "from": 1,
-        "to": 9,
-        "order": 2
-      },
-      {
-        "from": 5,
-        "to": 10,
-        "order": 2
-      },
-      {
-        "from": 0,
-        "to": 11,
-        "order": 1
-      },
-      {
-        "from": 2,
-        "to": 12,
-        "order": 1
-      },
-      {
-        "from": 6,
-        "to": 13,
-        "order": 1
-      },
-      {
-        "from": 7,
-        "to": 14,
-        "order": 1
-      },
-      {
-        "from": 11,
-        "to": 15,
-        "order": 1
-      },
-      {
-        "from": 11,
-        "to": 16,
-        "order": 1
-      },
-      {
-        "from": 11,
-        "to": 17,
-        "order": 1
-      },
-      {
-        "from": 12,
-        "to": 18,
-        "order": 1
-      },
-      {
-        "from": 12,
-        "to": 19,
-        "order": 1
-      },
-      {
-        "from": 12,
-        "to": 20,
-        "order": 1
-      },
-      {
-        "from": 13,
-        "to": 21,
-        "order": 1
-      },
-      {
-        "from": 13,
-        "to": 22,
-        "order": 1
-      },
-      {
-        "from": 13,
-        "to": 23,
-        "order": 1
-      }
-    ]
+        {"from": 0, "to": 1},
+        {"from": 1, "to": 2},
+        {"from": 2, "to": 3, "order": 2},
+        {"from": 3, "to": 4},
+        {"from": 4, "to": 5, "order": 2},
+        {"from": 5, "to": 6},
+        {"from": 6, "to": 7, "order": 2},
+        {"from": 6, "to": 8},
+        {"from": 8, "to": 9},
+        {"from": 8, "to": 10},
+        {"from": 10, "to": 11, "order": 2},
+        {"from": 10, "to": 12},
+        {"from": 12, "to": 13},
+        {"from": 5, "to": 1},
+        {"from": 12, "to": 4},
+        {"from": 0, "to": 14},
+        {"from": 0, "to": 15},
+        {"from": 0, "to": 16},
+        {"from": 2, "to": 17},
+        {"from": 9, "to": 18},
+        {"from": 9, "to": 19},
+        {"from": 9, "to": 20},
+        {"from": 13, "to": 21},
+        {"from": 13, "to": 22},
+        {"from": 13, "to": 23}
+      ]
   },
   {
     "name": "Ácido Sulfúrico",
@@ -1476,287 +918,56 @@
     ]
   },
   {
-    "name": "Aspirina (Simplificada)",
-    "name_en": "Aspirin (Simplified)",
+    "name": "Aspirina",
+    "name_en": "Aspirin",
     "formula": "C₉H₈O₄",
     "icon": "💊",
     "atoms": [
-      {
-        "element": "C",
-        "position": [
-          140,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          70,
-          121.2,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          -70,
-          121.2,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          -140,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          -70,
-          -121.2,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          70,
-          -121.2,
-          0
-        ]
-      },
-      {
-        "element": "O",
-        "position": [
-          276,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          430,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "O",
-        "position": [
-          430,
-          -122,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          584,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          -294,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "O",
-        "position": [
-          -416,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "O",
-        "position": [
-          -294,
-          136,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          -294,
-          233,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          124,
-          214.8,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          -124,
-          214.8,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          -124,
-          -214.8,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          124,
-          -214.8,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          584,
-          48.7,
-          97.5
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          584,
-          48.7,
-          -97.5
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          584,
-          -109,
-          0
-        ]
-      }
-    ],
+        {"element": "C", "position": [340.4, 55.4, -4.1]},
+        {"element": "C", "position": [204.4, 13.9, 43.5]},
+        {"element": "O", "position": [168.9, 14.4, 160.7]},
+        {"element": "O", "position": [128.8, -26.6, -65.9]},
+        {"element": "C", "position": [-2.8, -58.5, -31.5]},
+        {"element": "C", "position": [-32.8, -194.2, -16.3]},
+        {"element": "C", "position": [-162.9, -233.0, 15.2]},
+        {"element": "C", "position": [-262.6, -136.7, 30.3]},
+        {"element": "C", "position": [-232.7, -1.1, 13.2]},
+        {"element": "C", "position": [-102.2, 39.7, -18.7]},
+        {"element": "C", "position": [-70.3, 183.3, -39.9]},
+        {"element": "O", "position": [36.1, 230.5, -75.5]},
+        {"element": "O", "position": [-175.6, 263.7, -15.5]},
+        {"element": "H", "position": [392.4, -30.5, -47.0]},
+        {"element": "H", "position": [398.4, 93.0, 80.7]},
+        {"element": "H", "position": [331.1, 135.6, -77.7]},
+        {"element": "H", "position": [44.9, -269.2, -28.1]},
+        {"element": "H", "position": [-186.6, -338.4, 28.2]},
+        {"element": "H", "position": [-364.1, -167.0, 55.1]},
+        {"element": "H", "position": [-312.4, 71.9, 24.7]},
+        {"element": "H", "position": [-140.4, 353.8, -31.5]}
+      ],
     "bonds": [
-      {
-        "from": 0,
-        "to": 1,
-        "order": 2
-      },
-      {
-        "from": 1,
-        "to": 2,
-        "order": 1
-      },
-      {
-        "from": 2,
-        "to": 3,
-        "order": 2
-      },
-      {
-        "from": 3,
-        "to": 4,
-        "order": 1
-      },
-      {
-        "from": 4,
-        "to": 5,
-        "order": 2
-      },
-      {
-        "from": 5,
-        "to": 0,
-        "order": 1
-      },
-      {
-        "from": 0,
-        "to": 6,
-        "order": 2
-      },
-      {
-        "from": 6,
-        "to": 7,
-        "order": 2
-      },
-      {
-        "from": 7,
-        "to": 8,
-        "order": 2
-      },
-      {
-        "from": 7,
-        "to": 9,
-        "order": 1
-      },
-      {
-        "from": 3,
-        "to": 10,
-        "order": 1
-      },
-      {
-        "from": 10,
-        "to": 11,
-        "order": 2
-      },
-      {
-        "from": 10,
-        "to": 12,
-        "order": 1
-      },
-      {
-        "from": 12,
-        "to": 13,
-        "order": 1
-      },
-      {
-        "from": 1,
-        "to": 14,
-        "order": 1
-      },
-      {
-        "from": 2,
-        "to": 15,
-        "order": 1
-      },
-      {
-        "from": 4,
-        "to": 16,
-        "order": 1
-      },
-      {
-        "from": 5,
-        "to": 17,
-        "order": 1
-      },
-      {
-        "from": 9,
-        "to": 18,
-        "order": 1
-      },
-      {
-        "from": 9,
-        "to": 19,
-        "order": 1
-      },
-      {
-        "from": 9,
-        "to": 20,
-        "order": 1
-      }
-    ]
+        {"from": 0, "to": 1},
+        {"from": 1, "to": 2, "order": 2},
+        {"from": 1, "to": 3},
+        {"from": 3, "to": 4},
+        {"from": 4, "to": 5, "order": 2},
+        {"from": 5, "to": 6},
+        {"from": 6, "to": 7, "order": 2},
+        {"from": 7, "to": 8},
+        {"from": 8, "to": 9, "order": 2},
+        {"from": 9, "to": 10},
+        {"from": 10, "to": 11, "order": 2},
+        {"from": 10, "to": 12},
+        {"from": 9, "to": 4},
+        {"from": 0, "to": 13},
+        {"from": 0, "to": 14},
+        {"from": 0, "to": 15},
+        {"from": 5, "to": 16},
+        {"from": 6, "to": 17},
+        {"from": 7, "to": 18},
+        {"from": 8, "to": 19},
+        {"from": 12, "to": 20}
+      ]
   },
   {
     "name": "Dopamina",
@@ -2061,209 +1272,40 @@
     "icon": "🧬",
     "description": "Base nitrogenada púrica del ADN/ARN — componente fundamental del ATP",
     "atoms": [
-      {
-        "element": "N",
-        "position": [
-          126,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          63,
-          109,
-          0
-        ]
-      },
-      {
-        "element": "N",
-        "position": [
-          -63,
-          109,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          -126,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          -63,
-          -109,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          63,
-          -109,
-          0
-        ]
-      },
-      {
-        "element": "N",
-        "position": [
-          -170,
-          -109,
-          0
-        ]
-      },
-      {
-        "element": "C",
-        "position": [
-          -240,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "N",
-        "position": [
-          -170,
-          109,
-          0
-        ]
-      },
-      {
-        "element": "N",
-        "position": [
-          126,
-          -218,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          126,
-          190,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          -349,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          230,
-          0,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          63,
-          -290,
-          0
-        ]
-      },
-      {
-        "element": "H",
-        "position": [
-          230,
-          -218,
-          0
-        ]
-      }
-    ],
+        {"element": "N", "position": [-159.1, 203.6, -1.6]},
+        {"element": "C", "position": [-112.0, 73.0, -6.2]},
+        {"element": "N", "position": [-200.5, -26.1, -32.1]},
+        {"element": "C", "position": [-155.0, -153.4, -36.0]},
+        {"element": "N", "position": [-28.8, -198.0, -18.6]},
+        {"element": "C", "position": [54.3, -95.6, 5.0]},
+        {"element": "N", "position": [188.8, -102.1, 26.7]},
+        {"element": "C", "position": [233.9, 25.9, 45.2]},
+        {"element": "N", "position": [136.4, 114.1, 36.8]},
+        {"element": "C", "position": [23.0, 39.0, 12.6]},
+        {"element": "H", "position": [-86.7, 273.0, -16.3]},
+        {"element": "H", "position": [-246.0, 214.6, -52.0]},
+        {"element": "H", "position": [-229.9, -229.5, -55.9]},
+        {"element": "H", "position": [243.6, -186.7, 28.1]},
+        {"element": "H", "position": [338.1, 48.2, 64.1]}
+      ],
     "bonds": [
-      {
-        "from": 0,
-        "to": 1,
-        "order": 1
-      },
-      {
-        "from": 1,
-        "to": 2,
-        "order": 2
-      },
-      {
-        "from": 2,
-        "to": 3,
-        "order": 1
-      },
-      {
-        "from": 3,
-        "to": 4,
-        "order": 2
-      },
-      {
-        "from": 4,
-        "to": 5,
-        "order": 1
-      },
-      {
-        "from": 5,
-        "to": 0,
-        "order": 2
-      },
-      {
-        "from": 4,
-        "to": 6,
-        "order": 1
-      },
-      {
-        "from": 6,
-        "to": 7,
-        "order": 2
-      },
-      {
-        "from": 7,
-        "to": 8,
-        "order": 1
-      },
-      {
-        "from": 8,
-        "to": 3,
-        "order": 1
-      },
-      {
-        "from": 5,
-        "to": 9,
-        "order": 1
-      },
-      {
-        "from": 1,
-        "to": 10,
-        "order": 1
-      },
-      {
-        "from": 7,
-        "to": 11,
-        "order": 1
-      },
-      {
-        "from": 0,
-        "to": 12,
-        "order": 1
-      },
-      {
-        "from": 9,
-        "to": 13,
-        "order": 1
-      },
-      {
-        "from": 9,
-        "to": 14,
-        "order": 1
-      }
-    ]
+        {"from": 0, "to": 1},
+        {"from": 1, "to": 2},
+        {"from": 2, "to": 3, "order": 2},
+        {"from": 3, "to": 4},
+        {"from": 4, "to": 5, "order": 2},
+        {"from": 5, "to": 6},
+        {"from": 6, "to": 7},
+        {"from": 7, "to": 8, "order": 2},
+        {"from": 8, "to": 9},
+        {"from": 9, "to": 1, "order": 2},
+        {"from": 9, "to": 5},
+        {"from": 0, "to": 10},
+        {"from": 0, "to": 11},
+        {"from": 3, "to": 12},
+        {"from": 6, "to": 13},
+        {"from": 7, "to": 14}
+      ]
   },
   {
     "name": "Nitrógeno",

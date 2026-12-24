@@ -802,7 +802,7 @@ export class QuantumRenderer {
     _buildCamera() {
         const w = this.renderer?.domElement?.width  || window.innerWidth;
         const h = this.renderer?.domElement?.height || window.innerHeight;
-        this.camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 5000);
+        this.camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 20000);
         this.camera.position.set(350, 350, 350);
     }
 

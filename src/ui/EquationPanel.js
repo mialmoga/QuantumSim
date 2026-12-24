@@ -24,10 +24,10 @@ const KEYS = [
 ];
 const SPACED    = new Set(['+', '→', '⇌']);
 const MAX_ATOMS = 240;
-const SPACING   = 330;      // pm entre moléculas al ponerlas
+const MARGIN    = 130;      // pm libres alrededor de cada partícula al ponerla
 const HEAT_K    = 1500;     // lo que significa Δ
 
-let _ctx = null, _factory = null, _byAtoms = new Map(), _input, _status, _times = 4, _heated = false;
+let _ctx = null, _factory = null, _byAtoms = new Map(), _input, _status, _times = 4, _heated = false, _fog = null;
 const $ = id => document.getElementById(id);
 
 export const EquationPanel = {
@@ -205,30 +205,18 @@ async function _place() {
         const r = _recipe(term);
         for (let i = 0; i < term.n * (r.count ?? 1); i++) items.push(r);
     }
-    for (let i = items.length - 1; i > 0; i--) {           // mezclar
-        const j = Math.floor(Math.random() * (i + 1));
-        [items[i], items[j]] = [items[j], items[i]];
-    }
-
     $('eqPlace').disabled = true;
     try {
         $('modeDesign')?.click();
         if ($('eqEmpty').checked) _ctx.clear();
-        // Moléculas grandes necesitan más lugar
-        const size = Math.max(...items.map(r => r.mol ? _reach(r.mol.index) : 0));
-        const gap  = Math.max(SPACING, size * 2 + 240), side = Math.ceil(Math.cbrt(items.length));
-        const layers = Math.ceil(items.length / side ** 2);
-        const L = Math.max(1000, side * gap + 160), H = Math.max(1000, layers * gap + 200);
+        const { spots, L, H } = _pack(items.map(r => (r.mol ? _reach(r.mol.index) : 0) + MARGIN));
         const floor = _ctx.world.params.floorY;
         _slider('boxWidthSlider', Math.ceil(L / 100));
         _slider('ceilingYSlider', Math.ceil((floor + H) / 100));
         _check('boxToggle', true);
 
         for (let i = 0; i < items.length; i++) {
-            const pos = new THREE.Vector3(
-                (i % side - (side - 1) / 2) * gap,
-                floor + H / 2 + (Math.floor(i / side ** 2) - (layers - 1) / 2) * gap,
-                (Math.floor(i / side) % side - (side - 1) / 2) * gap);
+            const pos = spots[i].add(new THREE.Vector3(0, floor + H / 2, 0));
             const r = items[i];
             if (r.atom) { await _ctx.world.addAtom(r.atom, pos); continue; }
             const { atoms } = await _factory.create(r.mol.index, pos);
@@ -239,15 +227,35 @@ async function _place() {
         else if (_heated) _slider('tempSlider', 300);         // quitar el calor de la Δ anterior
         _heated = eq.heat;
 
-        const { camera, controls } = _ctx.qr, far = Math.max(L, H) / 2 / Math.tan(camera.fov * Math.PI / 360);
+        // Encuadrar la caja completa, también con el teléfono parado
+        const { camera, controls, scene } = _ctx.qr;
+        const d = Math.max(H, L / Math.min(1, camera.aspect)) / 2 / Math.tan(camera.fov * Math.PI / 360) * 1.1 + L / 2;
         controls.target.set(0, floor + H / 2, 0);
-        camera.position.set(far * 0.35, floor + H * 0.75, far * 1.15 / Math.min(1, camera.aspect) + L / 2);
+        camera.position.set(d * 0.25, floor + H / 2 + d * 0.15, d * 0.95);
+        if (scene.fog) scene.fog.density = Math.min(_fog ??= scene.fog.density, 0.55 / d);   // que la neblina no la tape
         controls.update();
         _say(t(eq.heat ? 'equation.placed_hot' : 'equation.placed').replace('{x}', items.length), 'good');
     } catch (err) {
         console.error('[EquationPanel]', err);
         _say(err.message, 'bad');
     } finally { $('eqPlace').disabled = false; }
+}
+
+/** Lugares al azar sin encimarse: primero las grandes, y la caja crece si no caben */
+function _pack(radii) {
+    const order = radii.map((_, i) => i).sort((a, b) => radii[b] - radii[a]);
+    let L = Math.max(1000, Math.cbrt(radii.reduce((s, r) => s + (2 * r) ** 3, 0) * 1.3));
+    for (;; L *= 1.08) {
+        const spots = [], put = order.every(i => {
+            const half = L / 2 - radii[i];
+            for (let k = 0; k < 300 && half >= 0; k++) {
+                const p = new THREE.Vector3().random().subScalar(0.5).multiplyScalar(2 * half);
+                if (spots.every((q, j) => q.distanceTo(p) > radii[i] + radii[j])) { spots[i] = p; return true; }
+            }
+            return false;
+        });
+        if (put) { L = Math.ceil(L / 100) * 100; return { spots, L, H: L }; }
+    }
 }
 
 function _reach(index) {

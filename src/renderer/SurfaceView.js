@@ -151,7 +151,8 @@ export class SurfaceView {
             if (mol.mesh) {
                 mol.mesh.visible = mol.fade > 0;
                 mol.mesh.material.uniforms.uFade.value = mol.fade;
-                if (mol.fade > 0 && this._pose(mol, 2) > MAX_WARP && !baked) { this._rebake(mol); baked = true; }
+                // Con el tiempo acelerado puede dar varias vueltas entre cuadros: realinear antes de rehacer
+                if (mol.fade > 0 && this._pose(mol, 2) > MAX_WARP && this._align(mol) > MAX_WARP && !baked) { this._rebake(mol); baked = true; }
             }
             this._showAtoms(mol);
         }
@@ -262,7 +263,12 @@ export class SurfaceView {
         mol.mesh  = new THREE.Mesh(shape.geo, mat);
         mol.mesh.frustumCulled = false;
         this._scene.add(mol.mesh);
-        // Primera orientación: probar 4 arranques y quedarse con el mejor
+        this._align(mol);
+        return fresh;
+    }
+
+    /** Busca la rotación desde cero: 4 arranques y se queda con el mejor */
+    _align(mol) {
         let best = Infinity;
         const keep = new THREE.Quaternion();
         for (const start of [[0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]]) {
@@ -272,7 +278,7 @@ export class SurfaceView {
             if (best < 5) break;
         }
         mol.quat.copy(keep);
-        return fresh;
+        return this._pose(mol, 1);
     }
 
     _rebake(mol) {

@@ -147,6 +147,9 @@ export const PhysicsPanel = {
 //  TAB: FÍSICA
 // ═══════════════════════════════════════════════════════════════════════════
 
+const _sliderToRate = v => Number((10 ** v).toPrecision(2));
+const _rateText     = r => r >= 1000 ? `${(r / 1000).toFixed(r < 9950 ? 1 : 0)} ps/s` : `${Math.round(r)} fs/s`;
+
 // Gravedad: el slider va al cubo. Abajo se puede dosificar para que compita con el
 // calor (los átomos pesados se asientan); arriba, todo cae en ~1 s.
 const _sliderToGravity = v => v ** 3 * 1e-13;
@@ -504,10 +507,10 @@ function _initLabTab() {
         _world.setParams({ ljStrength: v });
     }, v => v.toFixed(2));
 
-    // Cámara lenta: cuántos femtosegundos pasan por segundo visto
+    // Cámara lenta: el slider va en potencias de 10 (10 fs/s … 50 ps/s)
     _wireSlider('timeSpeedSlider', 'timeSpeedValue', v => {
-        _world.setParams({ fsPerSecond: v });
-    }, v => `${v} fs/s`);
+        _world.setParams({ fsPerSecond: _sliderToRate(v) });
+    }, v => _rateText(_sliderToRate(v)));
 
     // Botones Reset y Random
     _wire('resetPhysicsDefaults', 'click', () => {
@@ -557,7 +560,7 @@ function _syncLabSliders() {
     _setSlider('lennardJonesSlider',     'lennardJonesValue',     p.ljStrength,             v => v.toFixed(1));
     _setSlider('bondSpringSlider',       'bondSpringValue',       p.bondStiffnessMultiplier, v => v.toFixed(1));
     _setSlider('bondAnglesSlider',       'bondAnglesValue',       p.bondAngleStrength,      v => v.toFixed(2));
-    _setSlider('timeSpeedSlider',        'timeSpeedValue',        p.fsPerSecond,            v => `${v} fs/s`);
+    _setSlider('timeSpeedSlider',        'timeSpeedValue',        Math.log10(p.fsPerSecond), v => _rateText(_sliderToRate(v)));
     _setSlider('ceilingBounceSlider',    'ceilingBounceValue',    p.ceilingRestitution,     v => v.toFixed(1));
     _setSlider('sphereBounceSlider',     'sphereBounceValue',     p.sphereRestitution,      v => v.toFixed(1));
     _setSlider('frictionSlider',         'frictionValue',         p.damping,                v => v.toFixed(2));
@@ -704,7 +707,9 @@ function _updateTempReadouts() {
     set('hudFloorTemp',     _wall.floor.on   ? `${_wall.floor.T} K`   : '—');
     set('hudCeilingTemp',   _wall.ceiling.on ? `${_wall.ceiling.T} K` : '—');
     set('pressureValue',    P > 0 ? `${P >= 100 ? P.toFixed(0) : P.toFixed(1)} atm` : '—');
-    set('simTimeValue',     time >= 1000 ? `${(time / 1000).toFixed(1)} ps` : `${time.toFixed(0)} fs`);
+    const asked = _world.params.fsPerSecond, got = _world.timeRate;
+    set('timeRateNote', got < asked * 0.85 ? t('lab.time_limited').replace('{x}', _rateText(got)) : '');
+    set('simTimeValue',     time >= 1e6 ? `${(time / 1e6).toFixed(2)} ns` : time >= 1000 ? `${(time / 1000).toFixed(1)} ps` : `${time.toFixed(0)} fs`);
 
     // La fase solo se sabe de un elemento puro: el oxígeno del agua no es gas
     let sym = null, pure = _world.atoms.size > 0;

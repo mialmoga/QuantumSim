@@ -51,6 +51,10 @@ const DEFAULT_GRAVITY_MULTIPLIER = 0;  // OFF por defecto — honesto: a esta es
 // se intercambia con el baño térmico o con las paredes (ver Engine.js)
 const DEFAULT_DAMPING = 1.0;
 
+// Tiempo de cálculo por cuadro. Si la cámara lenta pide más de lo que cabe, el tiempo
+// simulado avanza lo que se pueda (ver world.timeRate) y la pantalla sigue fluida
+const PHYSICS_BUDGET_MS = 9;
+
 // Piso del mundo
 const FLOOR_Y = -500;               // pm = wu
 
@@ -194,6 +198,7 @@ export class World {
         this.thermal = { bath: true, T: 300, tau: 60, floor: null, ceiling: null, sphere: null };
         this.engine    = new Engine();
         this.reactions = new Reactions(this);
+        this.timeRate  = 100;
 
         // Estado
         this._running = false;
@@ -417,28 +422,26 @@ export class World {
         this._elapsed += dt;
         this._frame++;
 
-        // 1. Reconstruir grid espacial
-        this._rebuildGrid();
-
-        // 2. Física: fuerzas, integración, paredes y calor (src/physics/Engine.js)
-        const e = this.engine, t0 = e.time;
-        e.fsPerSecond = this.params.fsPerSecond;
         for (const bond of this.bonds.values()) bond.tick(dt);   // progress visual y muerte
-        e.step(this.atoms, this.bonds, dt, this._environment());
-        this._dtFs = e.time - t0;
+
+        // Física en rebanadas de unos fs: entre una y otra se buscan enlaces y
+        // reacciones, para no saltarse choques cuando el tiempo va rápido
+        const e = this.engine, start = performance.now();
+        const goal = dt * this.params.fsPerSecond;
+        let done = 0;
+        do {
+            this._rebuildGrid();
+            const fs = e.step(this.atoms, this.bonds, Math.min(goal - done, e.maxStep), this._environment());
+            done += fs;
+            if (this.params.autoBond) this._detectBonds();
+            this.reactions.update(fs);
+        } while (goal - done > 1e-6 && performance.now() - start < PHYSICS_BUDGET_MS);
         this._temperature = e.temperature;
+        this.timeRate += (done / dt - this.timeRate) * 0.05;     // fs por segundo visto, logrados
 
-        // 4d. Relajación continua de pelitos — solo visual (orienta la jaula VSEPR)
+        // Orientación de los sensores de enlace: solo visual
         this._relaxPelitoOrientations();
-        // Después de que los átomos se estabilicen, re-orientar los pelitos
-        // para alinearlos con la posición real del vecino (no la del frame del bond)
         this._processDelayedAlignments();
-
-        // 6. Detección automática de bonds
-        if (this.params.autoBond) this._detectBonds();
-
-        // 6b. Reacciones: ruptura, transferencia, intercambio y adición
-        this.reactions.update(this._dtFs);
 
         // 7. Limpiar bonds rotos
         this._cleanBrokenBonds();
@@ -550,7 +553,8 @@ export class World {
 
     /** Traduce los controles al lenguaje del motor físico (ver Engine.js) */
     _environment() {
-        const p = this.params, h = this.thermal, per = 1 / (p.fsPerSecond * p.fsPerSecond);
+        // Gravedad y fricción se eligen a 100 fs/s y no cambian con la velocidad
+        const p = this.params, h = this.thermal, per = 1 / (100 * 100);
         const env = {
             gravity:       p.gravityEnabled ? p.gravity * p.gravityMultiplier * per : 0,
             repulsion:     p.pauliEnabled ? p.pauliStrength / 500 : 0,
@@ -560,7 +564,7 @@ export class World {
             bathT:         this.bathTemperature(),
             bathTau:       h.tau * 5,                                   // fs
             startT:        h.bath ? h.T : 300,
-            drag:          p.damping < 1 ? -Math.log(p.damping) * 60 / p.fsPerSecond : 0,
+            drag:          p.damping < 1 ? -Math.log(p.damping) * 60 / 100 : 0,
             floor:         p.floorEnabled   ? { y: p.floorY,   T: h.floor,   e: p.restitution }        : null,
             ceiling:       p.ceilingEnabled ? { y: p.ceilingY, T: h.ceiling, e: p.ceilingRestitution } : null,
             box:           p.boxEnabled     ? { half: p.boxHalf, e: 1 }                                : null,

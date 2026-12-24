@@ -5,7 +5,8 @@
  *   distancia pm · masa u · energía eV · tiempo fs · velocidad pm/fs
  *   aceleración [pm/fs²] = ACC · fuerza[eV/pm] / masa[u]
  *
- * Tiempo: la pantalla es cámara lenta. 1 s visto = fsPerSecond (100 fs normal).
+ * Tiempo: el motor solo sabe de femtosegundos. Cuántos caben en un segundo visto
+ * lo decide World.update (cámara lenta).
  *
  * Fuerzas:
  *   Morse         enlaces (energía real del enlace)
@@ -39,7 +40,7 @@ const DT_H      = 0.5;               // fs, subpaso si hay hidrógeno (vibra en 
 const DT_HEAVY  = 1.2;
 const DT_SLOW   = 2.0;               // fs, fuerzas entre moléculas (cambian más despacio)
 const DT_REACT  = 1.0;               // igual, si hay átomos por enlazarse
-const MAX_STEPS = 3;                 // pasos lentos por frame; si no alcanza, el tiempo se alenta
+const MAX_STEPS = 3;                 // pasos lentos por llamada a step()
 const V_MAX     = 200;               // pm/fs — seguro contra explosiones
 
 let _spare = null;
@@ -87,7 +88,6 @@ export function idealAngle(center, nBonds, doubles) {
 export class Engine {
 
     constructor() {
-        this.fsPerSecond = 100;
         this.time        = 0;          // fs simulados
         this.pressure    = 0;          // atm, promedio reciente
         this.temperature = 0;          // K, promedio reciente
@@ -101,17 +101,17 @@ export class Engine {
     }
 
     /**
-     * Avanza un frame.
+     * Avanza hasta `fs` femtosegundos (como máximo maxStep por llamada).
      * @param {Map<number, Atom>} atoms
      * @param {Map<number, Bond>} bonds
-     * @param {number} dtSec — segundos vistos
+     * @param {number} total — fs
+     * @returns {number} fs avanzados
      * @param {Object} env — ver World._environment()
      */
-    step(atoms, bonds, dtSec, env) {
-        if (!atoms.size) return;
+    step(atoms, bonds, total, env) {
+        if (!atoms.size) return total;
         const old = this.list, changed = this.dirty;
         this._load(atoms, bonds, env);
-        const total = dtSec * this.fsPerSecond;
         const n     = Math.min(MAX_STEPS, Math.max(1, Math.ceil(total / this._dtSlow)));
         const dt    = Math.min(total / n, this._dtSlow);
         const inner = Math.ceil(dt / (this._dtFast * (this.temperature > 1500 ? 0.5 : 1)));   // caliente = más fino
@@ -130,7 +130,11 @@ export class Engine {
         }
         this._store();
         this._measure(dt * n, env);
+        return dt * n;
     }
+
+    /** Lo más que conviene avanzar de una vez: entre pasos se revisan choques y enlaces */
+    get maxStep() { return MAX_STEPS * (this._dtSlow ?? DT_REACT); }
 
     sameMolecule(a, b) {
         const i = this._at?.get(a), j = this._at?.get(b);

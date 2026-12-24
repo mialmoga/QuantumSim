@@ -155,7 +155,8 @@
   },
   "lab": {
     "time_speed": "Slow motion",
-    "time_hint": "1 s here = 100 real femtoseconds. Higher = faster.",
+    "time_hint": "How much real time passes in 1 s on screen. Fast looks jumpy, but covers more.",
+    "time_limited": "Your device reaches {x} with these atoms",
     "title": "Physics Lab",
     "warning": "Default values = real physics",
     "caution": "Experiment at your own risk",

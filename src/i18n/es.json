@@ -155,7 +155,8 @@
   },
   "lab": {
     "time_speed": "Cámara lenta",
-    "time_hint": "1 s aquí = 100 femtosegundos reales. Más alto = más rápido.",
+    "time_hint": "Cuánto tiempo real pasa en 1 s de pantalla. Rápido se ve a brincos, pero avanza más.",
+    "time_limited": "Tu equipo alcanza {x} con estos átomos",
     "title": "Laboratorio de Física",
     "warning": "Valores por defecto = física real",
     "caution": "Experimenta bajo tu propio riesgo",

@@ -190,7 +190,7 @@ export class Atom {
     /** Un enlace doble ocupa dos lugares; los puentes de hidrógeno, ninguno */
     usedValence() {
         let n = 0;
-        for (const b of this.bonds) if (b.type !== 'vdw') n += b.order ?? 1;
+        for (const b of this.bonds) if (b.type !== 'vdw' && b.targetProgress > 0) n += b.order ?? 1;
         return n;
     }
 
