@@ -23,7 +23,7 @@ INCLUDE = [
 ]
 # Fuera: solo desarrollo, formatos de fuente repetidos.
 # MediaPipe (18 MB) tampoco va: se guarda al usar los gestos por primera vez.
-SKIP_DIRS = {'materials_ml', 'material_params', 'exports'}
+SKIP_DIRS = {'materials_ml', 'material_params', 'exports', '_mo_atlas'}
 SKIP_EXT  = {'.zip', '.ttf', '.woff', '.md', '.py', '.txt'}
 HEAVY_EXT = {'.bin', '.woff2', '.svg'}
 

@@ -102,6 +102,7 @@ export class QuantumRendererPool {
             }
             if (this._loadedSym)  { qr.clear();         this._loadedSym  = null; this._primary   = null; }
             if (this._loadedSym2) { this._qr2?.clear();  this._loadedSym2 = null; this._secondary = null; }
+            if (this._loadedSym3) { this._qr3?.clear();  this._loadedSym3 = null; this._tertiary  = null; }
             this._active.clear();
             return;
         }

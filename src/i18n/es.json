@@ -260,6 +260,23 @@
     "gas": "Gas",
     "plasma": "Plasma"
   },
+  "mo": {
+    "open": "Ver orbital molecular",
+    "close": "Cerrar",
+    "bonding": "Enlazante",
+    "anti": "Antienlazante",
+    "bonding_hint": "La nube se junta entre los átomos y los mantiene unidos.",
+    "anti_hint": "Queda un hueco entre los átomos: con electrones aquí, se separan.",
+    "phase": "signo de la onda",
+    "note": "modelo aproximado, enlace por enlace",
+    "no_bonds": "Esta molécula no tiene enlaces que mostrar"
+  },
+  "gesture_hint": {
+    "pinch": "🤏 pinza → agarrar",
+    "point": "☝️ señalar → rotar",
+    "peace": "✌️ paz → mover",
+    "palm": "🖐️ palma → soltar"
+  },
   "settings": {
     "offline_idle": "Sin internet",
     "offline_pending": "Guardar para usar sin internet ({{mb}} MB)",

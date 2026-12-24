@@ -16,6 +16,8 @@
  *   overlay.clear();
  */
 
+import { t } from '../data/i18n.js';
+
 const HAND_CONNECTIONS = [
     [0,1],[1,2],[2,3],[3,4],       // pulgar
     [0,5],[5,6],[6,7],[7,8],       // índice
@@ -160,10 +162,10 @@ export class GestureOverlay {
         const y = this._canvas.height - 60;
         const isPortrait = W < H;
         if (isPortrait) {
-            ctx.fillText('🤏 pinch → agarrar    ☝️ point → rotar', W / 2, y - 14);
-            ctx.fillText('✌️ peace → mover    🖐️ palm → soltar', W / 2, y + 6);
+            ctx.fillText(`${t('gesture_hint.pinch')}    ${t('gesture_hint.point')}`, W / 2, y - 14);
+            ctx.fillText(`${t('gesture_hint.peace')}    ${t('gesture_hint.palm')}`, W / 2, y + 6);
         } else {
-            ctx.fillText('🤏 pinch → agarrar    ☝️ point → rotar    ✌️ peace → mover    🖐️ palm → soltar', W / 2, y);
+            ctx.fillText(['pinch', 'point', 'peace', 'palm'].map(k => t('gesture_hint.' + k)).join('    '), W / 2, y);
         }
         ctx.restore();
     }

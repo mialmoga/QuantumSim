@@ -63,14 +63,6 @@ class _OrbitalCache {
         // Elementos con per-element confirmado (Set de símbolos)
         this._perElementAvailable = new Set();
 
-        // ── MO Atlas (orbitales moleculares genéricos) ───────────────────
-        // Generado por bake_orbitals_v8.py --mode mo_atlas
-        this._moAtlas      = null;   // metadata.json del _mo_atlas
-        this._moAtlasMap   = null;   // atlas_map.json — lookup (typeA|typeB|order) → key
-        this._moAtlasReady = false;
-        // Cache de geometrías MO: 'sigma_1s-1s@5000' → THREE.BufferGeometry (normalizada)
-        this._moGeoCache   = new Map();
-
         // ── Resolución de orbitales ────────────────────────────────────────
         // Cuántos puntos máximo cargar por orbital del .bin (que tiene 20k)
         // 'standard' → 5000  |  'high' → 10000  |  'ultra' → 20000
@@ -80,115 +72,6 @@ class _OrbitalCache {
 
     /** Cambia la ruta base del cache — llamar antes de cualquier load. */
     setCacheBase(path) { CACHE_BASE = path; }
-
-    // ══════════════════════════════════════════════════════════════════════
-    //  MOLECULAR ORBITAL ATLAS
-    //  Generado por bake_orbitals_v8.py --mode mo_atlas
-    //  12 MOs base, coordenadas normalizadas. Escalar + rotar en runtime.
-    // ══════════════════════════════════════════════════════════════════════
-
-    /**
-     * Carga el MO Atlas. Llamar una vez al init — falla silenciosamente.
-     * @returns {Promise<boolean>}
-     */
-    async loadMOAtlas() {
-        if (this._moAtlasReady) return !!this._moAtlas;
-        this._moAtlasReady = true;
-        try {
-            const [metaRes, mapRes] = await Promise.all([
-                fetch(`${CACHE_BASE}/_mo_atlas/metadata.json`),
-                fetch(`${CACHE_BASE}/_mo_atlas/atlas_map.json`),
-            ]);
-            if (!metaRes.ok || !mapRes.ok) throw new Error('MO Atlas no disponible');
-            this._moAtlas    = await metaRes.json();
-            this._moAtlasMap = await mapRes.json();
-            console.log(`[OrbitalCache] MO Atlas: ${this._moAtlas.MOs.length} MOs`);
-            return true;
-        } catch (err) {
-            console.debug('[OrbitalCache] MO Atlas no disponible:', err.message);
-            return false;
-        }
-    }
-
-    /**
-     * Resuelve el key del MO para un bond dado.
-     * @param {string} valenceTypeA — 's1'|'s2'|'p'|'d'|'f'
-     * @param {string} valenceTypeB
-     * @param {number} bondOrder    — 1|2|3
-     * @returns {string|null}
-     */
-    resolveMOKey(valenceTypeA, valenceTypeB, bondOrder = 1) {
-        if (!this._moAtlasMap) return null;
-        return this._moAtlasMap[`${valenceTypeA}|${valenceTypeB}|${bondOrder}`]
-            ?? this._moAtlasMap[`${valenceTypeB}|${valenceTypeA}|${bondOrder}`]
-            ?? null;
-    }
-
-    /**
-     * Geometría normalizada del MO (separación=1.0 en z). Cacheada.
-     * @param {string} moKey
-     * @returns {Promise<THREE.BufferGeometry|null>}
-     */
-    async getMOGeometryRaw(moKey) {
-        const cacheKey = `mo:${moKey}@${this._maxPts}`;
-        if (this._moGeoCache.has(cacheKey)) return this._moGeoCache.get(cacheKey);
-        if (!this._moAtlas) return null;
-
-        const moMeta = this._moAtlas.MOs.find(m => m.key === moKey);
-        if (!moMeta) { console.warn(`[OrbitalCache] MO no encontrado: ${moKey}`); return null; }
-
-        const result = await this._loadBin(`${CACHE_BASE}/_mo_atlas/${moMeta.file}`);
-        if (!result) return null;
-
-        const geo = this._buildGeometry(result.positions, result.phase);
-        this._moGeoCache.set(cacheKey, geo);
-        return geo;
-    }
-
-    /**
-     * Carga un MO escalado y rotado al eje del bond real.
-     * Cada llamada devuelve una copia nueva — el caller hace dispose cuando termine.
-     *
-     * @param {string} moKey
-     * @param {number} bondLengthPm  — distancia A-B en picómetros
-     * @param {THREE.Vector3} posA   — posición world átomo A
-     * @param {THREE.Vector3} posB   — posición world átomo B
-     * @param {number} pmToWU        — pm → world units (default 0.01)
-     * @returns {Promise<THREE.BufferGeometry|null>}
-     */
-    async getMolecularOrbital(moKey, bondLengthPm, posA, posB, pmToWU = 0.01) {
-        const raw = await this.getMOGeometryRaw(moKey);
-        if (!raw) return null;
-
-        const geo = raw.clone();
-        const wuLen = bondLengthPm * pmToWU;
-
-        // Escalar separación normalizada → longitud real del bond
-        const posAttr = geo.getAttribute('position');
-        const arr = posAttr.array;
-        for (let i = 0; i < arr.length; i++) arr[i] *= wuLen;
-        posAttr.needsUpdate = true;
-
-        // Rotar eje z → eje A→B
-        const dir  = new THREE.Vector3().subVectors(posB, posA).normalize();
-        const quat = new THREE.Quaternion().setFromUnitVectors(
-            new THREE.Vector3(0, 0, 1), dir
-        );
-        geo.applyQuaternion(quat);
-
-        // Trasladar al midpoint del bond
-        const mid = new THREE.Vector3().addVectors(posA, posB).multiplyScalar(0.5);
-        geo.translate(mid.x, mid.y, mid.z);
-
-        geo.computeBoundingSphere();
-        return geo;
-    }
-
-    /** Limpia el cache de geometrías MO */
-    disposeMOAtlas() {
-        for (const geo of this._moGeoCache.values()) geo.dispose();
-        this._moGeoCache.clear();
-    }
 
     /**
      * Probe de sistema de datos — llamar UNA vez al init del app.

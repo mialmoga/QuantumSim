@@ -29,6 +29,7 @@ import { PhysicsPanel }               from './src/ui/PhysicsPanel.js';
 import { AddPanel }                   from './src/ui/AddPanel.js';
 import { SoundEngine }                from './src/audio/SoundEngine.js';
 import { buildLayerPanel }            from './src/renderer/LayerPanel.js';
+import { BondCloudView }              from './src/renderer/BondCloudView.js';
 import { GestureIntegration }         from './src/input/GestureIntegration.js';
 import * as THREE                     from 'three';
 
@@ -173,6 +174,7 @@ function initRaycaster(qr, world, state, pool, joystick) {
         for (const [id, entry] of _boxes) {
             const a = world.atoms.get(id);
             if (a) entry.mesh.position.copy(a.position);
+            entry.mesh.visible = !_clouds?.active;   // no tapar los orbitales de enlace
             entry.mat.opacity = pulse * 0.8;
         }
         _origTick(t, dt);
@@ -532,12 +534,13 @@ function showToolPanel(state, world) {
 
     // ⚛ Calcular MO — solo en modo molécula con selección activa
     if (state.selectMode === 'molecule' && count > 0) {
-        const btnMO = mkBtn('⚛', 'Calcular Orbital Molecular', 'tool-mo');
+        const btnMO = mkBtn('⚛', t('mo.open'), 'tool-mo');
         btnMO.style.color   = '#00ffff';
         btnMO.style.fontSize = '16px';
         btnMO.addEventListener('click', () => {
-            // TODO: lanzar BondCloud para la molécula seleccionada
-            DevConsole.log('[MO] Calculando orbital molecular...');
+            if (_clouds?.active) { _clouds.close(); return; }
+            const atoms = [...state.selection].map(id => world.atoms.get(id)).filter(Boolean);
+            if (!_clouds?.open(atoms)) DevConsole.warn(t('mo.no_bonds'));
         });
         panel.appendChild(btnMO);
     }
@@ -570,6 +573,7 @@ function hideToolPanel() {
 let _panelSym        = null;  // símbolo actualmente mostrado en el panel
 let _mainQR          = null;
 let _pool            = null;  // referencia al pool — se asigna en init()
+let _clouds          = null;  // BondCloudView — orbitales de enlace
 
 // ── Cargar SVG de Bohr en el panel ───────────────────────────────────────────
 const BOHR_VIEWS  = ['', '_classic', '_orbital'];
@@ -942,6 +946,7 @@ async function init() {
             _wasRotating = false;
         });
 
+        _clouds = new BondCloudView({ scene: qr.scene, world, pool });
         initRaycaster(qr, world, state, pool, joystick);
         initUI(world, state, joystick);
         PhysicsPanel.init(world, qr);
@@ -1243,6 +1248,7 @@ async function init() {
             const camPos  = qr.camera.position;
             const nearby  = world.getAtomsInRadius(camPos, pool.activeRadius);
             pool.tick(nearby, elapsed, dt).catch(err => DevConsole.warn('Pool: ' + err.message));
+            _clouds.tick(elapsed);
 
             // ── Sonido atómico — LOD sonoro con mismos nearby ────────────
             SoundEngine.tick(nearby);

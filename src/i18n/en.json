@@ -260,6 +260,23 @@
     "gas": "Gas",
     "plasma": "Plasma"
   },
+  "mo": {
+    "open": "Show molecular orbital",
+    "close": "Close",
+    "bonding": "Bonding",
+    "anti": "Antibonding",
+    "bonding_hint": "The cloud gathers between the atoms and holds them together.",
+    "anti_hint": "A gap opens between the atoms: electrons here push them apart.",
+    "phase": "wave sign",
+    "note": "approximate model, bond by bond",
+    "no_bonds": "This molecule has no bonds to show"
+  },
+  "gesture_hint": {
+    "pinch": "🤏 pinch → grab",
+    "point": "☝️ point → rotate",
+    "peace": "✌️ peace → move",
+    "palm": "🖐️ palm → release"
+  },
   "settings": {
     "offline_idle": "Offline",
     "offline_pending": "Save for offline use ({{mb}} MB)",
