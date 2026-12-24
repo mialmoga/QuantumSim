@@ -15,26 +15,11 @@
 <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.0/examples/jsm/",
-            "three/webgpu":   "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.webgpu.js",
-            "three/tsl":      "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.tsl.js"
+            "three":         "./lib/three/build/three.module.min.js",
+            "three/addons/": "./lib/three/examples/jsm/"
         }
     }
 </script>
-    <!-- Three.js importmap -
-
-        <script type="importmap">
-            {
-                "imports": {
-                    "three":          "./lib/three/build/three.module.js",
-                    "three/addons/":  "./lib/three/examples/jsm/",
-                    "three/webgpu":   "./lib/three/build/three.webgpu.js",
-                    "three/tsl":      "./lib/three/build/three.tsl.js"
-                }
-            }
-        </script> 
-    -->
 
     <!-- Styles — rutas originales del proyecto -->
     <link rel="stylesheet" href="./css/base.css">
@@ -102,6 +87,9 @@
                 </button>
                 <button class="settings-opt" id="lodBtn" title="LOD Orbitales — renderizar orbitales en escena (desactivar = solo esfera)" data-i18n-title="tooltips.lod_orbitals">
                     <span class="settings-opt__icon">🔬</span><span data-i18n="settings.lod_orbitals">LOD Orbitales</span>
+                </button>
+                <button class="settings-opt" id="offlineBtn" style="display:none">
+                    <span class="settings-opt__icon">📥</span><span id="offlineLabel"></span>
                 </button>
             </div>
         </div>
@@ -851,5 +839,6 @@
 </script>
 
 <script type="module" src="./app.js"></script>
+<script type="module" src="./src/pwa/offline.js"></script>
 </body>
 </html>

@@ -261,6 +261,11 @@
     "plasma": "Plasma"
   },
   "settings": {
+    "offline_idle": "Offline",
+    "offline_pending": "Save for offline use ({{mb}} MB)",
+    "offline_busy": "Saving… {{pct}}%",
+    "offline_ready": "Ready offline ✓",
+    "offline_error": "Download incomplete · Retry",
     "title": "Settings",
     "language": "Language",
     "visible_groups": "Visible groups",

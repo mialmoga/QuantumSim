@@ -261,6 +261,11 @@
     "plasma": "Plasma"
   },
   "settings": {
+    "offline_idle": "Sin internet",
+    "offline_pending": "Guardar para usar sin internet ({{mb}} MB)",
+    "offline_busy": "Guardando… {{pct}}%",
+    "offline_ready": "Listo sin internet ✓",
+    "offline_error": "Descarga incompleta · Reintentar",
     "title": "Configuración",
     "language": "Idioma",
     "visible_groups": "Grupos visibles",

@@ -30,6 +30,7 @@ import { AddPanel }                   from './src/ui/AddPanel.js';
 import { SoundEngine }                from './src/audio/SoundEngine.js';
 import { buildLayerPanel }            from './src/renderer/LayerPanel.js';
 import { GestureIntegration }         from './src/input/GestureIntegration.js';
+import { forceReload }                from './src/pwa/offline.js';
 import * as THREE                     from 'three';
 
 const DevConsole = Console;
@@ -575,19 +576,32 @@ let _pool            = null;  // referencia al pool — se asigna en init()
 const BOHR_VIEWS  = ['', '_classic', '_orbital'];
 const BOHR_LABELS = ['Subshells', 'Clásico', 'Orbitales'];
 let _bohrViewIdx  = 0;
+let _bohrPath     = '';   // último SVG pedido — descarta respuestas viejas
+let _bohrUrl      = null;
 
-function _loadBohrSvg(sym) {
+async function _loadBohrSvg(sym) {
     const obj   = document.getElementById('qvBohrSvg');
     const ph    = document.getElementById('qvBohrPlaceholder');
     const nav   = document.getElementById('qvBohrNav');
     const label = document.getElementById('qvBohrLabel');
     if (!obj) return;
     const suffix = BOHR_VIEWS[_bohrViewIdx];
-    obj.data         = `src/bohr/${sym}${suffix}.svg`;
     obj.style.display = 'block';
     if (ph)    ph.style.display    = 'none';
     if (nav)   nav.style.display   = 'flex';
     if (label) label.textContent   = BOHR_LABELS[_bohrViewIdx];
+
+    // <object> se salta el service worker: con fetch + blob también carga sin internet
+    const path = _bohrPath = `src/bohr/${sym}${suffix}.svg`;
+    let url = null;
+    try {
+        const res = await fetch(path);
+        if (res.ok) url = URL.createObjectURL(new Blob([await res.text()], { type: 'image/svg+xml' }));
+    } catch { /* cae a la ruta directa */ }
+    if (path !== _bohrPath) { if (url) URL.revokeObjectURL(url); return; }
+    if (_bohrUrl) URL.revokeObjectURL(_bohrUrl);
+    _bohrUrl = url;
+    obj.data = url ?? path;
 }
 
 function _initBohrNav() {
@@ -829,11 +843,7 @@ function initUI(world, state, joystick) {
         }
     });
 
-    document.getElementById('forceReloadBtn')?.addEventListener('click', () => {
-        if ('caches' in window)
-            caches.keys().then(ns => Promise.all(ns.map(n => caches.delete(n)))).then(() => location.reload(true));
-        else location.reload(true);
-    });
+    document.getElementById('forceReloadBtn')?.addEventListener('click', forceReload);
 
     // Botón copiar consola — se inyecta en .dev-console__actions
     requestAnimationFrame(() => {
