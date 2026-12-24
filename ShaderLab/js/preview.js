@@ -165,9 +165,9 @@ export class Preview {
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
       // Actualizar uAspect en todos los materiales vivos
-      // Guardamos height/width (invertido) para que portrait amplifique los puntos
-      // y landscape los mantenga — diseño base en landscape
-      const aspect = w > 0 ? h / w : 1.0;
+      // Depende solo del alto, igual que en QSim (ver src/renderer/pointScale.js):
+      // 412 px es el ancho del teléfono donde se calibraron los materiales
+      const aspect = h > 0 ? h / 412 : 1.0;
       this.meshes.forEach(({ mat }) => {
         if (mat.uniforms?.uAspect) mat.uniforms.uAspect.value = aspect;
       });
@@ -281,8 +281,8 @@ export class Preview {
     if (uni.uPmScale)               uni.uPmScale.value  = pmScale;
     // Aspect ratio real al momento de crear — se actualiza en resize
     if (uni.uAspect) {
-      const w = this.container.clientWidth, h = this.container.clientHeight;
-      uni.uAspect.value = w > 0 ? h / w : 1.0;  // h/w: portrait amplifica, landscape = ~0.46
+      const h = this.container.clientHeight;
+      uni.uAspect.value = h > 0 ? h / 412 : 1.0;
     }
     return new THREE.ShaderMaterial({
       vertexShader: vert, fragmentShader: frag, uniforms: uni,

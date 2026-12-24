@@ -11,7 +11,7 @@
  */
 
 const BLEND       = 22;    // pm — redondeo donde se juntan dos átomos
-const COLOR_BLEND = 30;    // pm — ancho de la mezcla de colores
+const PAINT_BLEND = 30;    // pm — ancho de la mezcla de color y material
 const MIN_CELL    = 14;    // pm
 const MAX_CELLS   = 64;    // por eje
 
@@ -20,8 +20,8 @@ const EDGES = [];
 for (let a = 0; a < 8; a++) for (const bit of [1, 2, 4]) if (!(a & bit)) EDGES.push([a, a | bit]);
 
 /**
- * @param {Array<{x,y,z,r,color:[r,g,b]}>} atoms — posiciones y radios en pm
- * @returns {{positions, normals, colors, skinIdx, skinW, index}}
+ * @param {Array<{x,y,z,r}>} atoms — posiciones y radios en pm
+ * @returns {{positions, normals, skinIdx, skinW, index}}
  *   skinIdx/skinW: los 3 átomos que mandan en cada vértice, para seguir la vibración
  */
 export function bakeSurface(atoms) {
@@ -91,8 +91,8 @@ export function bakeSurface(atoms) {
         }
     }
 
-    // Normales exactas del campo, color y átomos que mandan
-    const nV = P.length / 3, N = new Float32Array(nV * 3), C = new Float32Array(nV * 3);
+    // Normales exactas del campo y átomos que mandan
+    const nV = P.length / 3, N = new Float32Array(nV * 3);
     const S  = new Float32Array(nV * 3), W = new Float32Array(nV * 3);
     const w  = new Float64Array(atoms.length);
     for (let v = 0; v < nV; v++) {
@@ -111,12 +111,7 @@ export function bakeSurface(atoms) {
                 P[o] += gx / g * move; P[o + 1] += gy / g * move; P[o + 2] += gz / g * move;
             } else { N[o] = gx / g; N[o + 1] = gy / g; N[o + 2] = gz / g; }
         }
-        let ws = 0;
-        atoms.forEach((a, q) => {
-            const d = Math.hypot(P[o] - a.x, P[o + 1] - a.y, P[o + 2] - a.z);
-            ws += w[q] = Math.exp((a.r - d) / COLOR_BLEND);
-        });
-        for (let q = 0; q < atoms.length; q++) for (let c = 0; c < 3; c++) C[o + c] += w[q] / ws * atoms[q].color[c];
+        weights(atoms, P[o], P[o + 1], P[o + 2], w);
         let tot = 0;
         for (let t = 0; t < 3; t++) {
             let best = 0;
@@ -125,6 +120,37 @@ export function bakeSurface(atoms) {
         }
         for (let t = 0; t < 3; t++) W[o + t] /= tot;
     }
-    return { positions: new Float32Array(P), normals: N, colors: C, skinIdx: S, skinW: W,
+    return { positions: new Float32Array(P), normals: N, skinIdx: S, skinW: W,
         index: nV > 65535 ? new Uint32Array(I) : new Uint16Array(I) };
+}
+
+/** Cuánto manda cada átomo en un punto de la superficie (suma 1) */
+function weights(atoms, x, y, z, out) {
+    let sum = 0;
+    for (let q = 0; q < atoms.length; q++) {
+        const a = atoms[q];
+        sum += out[q] = Math.exp((a.r - Math.hypot(x - a.x, y - a.y, z - a.z)) / PAINT_BLEND);
+    }
+    for (let q = 0; q < atoms.length; q++) out[q] /= sum;
+}
+
+/**
+ * Pinta una superficie ya calculada: mezcla color y material de los átomos.
+ * Separado de la forma para poder cambiar de paleta sin rehacer la malla.
+ *
+ * @param {Float32Array} positions
+ * @param {Array<{x,y,z,r, color:[r,g,b], mat:[brillo,luz,cuerpo,metal]}>} atoms
+ * @returns {{colors: Float32Array, mats: Float32Array}} 3 y 4 valores por vértice
+ */
+export function paintSurface(positions, atoms) {
+    const nV = positions.length / 3, w = new Float64Array(atoms.length);
+    const colors = new Float32Array(nV * 3), mats = new Float32Array(nV * 4);
+    for (let v = 0; v < nV; v++) {
+        weights(atoms, positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2], w);
+        for (let q = 0; q < atoms.length; q++) {
+            for (let c = 0; c < 3; c++) colors[v * 3 + c] += w[q] * atoms[q].color[c];
+            for (let c = 0; c < 4; c++) mats[v * 4 + c]   += w[q] * atoms[q].mat[c];
+        }
+    }
+    return { colors, mats };
 }

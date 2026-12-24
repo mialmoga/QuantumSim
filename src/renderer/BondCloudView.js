@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { bondOrbitals, piCount } from './MolecularOrbital.js';
 import { OrbitalCache }          from './OrbitalCache.js';
+import { atomColor }             from './palette.js';
 import { t }                     from '../data/i18n.js';
 
 const BUDGET  = { standard: 15_000, high: 30_000, ultra: 60_000 };   // puntos en total
@@ -43,9 +44,6 @@ const FRAG = /* glsl */`
 // Zero-alloc por frame
 const _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3();
 const _m = new THREE.Matrix4();
-
-/** Color estándar CPK para los núcleos: O rojo, N azul, H blanco… */
-const _cpk = atom => parseInt((atom.meta?.cpk_color ?? atom.meta?.color ?? '0xffffff').replace('0x', ''), 16);
 
 export class BondCloudView {
 
@@ -93,7 +91,7 @@ export class BondCloudView {
         this._scene.add(this.group);
 
         for (const atom of this._atoms) {
-            const dot = new THREE.Mesh(this._dotGeo, new THREE.MeshBasicMaterial({ color: _cpk(atom) }));
+            const dot = new THREE.Mesh(this._dotGeo, new THREE.MeshBasicMaterial({ color: atomColor(atom, true) }));
             dot.scale.setScalar(Math.max(6, atom.radius * 0.14));
             this.group.add(dot);
             this._dots.set(atom, dot);

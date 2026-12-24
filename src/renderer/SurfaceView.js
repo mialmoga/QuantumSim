@@ -8,11 +8,17 @@
  * solo se busca la rotación de la molécula; los átomos que vibran jalan su parte
  * de la superficie. Se rehace si cambian los enlaces o se deforma demasiado.
  *
+ * El material sale de los mismos JSON que usan los puntos (src/materials, hechos
+ * con generate_materials.py + ShaderLab): cada zona hereda el del átomo que manda
+ * ahí. El color sigue la paleta activa: aparente (a temperatura ambiente) o CPK.
+ *
  * Fuera: cristales, moléculas congeladas, metales y sales, y más de 64 átomos.
  */
 
 import * as THREE from 'three';
-import { bakeSurface } from './MolecularSurface.js';
+import { bakeSurface, paintSurface } from './MolecularSurface.js';
+import { MaterialLibrary }           from './MaterialLibrary.js';
+import { atomColor }                 from './palette.js';
 
 const NEAR      = 650;   // wu al átomo más cercano: aquí empieza a aparecer
 const FAR       = 900;   // aquí ya es solo superficie
@@ -26,8 +32,11 @@ const VERT = /* glsl */`
     uniform vec3 uCenter;
     uniform vec3 uShift[N_ATOMS];
     attribute vec3 aColor, aIdx, aW;
+    attribute vec4 aMat;
     varying vec3 vN, vC, vV;
+    varying vec4 vM;
     void main() {
+        vM = aMat;
         vec3 p = uRot * position + uCenter
                + aW.x * uShift[int(aIdx.x)] + aW.y * uShift[int(aIdx.y)] + aW.z * uShift[int(aIdx.z)];
         vec4 mv = viewMatrix * vec4(p, 1.0);
@@ -39,27 +48,56 @@ const VERT = /* glsl */`
 
 // Luz de estudio fija a la cámara. La transición es por puntos descartados
 // (no transparencia): sin problemas de orden y barata.
+// vM = material del átomo que manda en ese punto, ver _material()
 const FRAG = /* glsl */`
-    uniform float uFade;
+    uniform float uFade, uTime;
+    uniform vec2  uPulse;      // frecuencia (masa) y amplitud (punto de fusión)
     varying vec3 vN, vC, vV;
+    varying vec4 vM;
     void main() {
         float dither = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
         if (dither >= uFade) discard;
+        float gloss = vM.x, light = vM.y, body = vM.z, metal = vM.w;
         vec3 n = normalize(vN), v = normalize(vV);
         vec3 l = normalize(vec3(-0.45, 0.75, 0.55));
         float dif  = 0.5 + 0.5 * dot(n, l);
-        float spec = pow(max(dot(n, normalize(l + v)), 0.0), 48.0);
+        float spec = pow(max(dot(n, normalize(l + v)), 0.0), mix(10.0, 90.0, gloss)) * mix(0.12, 0.55, gloss);
         float rim  = pow(1.0 - max(dot(n, v), 0.0), 3.0);
-        vec3 col = vC * (0.16 + 0.62 * dif * dif)
-                 + vec3(0.30) * spec
-                 + mix(vC, vec3(0.45, 0.65, 1.0), 0.6) * rim * 0.35;
+        vec3 col = vC * (0.16 + 0.62 * dif * dif) * mix(0.75, 1.15, light) * mix(1.0, 0.6, metal);
+        col += mix(vec3(1.0), vC * 1.6, metal) * spec * mix(1.0, 2.2, metal);
+        col += mix(vC, vec3(0.45, 0.65, 1.0), 0.6) * rim * mix(0.7, 0.3, body);
+        col *= 1.0 + 0.12 * uPulse.y * sin(uTime * uPulse.x);
         gl_FragColor = vec4(col, 1.0);
     }`;
+
+/**
+ * Material de un átomo para la superficie, leído de su JSON de ShaderLab:
+ *   brillo ← disc_shape.soft      (electronegatividad: borde nítido = reflejo nítido)
+ *   luz    ← brightness.bright    (energía de ionización)
+ *   cuerpo ← alpha_curve.opacity  (densidad: los ligeros dejan ver más el borde)
+ *   metal  ← grupo del elemento
+ *   pulso  ← sphere_pulse         (masa y punto de fusión)
+ */
+function _material(atom) {
+    const pipe = MaterialLibrary.getCached(atom.meta?.material)?.meta.pipeline ?? [];
+    const get  = (key, p, def) => pipe.find(n => n.key === key)?.params?.[p] ?? def;
+    const metal = /metal|alkali|transition|lanthanide|actinide/.test(atom.meta?.group ?? '')
+        && atom.meta?.group !== 'nonmetal' && atom.meta?.group !== 'metalloid';
+    return {
+        mat: [
+            1 - (get('disc_shape', 'soft', 0.25) - 0.05) / 0.40,
+            Math.min(1, get('brightness', 'bright', 1.5) / 3),
+            get('alpha_curve', 'opacity', 0.8),
+            metal ? 1 : 0,
+        ],
+        freq: get('sphere_pulse', 'freq', 2),
+        amp:  get('sphere_pulse', 'amp', 0.3),
+    };
+}
 
 // Zero-alloc por frame
 const _c = new THREE.Vector3(), _v = new THREE.Vector3(), _w = new THREE.Vector3();
 const _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
-const _col = new THREE.Color();
 const _r0 = new THREE.Vector3(), _r1 = new THREE.Vector3(), _r2 = new THREE.Vector3();
 const _cov = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 
@@ -74,6 +112,8 @@ export class SurfaceView {
         this._cache   = new Map();    // tipo de molécula → { geo, rest }
         this._sig     = '';
         this._frame   = 0;
+        this._cpk     = false;
+        this._time    = { value: 0 };   // compartido por todas las superficies
         this.enabled  = localStorage.getItem(KEY) !== '0';
     }
 
@@ -94,6 +134,8 @@ export class SurfaceView {
         if (!this.enabled) return;
         if (hold) { if (this._mols.length) this._dropAll(); return; }
         if (this._frame++ % 10 === 0) this._refresh();
+        this._time.value += dt;
+        if (this._cpk !== !!this._world.params.cpkColors) this._repaint();
 
         let baked = false;
         for (const mol of this._mols) {
@@ -165,20 +207,40 @@ export class SurfaceView {
     _bake(mol) {
         this._center(mol.atoms);
         const rest = mol.atoms.map(a => a.position.clone().sub(_c));
-        const s = bakeSurface(mol.atoms.map((a, i) => {
-            _col.set(parseInt((a.meta?.cpk_color ?? '0xcccccc').replace('0x', ''), 16));
-            return { x: rest[i].x, y: rest[i].y, z: rest[i].z,
-                r: a.elementData?.atomic_structure?.vanderwaals_radius_pm ?? a.radius * 1.7,
-                color: [_col.r, _col.g, _col.b] };
-        }));
+        const spec = mol.atoms.map((a, i) => ({ x: rest[i].x, y: rest[i].y, z: rest[i].z,
+            r: a.elementData?.atomic_structure?.vanderwaals_radius_pm ?? a.radius * 1.7 }));
+        const s = bakeSurface(spec);
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(s.positions, 3));
         geo.setAttribute('normal',   new THREE.BufferAttribute(s.normals, 3));
-        geo.setAttribute('aColor',   new THREE.BufferAttribute(s.colors, 3));
         geo.setAttribute('aIdx',     new THREE.BufferAttribute(s.skinIdx, 3));
         geo.setAttribute('aW',       new THREE.BufferAttribute(s.skinW, 3));
         geo.setIndex(new THREE.BufferAttribute(s.index, 1));
-        return { geo, rest };
+        const shape = { geo, rest, spec };
+        this._paint(shape, mol.atoms);
+        return shape;
+    }
+
+    /** Color de la paleta activa y material de cada átomo → vértices */
+    _paint(shape, atoms) {
+        this._cpk = !!this._world.params.cpkColors;
+        const src = atoms.map(_material);
+        const { colors, mats } = paintSurface(shape.geo.getAttribute('position').array,
+            shape.spec.map((p, i) => ({ ...p, color: atomColor(atoms[i], this._cpk).toArray(), mat: src[i].mat })));
+        shape.geo.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
+        shape.geo.setAttribute('aMat',   new THREE.BufferAttribute(mats, 4));
+        const mean = k => src.reduce((t, m) => t + m[k], 0) / src.length;
+        shape.pulse = new THREE.Vector2(mean('freq'), mean('amp'));
+    }
+
+    /** Cambió la paleta (aparente ↔ CPK): repintar sin rehacer mallas */
+    _repaint() {
+        this._cpk = !!this._world.params.cpkColors;
+        const used = new Map();
+        for (const m of this._mols) if (m.mesh) used.set(m.shape, m.atoms);
+        for (const [key, shape] of this._cache)
+            if (!used.has(shape)) { shape.geo.dispose(); this._cache.delete(key); }
+        for (const [shape, atoms] of used) this._paint(shape, atoms);
     }
 
     /** @returns {boolean} true si hubo que calcular la malla */
@@ -188,6 +250,8 @@ export class SurfaceView {
         const mat = new THREE.ShaderMaterial({
             uniforms: {
                 uFade:   { value: 0 },
+                uTime:   this._time,
+                uPulse:  { value: shape.pulse },
                 uRot:    { value: new THREE.Matrix3() },
                 uCenter: { value: new THREE.Vector3() },
                 uShift:  { value: Array.from({ length: MAX_ATOMS }, () => new THREE.Vector3()) },
