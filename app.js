@@ -985,7 +985,7 @@ async function init() {
         const soundBtn = document.getElementById('soundBtn');
         soundBtn?.addEventListener('click', () => {
             const muted = SoundEngine.toggleMute();
-            if (soundBtn) soundBtn.textContent = muted ? '🔇' : '🎧';
+            soundBtn.querySelector('.settings-opt__icon').textContent = muted ? '🔇' : '🎧';
         });
 
         // Botón Raw Mode — shader puro sin bloom
@@ -993,7 +993,7 @@ async function init() {
         rawBtn?.addEventListener('click', () => {
             const raw = !qr.rawMode;
             qr.setRawMode(raw);
-            if (rawBtn) rawBtn.textContent = raw ? '✨' : '💎';
+            rawBtn.querySelector('.settings-opt__icon').textContent = raw ? '✨' : '💎';
             DevConsole.sys(`Modo ${raw ? '💎 Raw (shader puro)' : '✨ Bloom ON'}`);
         });
 
@@ -1018,7 +1018,7 @@ async function init() {
         const gestureBtn = document.getElementById('gestureBtn');
         gestureBtn?.addEventListener('click', async () => {
             const active = await gesture.toggle();
-            if (gestureBtn) gestureBtn.textContent = active ? '🖐️' : '✋';
+            gestureBtn.querySelector('.settings-opt__icon').textContent = active ? '🖐️' : '✋';
             DevConsole.sys(`Gestos ${active ? '✅ ON' : '⏹ OFF'}`);
         });
 
