@@ -32,8 +32,11 @@ export const readControls = () => Object.fromEntries(controls().map(e => [e.id, 
 
 // ── Guardar ─────────────────────────────────────────────────────────────────
 
-/** @param {{world, qr}} ctx */
-export function captureScene({ world, qr }) {
+/**
+ * @param {{world, qr}} ctx
+ * @param {boolean} [bare] — sin miniatura ni apariencias, para mandarla a un alumno
+ */
+export function captureScene({ world, qr }, bare = false) {
     const atoms = [...world.atoms.values()], at = new Map(atoms.map((a, i) => [a, i]));
     const bonds = [...world.bonds.values()].filter(b => !b.broken && b.targetProgress > 0);
     const slot  = new Map(bonds.map((b, i) => [b.id, i]));
@@ -48,7 +51,7 @@ export function captureScene({ world, qr }) {
             if (a.velocity.lengthSq() > 0) out.v = xyz(a.velocity, 6);
             if (a._warm) out.warm = 1;
             if (a.charge) out.q = a.charge;
-            if (a.frozen) out.frozen = 1;
+            if (world.held.get(a) ?? a.frozen) out.frozen = 1;
             if (a.look)   out.look = a.look;
             const angles = rest(a._angleRef), lattice = rest(a._latticeRef);
             if (angles.length)  out.angles  = angles;
@@ -72,8 +75,8 @@ export function captureScene({ world, qr }) {
             p: xyz(qr.camera.position, 1), target: xyz(qr.controls.target, 1),
             aspect: round(qr.camera.aspect, 3), fog: qr.scene.fog?.density ?? null,
         },
-        looks: Looks.all(),
-        thumb: _thumb(qr),
+        looks: bare ? {} : Looks.all(),
+        thumb: bare ? null : _thumb(qr),
     };
 }
 
@@ -90,11 +93,11 @@ function _thumb(qr) {
 
 // ── Volver ──────────────────────────────────────────────────────────────────
 
-/** @param {{world, qr, clear: () => void}} ctx */
-export async function restoreScene({ world, qr, clear }, scene) {
+/** @param {{world, qr, clear: () => void}} ctx — keepView: conserva cámara y apariencias */
+export async function restoreScene({ world, qr, clear }, scene, { keepView = false } = {}) {
     document.getElementById('modeDesign')?.click();
     clear();
-    Looks.useScene(scene.looks);
+    if (!keepView) Looks.useScene(scene.looks);
     restoreControls(scene.controls);
 
     const auto = world.params.autoBond, sound = world._onBondCreated;
@@ -136,7 +139,7 @@ export async function restoreScene({ world, qr, clear }, scene) {
     world.engine.reset(scene.time ?? 0, scene.temperature ?? 0);
     world.setBondsVisible(world.params.bondsVisible);
     world.syncMeshes();
-    if (scene.camera) applyCamera(qr, scene.camera);
+    if (scene.camera && !keepView) applyCamera(qr, scene.camera);
 }
 
 /** Mueve solo los que cambian */

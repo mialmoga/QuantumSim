@@ -6,18 +6,27 @@
  *              cambian: iones, dobles enlaces, apariencias
  *   posiciones (canal rápido, 15 por segundo)  si se pierde un cuadro, llega el siguiente
  *
+ * La mano viaja como 21 puntos. Quien pasa al pizarrón manda lo que quiere mover, y es el
+ * maestro quien lo mueve: así todos ven lo mismo, incluido él.
+ *
  * Cada cuadro dice a qué número de cambios corresponde, así una posición nunca se le
  * aplica a otro átomo. Si a un alumno le falta un número, pide todo de nuevo.
  */
 
 import * as THREE from 'three';
 import { Looks }  from '../data/Looks.js';
-import { readControls, restoreControls, applyCamera } from '../data/SceneFile.js';
+import { readControls, restoreControls, applyCamera, captureScene, restoreScene } from '../data/SceneFile.js';
+import { HandView } from '../renderer/HandView.js';
 
-const F_ATOMS = 1, F_CAMERA = 3;
+const F_ATOMS = 1, F_HAND = 2, F_CAMERA = 3;
+const TEACHER = 0, BOARD = 1;  // de quién es la mano
+const NONE    = 0xffff;
 const SCALE   = 4;             // posiciones en cuartos de pm: ±8191 pm caben en 16 bits
 const CHUNK   = 48000;         // letras por mensaje: lo grande va en pedazos
 const RATE    = n => n <= 300 ? 15 : n <= 700 ? 10 : 6;      // cuadros por segundo según el tamaño
+
+const HAND_MS = 1000 / 15;
+const LEASE   = 1200;          // ms sin noticias de quien agarra: se suelta
 
 const r1 = v => Math.round(v * 10) / 10;
 const xyz = v => [r1(v.x), r1(v.y), r1(v.z)];
@@ -35,7 +44,10 @@ export class TeacherSync {
         this._bonds = new Map();       // id → orden
         this._sent  = {};              // último valor mandado de cada cosa suelta
         this._next  = 0;
-        this._ears  = e => { if (e.detail.kind === 'need') this._everything(e.detail.from); };
+        this.board  = null;            // { id, name } de quien pasó al pizarrón
+        this._hands = [null, null];    // última mano del maestro y del pizarrón: { p, atom, new }
+        this._boardHand = new HandView(qr.scene, 0xa8ffcf);
+        this._ears  = e => this._hear(e.detail);
         room.addEventListener('message', this._ears);
         this._feed = world.reactions.onReaction;
         world.reactions.onReaction = r => { this._feed?.(r); room.broadcast('reaction', r); };
@@ -46,11 +58,71 @@ export class TeacherSync {
         clearInterval(this._timer);
         this.room.removeEventListener('message', this._ears);
         this.world.reactions.onReaction = this._feed;
+        this.setBoard(null);
+        this._boardHand.dispose();
+    }
+
+    tick(dt) { this._boardHand.tick(dt); }
+
+    // ── Manos y pizarrón ──────────────────────────────────────────────────
+
+    /** La mano del maestro. @param {Float32Array|null} p — 63 números en pm */
+    setHand(p, atom) { this._hands[TEACHER] = { p, atom, fresh: true }; }
+
+    /** @param {{id, name}|null} who */
+    setBoard(who) {
+        this._letGo();
+        this._hands[BOARD] = { p: null, atom: null, fresh: true };
+        this._boardHand.set(null);
+        this.board = who;
+    }
+
+    _hear({ from, kind, data }) {
+        if (kind === 'need') return this._everything(from);
+        if (kind === 'solo') return sendBig(this.room, from, 'scene', captureScene(this, true));
+        if (from !== this.board?.id) return;
+        if (kind === 'grab' && Array.isArray(data?.p) && data.p.length === 3 && data.p.every(Number.isFinite)) {
+            const a = this.world.atoms.get(data.id);
+            if (!a || !this._atoms.has(a.id)) return;
+            if (this._grip?.atom !== a) { this._letGo(); this.world.hold(a); }
+            this._grip = { atom: a, to: new THREE.Vector3(...data.p), at: performance.now() };
+        }
+        if (kind === 'drop') this._letGo();
+        if (kind === 'hand') {
+            const p = Array.isArray(data) && data.length === 63 && data.every(Number.isFinite) ? Float32Array.from(data) : null;
+            this._hands[BOARD] = { p, atom: this._grip?.atom ?? null, fresh: true };
+            this._boardHand.set(p, this._grip?.atom ?? null);
+        }
+        if (kind === 'play') document.getElementById(data ? 'modeSim' : 'modeDesign')?.click();
+    }
+
+    _letGo() { if (this._grip) this.world.drop(this._grip.atom); this._grip = null; }
+
+    _handFrames(now) {
+        if (this._grip) {
+            if (now - this._grip.at > LEASE || !this.world.atoms.has(this._grip.atom.id)) this._letGo();
+            else this._grip.atom.position.lerp(this._grip.to, 0.45);
+        }
+        if (now < (this._handAt ?? 0)) return;
+        this._handAt = now + HAND_MS - 4;
+        this._hands.forEach((h, who) => {
+            if (!h?.fresh && now < (h?.still ?? Infinity)) return;
+            h.fresh = false;
+            h.still = h.p ? now + 700 : Infinity;                 // quieta: repetir de vez en cuando
+            const b = new DataView(new ArrayBuffer(h.p ? 4 + 126 : 4)), i = h.atom ? this._order.indexOf(h.atom) : -1;
+            b.setUint8(0, F_HAND); b.setUint8(1, who); b.setUint16(2, i < 0 ? NONE : i);
+            h.p?.forEach((v, k) => b.setInt16(4 + k * 2, Math.max(-32767, Math.min(32767, Math.round(v * SCALE)))));
+            const bytes = new Uint8Array(b.buffer);
+            this.room.frame(bytes);
+            // Que una mano se fue no puede perderse en el camino
+            if (!h.p) { setTimeout(() => this.room.frame(bytes), 120); setTimeout(() => this.room.frame(bytes), 400); }
+        });
     }
 
     _tick() {
         if (!this.room.links.size) return;
         const now = performance.now();
+        this._handFrames(now);
         if (now < this._next) return;
         this._next = now + 1000 / RATE(this.world.atoms.size) - 4;
         this._changes();
@@ -153,6 +225,7 @@ export class TeacherSync {
             hud:      { T: Math.round(e.temperature), P: Math.round(e.pressure), t: Math.round(e.time) },
             looks:    Looks.all(),
             lesson:   this.lesson(),
+            board:    this.board,
         };
         for (const [k, v] of Object.entries(now)) {
             const s = k === 'looks' && !all && this._rev === Looks.rev ? this._sent.looks : JSON.stringify(v ?? null);
@@ -170,10 +243,13 @@ export class StudentSync {
 
     /**
      * @param {{world, qr, room, clear}} o
-     * Eventos por callback: onLesson(lesson), onClass(clase)
+     * Avisos: onLesson(lesson), onClass(clase), onState() cuando cambia el pizarrón o `solo`
      */
-    constructor({ world, qr, room, clear, onLesson, onClass }) {
-        Object.assign(this, { world, qr, room, clear, onLesson, onClass });
+    constructor({ world, qr, room, clear, onLesson, onClass, onState }) {
+        Object.assign(this, { world, qr, room, clear, onLesson, onClass, onState });
+        this.board   = null;           // { id, name } de quien está en el pizarrón
+        this.solo    = false;          // probando por su cuenta
+        this._hands  = [new HandView(qr.scene), new HandView(qr.scene, 0xa8ffcf)];
         this.follow  = false;          // ver lo mismo que el maestro
         this._v      = -1;
         this._atoms  = new Map();      // id del maestro → átomo de aquí
@@ -198,8 +274,69 @@ export class StudentSync {
         for (const [k, f] of this._ears) this.room.removeEventListener(k, f);
         this._dead = true;
         this.world.mirror = null;
-        document.body.classList.remove('mirroring');
+        this._hands.forEach(h => h.dispose());
+        document.body.classList.remove('mirroring', 'solo', 'at-board');
         document.getElementById('modeDesign')?.click();
+    }
+
+    get atBoard() { return !this.solo && this.board?.id === this.room.id; }
+
+    // ── En el pizarrón ────────────────────────────────────────────────────
+
+    hold(atom) {
+        if (!this.atBoard || atom._tid === undefined) return false;
+        this._held = { atom, until: Infinity };
+        return true;
+    }
+    drop() { if (this._held) { this.room.tell('drop'); this._held = { atom: this._held.atom, until: performance.now() + 250, off: true }; } }
+    /** Movido con el joystick: se suelta solo al dejar de empujar */
+    nudge(atom) { if (this.hold(atom)) this._held.until = performance.now() + 250; }
+
+    /** Mi mano, si estoy en el pizarrón */
+    setHand(p, atom) {
+        this._hands[BOARD].set(this.atBoard ? p : null, atom);
+        const now = performance.now();
+        if (!this.atBoard || (p && now - (this._handAt ?? 0) < HAND_MS)) return;
+        this._handAt = now;
+        this.room.tell('hand', p ? Array.from(p, Math.round) : null);
+    }
+    play(on) { if (this.atBoard) this.room.tell('play', on); }
+
+    _tellHeld() {
+        const h = this._held, now = performance.now();
+        if (!h) return;
+        if (now > h.until || !this.world.atoms.has(h.atom.id)) { if (!h.off) this.room.tell('drop'); this._held = null; return; }
+        if (h.off || now - (this._heldAt ?? 0) < HAND_MS) return;
+        this._heldAt = now;
+        this.room.tell('grab', { id: h.atom._tid, p: xyz(h.atom.position) });
+    }
+
+    // ── Probar por mi cuenta ──────────────────────────────────────────────
+
+    /** Pide la escena completa, con velocidades, y suelta al maestro */
+    goSolo() { if (!this.solo) this.room.tell('solo'); }
+
+    async _startSolo(scene) {
+        this.solo = true;
+        this._held = null;
+        this._hands.forEach(h => h.set(null));
+        this.world.mirror = null;
+        document.body.classList.remove('mirroring');
+        document.body.classList.add('solo');
+        await restoreScene(this, scene, { keepView: true });
+        this.onState?.();
+    }
+
+    comeBack() {
+        if (!this.solo) return;
+        this.solo = false;
+        document.body.classList.remove('solo');
+        this.world.setRunning(false);
+        this.world.mirror = this;
+        document.body.classList.add('mirroring');
+        this._v = -1;
+        this._ask();
+        this.onState?.();
     }
 
     _ask() { this._asked = performance.now(); this.room.tell('need'); }
@@ -207,7 +344,7 @@ export class StudentSync {
     // ── Mensajes ──────────────────────────────────────────────────────────
 
     _read({ kind, data }) {
-        if (kind === 'reaction') { this.world.reactions.onReaction?.(data); return; }
+        if (kind === 'reaction') { if (!this.solo) this.world.reactions.onReaction?.(data); return; }
         if (kind !== 'big') return;
         const { k, id, i, n, s } = data;
         if (!this._parts.has(id)) this._parts.set(id, []);
@@ -222,10 +359,13 @@ export class StudentSync {
 
     async _apply(k, v) {
         const { world } = this;
-        if (k === 'change') return this._change(v);
-        if (k === 'looks')  return Looks.useScene(v ?? {});
         if (k === 'class')  return this.onClass?.(v);
         if (k === 'lesson') return this.onLesson?.(v);
+        if (k === 'board')  { this.board = v; document.body.classList.toggle('at-board', this.atBoard); return this.onState?.(); }
+        if (k === 'scene')  return this._startSolo(v);
+        if (this.solo) return;                                                // al volver se pide todo de nuevo
+        if (k === 'change') return this._change(v);
+        if (k === 'looks')  return Looks.useScene(v ?? {});
         if (k === 'controls') return restoreControls(v);
         if (k === 'hud') { world.engine.temperature = v.T; world.engine.pressure = v.P; world.engine.time = v.t; return; }
         if (k === 'mode') {
@@ -250,6 +390,7 @@ export class StudentSync {
             for (const [id, el, q, fr, x, y, z, look] of m.add ?? []) {
                 const a = await world.addAtom(el, { x, y, z }, { frozen: !!fr, charge: q, look: look || null });
                 a.setCageVisible?.(false);
+                a._tid = id;
                 this._atoms.set(id, a);
                 this._order.push(a);
             }
@@ -295,6 +436,13 @@ export class StudentSync {
             if (!this._seen && this._view) { this._seen = true; applyCamera(this.qr, this._view); }
             return;
         }
+        if (this.solo) return;
+        if (bytes[0] === F_HAND && bytes.length >= 4) {
+            const who = bytes[1], i = b.getUint16(2);
+            if (who > 1 || (who === BOARD && this.atBoard)) return;           // la mía ya la veo
+            this._hands[who].set(bytes.length === 130 ? Float32Array.from({ length: 63 }, (_, k) => b.getInt16(4 + k * 2) / SCALE) : null, this._order[i] ?? null);
+            return;
+        }
         if (bytes[0] !== F_ATOMS) return;
         const v = b.getUint16(2);
         if (v !== this._v) {
@@ -317,10 +465,13 @@ export class StudentSync {
         if (this._to && this._to.length === this._order.length * 3) {
             const k = Math.min(1, (performance.now() - this._at) / 1000 / this._gap), f = this._from, t = this._to;
             this._order.forEach((a, i) => {
+                if (this._held?.atom === a) return;                           // lo llevo yo
                 const j = i * 3;
                 a.position.set(f[j] + (t[j] - f[j]) * k, f[j + 1] + (t[j + 1] - f[j + 1]) * k, f[j + 2] + (t[j + 2] - f[j + 2]) * k);
             });
         }
+        this._tellHeld();
+        this._hands.forEach(h => h.tick(dt));
         for (const b of world.bonds.values()) b.tick(dt);
         world._cleanBrokenBonds();
         world._elapsed += dt;

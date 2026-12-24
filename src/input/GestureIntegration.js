@@ -62,6 +62,9 @@ export class GestureIntegration {
         this._raycaster = new THREE.Raycaster();
 
         this._active = false;
+
+        /** Para el salón: (puntos en el mundo | null, átomo agarrado | null) */
+        this.onHand = null;
     }
 
     // ── API pública ──────────────────────────────────────────────────────
@@ -112,6 +115,7 @@ export class GestureIntegration {
         this._release();
         this._active = false;
         this._pointPrev = null;
+        this.onHand?.(null, null);
 
         window.removeEventListener('resize', this._onResize);
         console.log('[Gesture] ⏹ Detenido');
@@ -132,6 +136,9 @@ export class GestureIntegration {
         // Dibujar overlay — coordenadas naturales de MediaPipe
         this._overlay.draw(lm, type);
         this._overlay.drawTutorial();
+
+        // Si lo que tenía agarrado desapareció
+        if (this._dragged && !this._world.atoms.has(this._dragged.id)) this._release();
 
         // Despachar por gesto
         switch (type) {
@@ -162,6 +169,21 @@ export class GestureIntegration {
                 this._peacePrev = null;
                 break;
         }
+        this.onHand?.(this._toWorld(lm), this._dragged);
+    }
+
+    /** Los 21 puntos en pm, a la profundidad de lo que agarra o de lo que se está mirando */
+    _toWorld(lm) {
+        const cam = this._qr.camera, dir = cam.getWorldDirection(new THREE.Vector3());
+        const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(dir, this._dragged?.position ?? this._qr.controls.target);
+        const wide = 2 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect * Math.abs(plane.distanceToPoint(cam.position));
+        const out = new Float32Array(63), p = new THREE.Vector3(), v = new THREE.Vector2();
+        lm.forEach((l, i) => {
+            this._raycaster.setFromCamera(v.set((1 - l.x) * 2 - 1, 1 - l.y * 2), cam);
+            if (!this._raycaster.ray.intersectPlane(plane, p)) p.copy(this._qr.controls.target);
+            p.addScaledVector(dir, (l.z || 0) * wide * 0.6).toArray(out, i * 3);
+        });
+        return out;
     }
 
     /** @private */
@@ -169,6 +191,7 @@ export class GestureIntegration {
         this._overlay?.clear();
         this._release();
         this._pointPrev = null;
+        this.onHand?.(null, null);
     }
 
     // ── Gestos → acciones ────────────────────────────────────────────────
@@ -178,7 +201,7 @@ export class GestureIntegration {
         if (!this._dragged) {
             // Intentar pick
             const atom = this._pickAtom(nx, ny);
-            if (atom) {
+            if (atom && this._world.hold(atom)) {
                 this._dragged = atom;
                 this._baseDepth = handSize;  // tamaño de mano al inicio del drag
 
@@ -324,6 +347,7 @@ export class GestureIntegration {
     /** Soltar átomo y restaurar controls */
     _release() {
         if (!this._dragged) return;
+        this._world.drop(this._dragged);
         this._dragged = null;
         if (this._qr.controls) this._qr.controls.enabled = true;
     }

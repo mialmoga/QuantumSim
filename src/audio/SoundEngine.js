@@ -242,8 +242,20 @@ export const SoundEngine = {
      * Los dos tonos convergen a un intervalo consonante (quinta justa)
      * en vez de al promedio — suena como "resolución armónica".
      */
-    bondFlash(atomA, atomB) {
-        if (!_enabled || !_ctx) return;
+    bondFlash(atomA, atomB) { if (_enabled && _ctx) this._burst(atomA, atomB, 0.12); },
+
+    /** El mismo acorde, aunque el sonido atómico esté apagado: dos dispositivos se conectaron */
+    chime() {
+        if (_muted) return;
+        const was = _enabled;
+        if (!_ctx) this.enable();
+        _enabled = was;
+        if (!_ctx) return;
+        _ctx.resume?.().catch(() => {});
+        this._burst({ mass: 16 }, { mass: 1 }, 0.5);
+    },
+
+    _burst(atomA, atomB, volume) {
         const now = _ctx.currentTime;
         const fA = pitchFromMass(atomA.mass || 1);
         const fB = pitchFromMass(atomB.mass || 1);
@@ -255,7 +267,7 @@ export const SoundEngine = {
 
         const g = _ctx.createGain();
         // Stevens: gain perceptual con decaimiento exponencial
-        g.gain.setValueAtTime(0.12, now);
+        g.gain.setValueAtTime(volume, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + dur);
         g.connect(_master);
 

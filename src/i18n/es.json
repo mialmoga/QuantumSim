@@ -356,7 +356,22 @@
     "cant_show": "No se pudo abrir esta escena",
     "bad_file": "Ese archivo no es una clase de QSim"
   },
+  "smooth": {
+    "ask": "Va a {n} cuadros por segundo. ¿Bajamos un poco la resolución para que corra más fluido?",
+    "yes": "Sí, bájala un poco",
+    "no": "No, así está bien",
+    "res": "Resolución",
+    "hint": "Menos resolución: se ve un poco menos nítido y corre más fluido"
+  },
   "room": {
+    "give_board": "Al pizarrón",
+    "take_board": "Quitar del pizarrón",
+    "at_board": "{x} está en el pizarrón",
+    "you_board": "Estás en el pizarrón: toca un átomo y muévelo con el control",
+    "my_hand": "Mi mano",
+    "solo": "Probar por mi cuenta",
+    "come_back": "Volver con el maestro",
+    "solo_on": "Probando por tu cuenta",
     "open": "Abrir salón",
     "join": "Entrar a un salón",
     "open_help": "Tus alumnos verán en su pantalla lo que pase en la tuya. Todos deben estar en el mismo WiFi; no hace falta internet.",

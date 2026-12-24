@@ -92,6 +92,9 @@
                 <button class="settings-opt" id="surfaceBtn" title="De lejos, cada molécula se ve como una superficie lisa" data-i18n-title="tooltips.surface">
                     <span class="settings-opt__icon">🫧</span><span data-i18n="settings.surface">Superficie lejana</span>
                 </button>
+                <button class="settings-opt" id="resBtn" title="Menos resolución: se ve un poco menos nítido y corre más fluido" data-i18n-title="smooth.hint">
+                    <span class="settings-opt__icon">🪶</span><span data-i18n="smooth.res">Resolución</span> <b id="resValue">100%</b>
+                </button>
                 <button class="settings-opt" id="offlineBtn" style="display:none">
                     <span class="settings-opt__icon">📥</span><span id="offlineLabel"></span>
                 </button>
@@ -417,6 +420,9 @@
     <div class="class-bar__tools">
         <button id="mirrorBack"   class="btn-sm" hidden>🙋 <span data-i18n="room.again">Volver a entrar</span></button>
         <button id="mirrorFollow" class="btn-sm">👁 <span data-i18n="room.follow">Ver como el maestro</span></button>
+        <button id="mirrorPlay"   class="btn-sm" hidden>▶ ⏸</button>
+        <button id="mirrorHand"   class="btn-sm" hidden>🖐 <span data-i18n="room.my_hand">Mi mano</span></button>
+        <button id="mirrorSolo"   class="btn-sm">🧪 <span>Probar por mi cuenta</span></button>
         <button id="mirrorBring"  class="btn-sm">＋ <span data-i18n="room.bring_short">Meter a otro</span></button>
         <button id="mirrorExit"   class="btn-sm">✕ <span data-i18n="class.exit">Salir</span></button>
     </div>
@@ -576,6 +582,10 @@
 ═══════════════════════════════════════════════════════ -->
 <div id="reactionFeed" class="hidden" aria-live="polite"></div>
 <div id="hint"></div>
+<div id="smooth" class="hidden" role="status">
+    <p id="smoothText"></p>
+    <div><button id="smoothYes" class="btn-sm" data-i18n="smooth.yes">Sí, bájala un poco</button><button id="smoothNo" class="btn-sm" data-i18n="smooth.no">No, así está bien</button></div>
+</div>
 
 <!-- ═══════════════════════════════════════════════════════
      LOADING MODAL (con config idioma + calidad)

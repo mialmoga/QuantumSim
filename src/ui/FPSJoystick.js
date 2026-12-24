@@ -51,6 +51,9 @@ export class FPSJoystick {
         this._joyArea.style.borderColor = atom ? 'rgba(100,200,255,0.5)' : 'rgba(255,255,255,0.15)';
     }
 
+    /** ¿Se está empujando ahora? */
+    get moving() { return this._upPressed || this._downPressed || Math.abs(this._joyDelta.x) > 0.05 || Math.abs(this._joyDelta.y) > 0.05; }
+
     update(dt) {
         const cam  = this._camera;
         const ctrl = this._controls;

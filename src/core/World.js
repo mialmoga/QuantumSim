@@ -199,6 +199,8 @@ export class World {
         this.engine    = new Engine();
         this.reactions = new Reactions(this);
         this.timeRate  = 100;
+        this.held      = new Map();      // átomos agarrados → si estaban congelados
+        this.mirror    = null;           // en un salón, de alumno: StudentSync
 
         // Estado
         this._running = false;
@@ -267,6 +269,7 @@ export class World {
     removeAtom(atomId) {
         const atom = this.atoms.get(atomId);
         if (!atom) return;
+        this.held.delete(atom);
 
         // Eliminar todos sus bonds
         for (const bond of [...atom.bonds]) {
@@ -720,6 +723,25 @@ export class World {
         b.setIon(IONS[b.symbol].q);
         this.engine.dirty = this.engine.quiet = true;
         this._sizeOf = -1;
+    }
+
+    /**
+     * Agarrar un átomo: la física deja de moverlo, pero sus enlaces siguen jalando a los
+     * demás. En un salón decide el maestro (ver src/net/WorldSync.js).
+     * @returns {boolean} false si no se puede
+     */
+    hold(atom) {
+        if (this.mirror) return this.mirror.hold(atom);
+        if (this.held.has(atom)) return true;
+        this.held.set(atom, atom.frozen);
+        atom.setFrozen(true);
+        return true;
+    }
+    drop(atom) {
+        if (this.mirror) return this.mirror.drop(atom);
+        if (!this.held.has(atom)) return;
+        atom.setFrozen(this.held.get(atom));
+        this.held.delete(atom);
     }
 
     /** Separa lo que haya quedado encimado, sin avanzar el tiempo */

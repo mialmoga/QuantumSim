@@ -31,6 +31,7 @@ import { EquationPanel }              from './src/ui/EquationPanel.js';
 import { SoundEngine }                from './src/audio/SoundEngine.js';
 import { ClassPanel }                 from './src/ui/ClassPanel.js';
 import { RoomPanel }                  from './src/ui/RoomPanel.js';
+import { Smooth }                     from './src/ui/Smooth.js';
 import { LookPanel }                  from './src/ui/LookPanel.js';
 import { Looks, tune }                from './src/data/Looks.js';
 import { BondCloudView }              from './src/renderer/BondCloudView.js';
@@ -275,8 +276,8 @@ function initRaycaster(qr, world, state, pool, joystick) {
             qr.controls.update();
             showQuantumPanel(atom);
         }
-        // Joystick entra en modo átomo
-        joystick?.setAtom(state.focusedAtom);
+        // Joystick entra en modo átomo (en un salón, solo quien está en el pizarrón)
+        joystick?.setAtom(world.mirror && !world.mirror.atBoard ? null : state.focusedAtom);
         showToolPanel(state, world);
     }
 
@@ -1031,7 +1032,9 @@ async function init() {
             for (const id of ['panel-left', 'elementSelector', 'addPanel', 'equationPanel']) document.getElementById(id)?.classList.add('hidden');
             document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
         } });
-        RoomPanel.init({ world, qr, clear: clearAll, classes: ClassPanel });
+        RoomPanel.init({ world, qr, clear: clearAll, classes: ClassPanel, gesture });
+        gesture.onHand = (points, atom) => RoomPanel.hand(points, atom);
+        Smooth.init(qr, () => RoomPanel.meeting || !world.atoms.size || pool._busy);
         // Con el panel abierto, la vista se centra en lo que queda libre de pantalla
         const lookEl = document.getElementById('panel-right');
         const recenter = () => {
@@ -1087,7 +1090,8 @@ async function init() {
         qr.renderer.setAnimationLoop(() => {
             timer.update();
             const elapsed = timer.getElapsed();
-            const dt      = Math.min(timer.getDelta?.() ?? (1 / 60), 0.05);
+            const real    = timer.getDelta?.() ?? (1 / 60);
+            const dt      = Math.min(real, 0.05);
 
             // Física solo en modo Simulación
             if (world.mirror) {
@@ -1137,6 +1141,10 @@ async function init() {
             }
             PhysicsPanel.tick(dt);
             joystick.update(dt);
+            RoomPanel.tick(dt);
+            Smooth.tick(real);
+            // Alumno en el pizarrón: lo que mueve el joystick también se manda
+            if (world.mirror && joystick.moving && joystick._atom && !joystick._atom._isMoleculeProxy) world.mirror.nudge(joystick._atom);
 
             // ── Sync proxy molecular — mover grupo completo ─────────────
             if (joystick._atom?._isMoleculeProxy) {

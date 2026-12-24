@@ -12,6 +12,7 @@ import { TeacherSync, StudentSync, sendBig } from '../net/WorldSync.js';
 import { captureScene, restoreScene, parseClass } from '../data/SceneFile.js';
 import { ClassStore }                 from '../data/ClassStore.js';
 import { Looks }                      from '../data/Looks.js';
+import { bondSpark }                  from './spark.js';
 import { t }                          from '../data/i18n.js';
 
 const $ = id => document.getElementById(id);
@@ -21,7 +22,7 @@ let _before = null, _waiting = null, _lesson = null, _timer = null, _classRev = 
 
 export const RoomPanel = {
 
-    /** @param {{world, qr, clear, classes}} ctx — classes: ClassPanel */
+    /** @param {{world, qr, clear, classes, gesture}} ctx — classes: ClassPanel */
     init(ctx) {
         _ctx = ctx;
         _cam = new QrCamera($('meetCam'));
@@ -36,14 +37,22 @@ export const RoomPanel = {
             _sync.follow = !_sync.follow;
             $('mirrorFollow').classList.toggle('active', _sync.follow);
         });
+        $('mirrorSolo').addEventListener('click', () => (_sync.solo ? _sync.comeBack() : _sync.goSolo()));
+        $('mirrorPlay').addEventListener('click', () => _sync.play(document.body.dataset.mode !== 'sim'));
+        $('mirrorHand').addEventListener('click', () => $('gestureBtn').click());
         $('mirrorText').addEventListener('click', () => $('mirrorBar').classList.toggle('class-bar--short'));
         $('meetFlip').addEventListener('click', () => { _facing = _facing === 'user' ? 'environment' : 'user'; _look(); });
         $('meetCancel').addEventListener('click', () => { _part(); if (_room && !_room.teacher && !_sync) _leave(); });
         $('meetName').value = _saved();
         new ResizeObserver(() => { if (_sync && !_room?.teacher) document.body.style.setProperty('--class-h', `${$('mirrorBar').offsetHeight + 8}px`); }).observe($('mirrorBar'));
         document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && _room && _awake());
-        document.addEventListener('languageChanged', () => { _state(); if (_room?.teacher) _people(); });
+        document.addEventListener('languageChanged', () => { _people.key = null; _state(); if (_room?.teacher) _people(); });
     },
+
+    /** La mano de este dispositivo, venga del maestro o de quien pasó al pizarrón */
+    hand(points, atom) { _sync?.setHand(points, atom); },
+    tick(dt) { if (_room?.teacher) _sync?.tick(dt); },
+    get meeting() { return !$('meet').classList.contains('hidden'); },
 };
 
 const _saved = () => { try { return localStorage.getItem(NAME) ?? ''; } catch { return ''; } };
@@ -166,18 +175,19 @@ function _enter() {
 function _listen(room) {
     const on = (k, f) => room.addEventListener(k, e => { if (room === _room) f(e.detail); });
     on('in', () => {
-        _part(); _buzz();
+        _part(); bondSpark();
         if (!_sync) {
             _ctx.classes.close();
             _before = _ctx.world.atoms.size ? captureScene(_ctx) : null;
-            _sync = new StudentSync({ ..._ctx, room, onLesson: l => { _lesson = l; _state(); }, onClass: _keepClass });
+            _sync = new StudentSync({ ..._ctx, room, onLesson: l => { _lesson = l; _state(); }, onClass: _keepClass,
+                onState: () => { if (!_sync.atBoard && _ctx.gesture.isActive) $('gestureBtn').click(); _state(); } });
         }
         _state();
     });
     on('direct', _state);
     on('out', _state);
     on('roster', _people);
-    on('linked', ({ id }) => { if (id === room.expecting) { room.expecting = _waiting = null; _part(); _buzz(); } });
+    on('linked', ({ id }) => { if (id === room.expecting) { room.expecting = _waiting = null; _part(); bondSpark(); } });
     on('failed', async ({ name }) => {
         const text = t('room.failed').replace('{x}', name || '…');
         if (_waiting) { _waiting = null; await _bring(); } else if (!room.inside) _enter(); else return;
@@ -200,24 +210,45 @@ function _state() {
     $('roomEnter').hidden = inRoom;
     $('roomInside').hidden = !_room?.teacher;
     if (!_sync || _room.teacher) return;
-    const out = !_room.inside;
+    const out = !_room.inside, { solo, atBoard, board } = _sync;
     $('mirrorBack').hidden   = !out;
-    $('mirrorBring').hidden  = $('mirrorFollow').hidden = out;
+    $('mirrorBring').hidden  = out;
+    $('mirrorFollow').hidden = out || solo || atBoard;
+    $('mirrorSolo').hidden   = out && !solo;
+    $('mirrorSolo').lastElementChild.textContent = t(solo ? 'room.come_back' : 'room.solo');
+    $('mirrorPlay').hidden   = $('mirrorHand').hidden = out || !atBoard;
+    if (atBoard && _sync.follow) $('mirrorFollow').click();
     $('mirrorTitle').textContent = out ? t('room.lost') : _lesson ? `${_lesson.i}/${_lesson.n} ${_lesson.title}` : t('room.live');
+    if (!out && solo) $('mirrorTitle').textContent = t('room.solo_on');
     $('mirrorNote').textContent  = out ? t('room.lost_help') : _lesson?.note ?? '';
-    $('mirrorHow').textContent   = out ? '' : _room.direct ? (_room.friend ? t('room.direct_by').replace('{x}', _room.friend) : t('room.direct')) : t('room.through').replace('{x}', _room.friend);
+    $('mirrorHow').textContent   = out ? '' : atBoard ? t('room.you_board') : board ? t('room.at_board').replace('{x}', board.name) : _room.direct ? (_room.friend ? t('room.direct_by').replace('{x}', _room.friend) : t('room.direct')) : t('room.through').replace('{x}', _room.friend);
 }
 
+const _how = p => p.gone ? t('room.gone') : [p.by && t('room.by').replace('{x}', p.by), !p.direct && t('room.relayed'), p.ms !== null && `${p.ms} ms`].filter(Boolean).join(' · ');
+
 function _people() {
+    const key = JSON.stringify([..._room.people.values()].map(p => [p.id, p.name, p.by, p.direct, !!p.gone])) + _sync?.board?.id;
+    if (key === _people.key && $('roomPeople').childElementCount) {                  // solo cambiaron los milisegundos
+        for (const p of _room.people.values()) { const s = $('roomPeople').querySelector(`[data-id="${p.id}"] small`); if (s) s.textContent = _how(p); }
+        return;
+    }
+    _people.key = key;
     const all = [..._room.people.values()], here = all.filter(p => !p.gone).length;
     $('roomCount').textContent = t(here === 1 ? 'room.one_inside' : 'room.n_inside').replace('{n}', here);
     $('collapseClass').dataset.count = here || '';
     $('roomPeople').replaceChildren(...all.map(p => {
         const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('small');
         a.textContent = p.name || '—';
-        b.textContent = p.gone ? t('room.gone') : [p.by && t('room.by').replace('{x}', p.by), !p.direct && t('room.relayed'), p.ms !== null && `${p.ms} ms`].filter(Boolean).join(' · ');
+        li.dataset.id = p.id;
+        b.textContent = _how(p);
         li.classList.toggle('gone', !!p.gone);
-        li.append(a, b);
+        const on = _sync?.board?.id === p.id, go = document.createElement('button');
+        if (on && p.gone) _sync.setBoard(null);
+        go.className = 'btn-sm' + (on && !p.gone ? ' active' : '');
+        go.textContent = `✋ ${t(on && !p.gone ? 'room.take_board' : 'room.give_board')}`;
+        go.disabled = !!p.gone;
+        go.addEventListener('click', () => { _sync.setBoard(on ? null : { id: p.id, name: p.name }); _people(); });
+        li.append(a, b, go);
         return li;
     }));
     _state();

@@ -642,6 +642,7 @@ export class QuantumRenderer {
      * @param {number} dt — delta desde el frame anterior
      */
     tick(t, dt) {
+        if ((this._pixelScale ?? 1) !== 1 && (this._frameNo = (this._frameNo ?? 0) + 1) % 6 === 0) this._rescalePoints();   // lo recién creado
         this.update(t, dt);
         this.controls?.update();
         if (this.composer) this.composer.render();
@@ -898,6 +899,29 @@ export class QuantumRenderer {
         this.renderer.setSize(w, h);
         this.composer?.setSize(w, h);
         setViewHeight(h);
+    }
+
+    /**
+     * Resolución interna: 1 = completa. Los puntos se miden en píxeles, así que se
+     * achican igual para verse del mismo tamaño.
+     */
+    setPixelScale(f) {
+        this._pixelScale = f;
+        const ratio = Math.min(window.devicePixelRatio, 2) * f;
+        this.renderer.setPixelRatio(ratio);
+        this.composer?.setPixelRatio(ratio);
+        this._handleResize();
+        this._rescalePoints();
+    }
+
+    _rescalePoints() {
+        const f = this._pixelScale ?? 1;
+        this.scene.traverse(o => {
+            const s = o.material?.uniforms?.uScale;
+            if (!s || (s.px ?? 1) === f) return;
+            s.value *= f / (s.px ?? 1);
+            s.px = f;
+        });
     }
 
     _baseScale() {

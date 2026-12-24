@@ -356,7 +356,22 @@
     "cant_show": "Could not open this scene",
     "bad_file": "That file is not a QSim class"
   },
+  "smooth": {
+    "ask": "Running at {n} frames per second. Lower the resolution a bit so it runs smoother?",
+    "yes": "Yes, lower it a bit",
+    "no": "No, it’s fine",
+    "res": "Resolution",
+    "hint": "Lower resolution: slightly less sharp, runs smoother"
+  },
   "room": {
+    "give_board": "To the board",
+    "take_board": "Leave the board",
+    "at_board": "{x} is at the board",
+    "you_board": "You are at the board: tap an atom and move it with the control",
+    "my_hand": "My hand",
+    "solo": "Try on my own",
+    "come_back": "Back to the teacher",
+    "solo_on": "Trying on your own",
     "open": "Open a room",
     "join": "Join a room",
     "open_help": "Your students will see on their screens what happens on yours. Everyone must be on the same WiFi; no internet needed.",
