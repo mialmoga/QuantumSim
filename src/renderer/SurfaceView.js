@@ -12,7 +12,7 @@
  * con generate_materials.py + ShaderLab): cada zona hereda el del átomo que manda
  * ahí. El color sigue la paleta activa: aparente (a temperatura ambiente) o CPK.
  *
- * Fuera: cristales, moléculas congeladas, metales y sales, y más de 64 átomos.
+ * Fuera: cristales, moléculas congeladas, metales, y más de 64 átomos.
  */
 
 import * as THREE from 'three';
@@ -50,7 +50,7 @@ const VERT = /* glsl */`
 // (no transparencia): sin problemas de orden y barata.
 // vM = material del átomo que manda en ese punto, ver _material()
 const FRAG = /* glsl */`
-    uniform float uFade, uTime;
+    uniform float uFade, uTime, uSolid;   // uSolid < 1: agua transparente, para ver lo que tiene disuelto
     uniform vec2  uPulse;      // frecuencia (masa) y amplitud (punto de fusión)
     varying vec3 vN, vC, vV;
     varying vec4 vM;
@@ -67,7 +67,7 @@ const FRAG = /* glsl */`
         col += mix(vec3(1.0), vC * 1.6, metal) * spec * mix(1.0, 2.2, metal);
         col += mix(vC, vec3(0.45, 0.65, 1.0), 0.6) * rim * mix(0.7, 0.3, body);
         col *= 1.0 + 0.12 * uPulse.y * sin(uTime * uPulse.x);
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(col, uSolid + (1.0 - uSolid) * 0.7 * rim);
     }`;
 
 /**
@@ -88,7 +88,7 @@ function _material(atom) {
             1 - (get('disc_shape', 'soft', 0.25) - 0.05) / 0.40,
             Math.min(1, get('brightness', 'bright', 1.5) / 3),
             get('alpha_curve', 'opacity', 0.8),
-            metal ? 1 : 0,
+            metal && !atom.charge ? 1 : 0,
         ],
         freq: get('sphere_pulse', 'freq', 2),
         amp:  get('sphere_pulse', 'amp', 0.3),
@@ -138,6 +138,7 @@ export class SurfaceView {
         if (this._cpk !== !!this._world.params.cpkColors) this._repaint();
 
         let baked = false;
+        const solute = this._solute;
         for (const mol of this._mols) {
             let near = Infinity;
             for (const a of mol.atoms) near = Math.min(near, a.position.distanceTo(this._camera.position));
@@ -150,7 +151,12 @@ export class SurfaceView {
             mol.fade = goal ? Math.min(1, mol.fade + dt * 2.5) : Math.max(0, mol.fade - dt * 2.5);
             if (mol.mesh) {
                 mol.mesh.visible = mol.fade > 0;
-                mol.mesh.material.uniforms.uFade.value = mol.fade;
+                const mat = mol.mesh.material, clear = !!(solute && mol.water);
+                mat.uniforms.uFade.value = mol.fade;
+                if (mat.transparent !== clear) {
+                    mat.transparent = clear; mat.depthWrite = !clear; mat.needsUpdate = true;
+                    mat.uniforms.uSolid.value = clear ? 0.22 : 1;
+                }
                 // Con el tiempo acelerado puede dar varias vueltas entre cuadros: realinear antes de rehacer
                 if (mol.fade > 0 && this._pose(mol, 2) > MAX_WARP && this._align(mol) > MAX_WARP && !baked) { this._rebake(mol); baked = true; }
             }
@@ -186,8 +192,8 @@ export class SurfaceView {
                 const o = b.atomA === atoms[i] ? b.atomB : b.atomA;
                 if (!seen.has(o.id)) { seen.add(o.id); atoms.push(o); }
             }
-            if (!ok || atoms.length < 2 || atoms.length > MAX_ATOMS
-                || atoms.some(a => !a.sphereMesh) || atoms.every(a => a.frozen)) continue;
+            if (!ok || (atoms.length < 2 && !start.charge) || atoms.length > MAX_ATOMS
+                || atoms.some(a => !a.sphereMesh) || (!start.charge && atoms.every(a => a.frozen))) continue;
 
             atoms.sort((a, b) => a.id - b.id);
             const at  = new Map(atoms.map((a, i) => [a, i]));
@@ -197,10 +203,14 @@ export class SurfaceView {
             const mol = old.get(id) ?? { key, atoms, bonds: [], mesh: null, fade: 0, on: false, quat: new THREE.Quaternion() };
             old.delete(id);
             mol.bonds = [...bonds];
+            mol.water = key.startsWith('HHO:') || key.startsWith('OHH:') || key.startsWith('HOH:');
             this._mols.push(mol);
             for (const a of atoms) this._byAtom.set(a.id, mol);
         }
         for (const m of old.values()) this._drop(m);
+        // Con algo disuelto, el agua se vuelve transparente para poder verlo
+        const waters = this._mols.filter(m => m.water).length;
+        this._solute = this._mols.some(m => m.atoms[0].charge) || (waters >= 20 && waters < this._mols.length);
     }
 
     // ── Malla ─────────────────────────────────────────────────────────────
@@ -209,7 +219,7 @@ export class SurfaceView {
         this._center(mol.atoms);
         const rest = mol.atoms.map(a => a.position.clone().sub(_c));
         const spec = mol.atoms.map((a, i) => ({ x: rest[i].x, y: rest[i].y, z: rest[i].z,
-            r: a.elementData?.atomic_structure?.vanderwaals_radius_pm ?? a.radius * 1.7 }));
+            r: a.charge ? a.radius : a.elementData?.atomic_structure?.vanderwaals_radius_pm ?? a.radius * 1.7 }));
         const s = bakeSurface(spec);
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(s.positions, 3));
@@ -251,6 +261,7 @@ export class SurfaceView {
         const mat = new THREE.ShaderMaterial({
             uniforms: {
                 uFade:   { value: 0 },
+                uSolid:  { value: 1 },
                 uTime:   this._time,
                 uPulse:  { value: shape.pulse },
                 uRot:    { value: new THREE.Matrix3() },

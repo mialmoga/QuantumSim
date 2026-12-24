@@ -491,7 +491,7 @@ export class QuantumRenderer {
     async createAtomSphere(atom) {
         // Atom.init() ya cargó meta (del index) y elementData (JSON completo).
         // Usamos esos datos directamente — sin recargar nada.
-        const rMaxOuter = ElementLoader.radius(atom.elementData) || 100; // pm
+        const rMaxOuter = (atom.charge ? atom.radius : ElementLoader.radius(atom.elementData)) || 100; // pm
         // En el simulador 1wu = 1pm — la esfera usa el radio real sin normalizar.
         // Así H (31pm) se ve más pequeño que Fe (132pm) que Cs (244pm).
         const pmScale   = 1.0;

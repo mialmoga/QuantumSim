@@ -666,6 +666,8 @@ function _initTemperatureTab() {
 // ── Sistema de temperatura — tick cada frame ────────────────────────────
 
 // La física del calor está en Engine.js; aquí solo se muestra.
+const TOGETHER = 360;                 // pm: más cerca que esto, dos iones siguen pegados
+function* _ions() { for (const a of _world.atoms.values()) if (a.charge) yield a; }
 let _uiTick = 0;
 function _tickTemperature() {
     if (_uiTick++ % 6) return;          // ~10 veces por segundo basta para leer
@@ -679,7 +681,7 @@ function _showReaction({ before, after, dH }) {
     const el = document.getElementById('reactionFeed');
     if (!el) return;
     const sum  = list => { const n = {}; for (const f of list) n[f] = (n[f] ?? 0) + 1; return Object.entries(n).map(([f, k]) => (k > 1 ? k : '') + f).join(' + '); };
-    const text = `${sum(before)} → ${sum(after)}`, heat = Math.round(Math.abs(dH));
+    const text = `${sum(before)} → ${sum(after)}`, heat = dH === null ? null : Math.round(Math.abs(dH));
     const last = _feed[0];
     if (last?.text === text) last.times++;
     else _feed.unshift({ text, heat, out: dH < 0, times: 1 });
@@ -688,6 +690,7 @@ function _showReaction({ before, after, dH }) {
         const row = document.createElement('div');
         row.className = 'reaction-row';
         row.append(r.text + (r.times > 1 ? `  ×${r.times}` : ''));
+        if (r.heat === null) return row;
         const h = document.createElement('span');
         h.className = r.out ? 'reaction-out' : 'reaction-in';
         h.textContent = `${t(r.out ? 'reactions.releases' : 'reactions.absorbs')} ${r.heat} kJ/mol`;
@@ -705,6 +708,9 @@ function _updateTempReadouts() {
     set('tempCurrentValue', `${T.toFixed(0)} K`);
     set('hudAmbientTemp',   `${T.toFixed(0)} K`);
     set('hudFloorTemp',     _wall.floor.on   ? `${_wall.floor.T} K`   : '—');
+    const ions = [..._ions()], row = document.getElementById('hudIons');
+    row?.classList.toggle('hidden', !ions.length);
+    if (ions.length) set('hudIonsValue', `${ions.filter(i => !ions.some(j => j.charge * i.charge < 0 && i.position.distanceTo(j.position) < TOGETHER)).length} / ${ions.length}`);
     set('hudCeilingTemp',   _wall.ceiling.on ? `${_wall.ceiling.T} K` : '—');
     set('pressureValue',    P > 0 ? `${P >= 100 ? P.toFixed(0) : P.toFixed(1)} atm` : '—');
     const asked = _world.params.fsPerSecond, got = _world.timeRate;

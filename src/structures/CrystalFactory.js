@@ -41,7 +41,6 @@ export class CrystalFactory {
         const spacing = 282;
         const off = -(size - 1) * spacing / 2;
         const atoms = [];
-        const grid  = {};
 
         // Desactivar auto-bonding durante la construcción
         const prevAuto = this._world.params.autoBond;
@@ -57,26 +56,13 @@ export class CrystalFactory {
                         y: off + y * spacing,
                         z: off + z * spacing,
                     };
-                    const atom = await this._world.addAtom(sym, pos, { frozen: true });
+                    const atom = await this._world.addAtom(sym, pos, { frozen: true, charge: sym === 'Na' ? 1 : -1 });
                     atoms.push(atom);
-                    grid[`${x},${y},${z}`] = atom;
                 }
             }
         }
 
-        // 2. Bonds: solo vecinos directos (+x, +y, +z)
-        for (let x = 0; x < size; x++) {
-            for (let y = 0; y < size; y++) {
-                for (let z = 0; z < size; z++) {
-                    const a = grid[`${x},${y},${z}`];
-                    for (const [dx, dy, dz] of [[1,0,0],[0,1,0],[0,0,1]]) {
-                        const b = grid[`${x+dx},${y+dy},${z+dz}`];
-                        if (b) this._world.addBond(a, b, { type: 'ionic', lattice: true, equilibrium: a.position.distanceTo(b.position) });
-                    }
-                }
-            }
-        }
-
+        // 2. Sin enlaces: son iones, el cristal se sostiene por atracción eléctrica (Engine.js)
         this._world.params.autoBond = prevAuto;
         this._freezeAll(atoms);
 
@@ -244,62 +230,50 @@ export class CrystalFactory {
             }
         }
 
-        // 2. Para cada par O-O vecino, colocar H y crear bonds
-        //    Regla Bernal-Fowler: cada O dona exactamente 2H
-        const donated  = new Map();
-        const hbonded  = new Set();
-        oList.forEach(o => donated.set(o.id, 0));
+        // 2. Puentes entre O vecinos, cada uno con sentido: quién pone el H y quién lo recibe
+        const links = [];
+        for (let i = 0; i < oList.length; i++) for (let j = i + 1; j < oList.length; j++)
+            if (oList[i].position.distanceTo(oList[j].position) < d_OO * 1.15)
+                links.push(Math.random() < 0.5 ? [i, j] : [j, i]);
+        const at = oList.map(() => []);
+        links.forEach((l, k) => { at[l[0]].push(k); at[l[1]].push(k); });
 
-        // Ordenar O por posición para reproducibilidad
-        const sortedO = [...oList].sort((a, b) => {
-            return a.position.y - b.position.y ||
-                   a.position.x - b.position.x ||
-                   a.position.z - b.position.z;
-        });
+        // 3. Regla del hielo (Bernal-Fowler): cada O pone 2 H y recibe 2. Se voltean
+        //    puentes al azar donde sobra hasta que se cumple en todos
+        for (let turn = 0; turn < 200; turn++) {
+            let wrong = 0;
+            for (let o = 0; o < oList.length; o++) for (const side of [0, 1]) {
+                const mine = at[o].filter(k => links[k][side] === o);
+                if (mine.length > 2) { links[mine[Math.floor(Math.random() * mine.length)]].reverse(); wrong++; }
+            }
+            if (!wrong) break;
+        }
 
-        for (const oA of sortedO) {
-            // Encontrar los 4 vecinos O más cercanos
-            const nbrs = oList
-                .filter(o => o !== oA)
-                .map(o => ({
-                    o,
-                    d: oA.position.distanceTo(o.position),
-                }))
-                .filter(({ d }) => d < d_OO * 1.15)
-                .sort((a, b) => a.d - b.d)
-                .slice(0, 4);
-
-            for (const { o: oB } of nbrs) {
-                const key = [oA.id, oB.id].sort().join('-');
-                if (hbonded.has(key)) continue;
-                hbonded.add(key);
-
-                const dir = new THREE.Vector3()
-                    .subVectors(oB.position, oA.position).normalize();
-
-                if (donated.get(oA.id) < 2) {
-                    // oA dona H hacia oB
-                    donated.set(oA.id, donated.get(oA.id) + 1);
-                    const hPos = oA.position.clone().addScaledVector(dir, d_OH);
-                    const h = await this._world.addAtom('H', {
-                        x: hPos.x, y: hPos.y, z: hPos.z,
-                    }, { frozen: true });
-                    allAtoms.push(h);
-                    this._world.addBond(oA, h);                         // O-H covalente
-                    this._world.addBond(h, oB, { type: 'vdw' });       // H···O puente H
-
-                } else if (donated.get(oB.id) < 2) {
-                    // oB dona H hacia oA
-                    donated.set(oB.id, donated.get(oB.id) + 1);
-                    const dirBA = dir.clone().negate();
-                    const hPos = oB.position.clone().addScaledVector(dirBA, d_OH);
-                    const h = await this._world.addAtom('H', {
-                        x: hPos.x, y: hPos.y, z: hPos.z,
-                    }, { frozen: true });
-                    allAtoms.push(h);
-                    this._world.addBond(oB, h);
-                    this._world.addBond(h, oA, { type: 'vdw' });
+        // 4. Colocar los H. En la orilla, los que faltan apuntan hacia el hueco: un O con
+        //    menos de 2 H es un radical y reaccionaría en cuanto se suelte el cristal
+        const addH = async (o, dir, to) => {
+            const h = await this._world.addAtom('H', o.position.clone().addScaledVector(dir, d_OH), { frozen: true });
+            allAtoms.push(h);
+            this._world.addBond(o, h);                             // O-H covalente
+            if (to) this._world.addBond(h, to, { type: 'vdw' });   // H···O puente H
+        };
+        for (let o = 0; o < oList.length; o++) {
+            const O = oList[o], used = [];
+            let n = 0;
+            for (const k of at[o]) {
+                const to = oList[links[k][0] === o ? links[k][1] : links[k][0]];
+                const dir = to.position.clone().sub(O.position).normalize();
+                used.push(dir);
+                if (links[k][0] === o && n < 2) { n++; await addH(O, dir, to); }
+            }
+            for (; n < 2; n++) {
+                let best = null, score = Infinity;
+                for (let t = 0; t < 300; t++) {
+                    const d = new THREE.Vector3().randomDirection(), near = Math.max(-1, ...used.map(u => u.dot(d)));
+                    if (Math.abs(near + 0.33) < score) { score = Math.abs(near + 0.33); best = d; }
                 }
+                used.push(best);
+                await addH(O, best);
             }
         }
 
@@ -337,5 +311,6 @@ export class CrystalFactory {
         for (const atom of atoms) {
             atom.frozen = false;
         }
+        this._world.relax(300);          // que no arranque con energía de más
     }
 }

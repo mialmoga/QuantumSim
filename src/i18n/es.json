@@ -295,6 +295,12 @@
     "releases": "libera",
     "absorbs": "absorbe"
   },
+  "solution": {
+    "salt": "Sal en agua",
+    "surround": "Rodear de agua",
+    "loose": "Iones sueltos",
+    "ready": "{n} aguas listas. Toca ▶"
+  },
   "equation": {
     "title": "Ecuación química",
     "open": "Escribir una ecuación",

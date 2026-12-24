@@ -959,12 +959,13 @@ async function init() {
         initRaycaster(qr, world, state, pool, joystick);
         initUI(world, state, joystick);
         PhysicsPanel.init(world, qr);
-        AddPanel.init(world, qr).catch(err => DevConsole.warn('AddPanel: ' + err.message));
-        EquationPanel.init({ world, qr, clear() {
+        const clearAll = () => {
             _clouds.close();
             state._clearSel();
             for (const id of [...world.atoms.keys()]) { pool.onAtomRemoved(id); world.removeAtom(id); }
-        } }).catch(err => DevConsole.warn('EquationPanel: ' + err.message));
+        };
+        AddPanel.init(world, qr, clearAll).catch(err => DevConsole.warn('AddPanel: ' + err.message));
+        EquationPanel.init({ world, qr, clear: clearAll }).catch(err => DevConsole.warn('EquationPanel: ' + err.message));
 
         // ── Mode toggle: ⚛ átomos / ⬡ moléculas ─────────────────────────────
         const modeAtomBtn = document.getElementById('modeAtom');

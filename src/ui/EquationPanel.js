@@ -14,6 +14,7 @@ import { parseEquation, countAtoms, isBalanced, balance, format, prettify, atoms
 import { MoleculeFactory } from '../structures/MoleculeFactory.js';
 import { ElementLoader }   from '../data/ElementLoader.js';
 import { tableEnergy }     from '../physics/BondData.js';
+import { setBox, frame, setSlider, setCheck } from '../structures/Stage.js';
 import { t }               from '../data/i18n.js';
 
 const KEYS = [
@@ -27,7 +28,7 @@ const MAX_ATOMS = 240;
 const MARGIN    = 130;      // pm libres alrededor de cada partícula al ponerla
 const HEAT_K    = 1500;     // lo que significa Δ
 
-let _ctx = null, _factory = null, _byAtoms = new Map(), _input, _status, _times = 4, _heated = false, _fog = null;
+let _ctx = null, _factory = null, _byAtoms = new Map(), _input, _status, _times = 4, _heated = false;
 const $ = id => document.getElementById(id);
 
 export const EquationPanel = {
@@ -186,9 +187,6 @@ function _recipe(term) {
     return null;
 }
 
-const _slider = (id, v) => { const e = $(id); if (e) { e.value = v; e.dispatchEvent(new Event('input')); } };
-const _check  = (id, v) => { const e = $(id); if (e && e.checked !== v) { e.checked = v; e.dispatchEvent(new Event('change')); } };
-
 async function _place() {
     const eq = _parse();
     if (!eq || eq.error) return;
@@ -211,9 +209,7 @@ async function _place() {
         if ($('eqEmpty').checked) _ctx.clear();
         const { spots, L, H } = _pack(items.map(r => (r.mol ? _reach(r.mol.index) : 0) + MARGIN));
         const floor = _ctx.world.params.floorY;
-        _slider('boxWidthSlider', Math.ceil(L / 100));
-        _slider('ceilingYSlider', Math.ceil((floor + H) / 100));
-        _check('boxToggle', true);
+        setBox(_ctx.world, L, H);
 
         for (let i = 0; i < items.length; i++) {
             const pos = spots[i].add(new THREE.Vector3(0, floor + H / 2, 0));
@@ -223,17 +219,12 @@ async function _place() {
             const q = new THREE.Quaternion().random();
             for (const a of atoms) a.position.sub(pos).applyQuaternion(q).add(pos);
         }
-        if (eq.heat) { _slider('tempSlider', HEAT_K); _check('tempEnabledToggle', true); }
-        else if (_heated) _slider('tempSlider', 300);         // quitar el calor de la Δ anterior
+        if (eq.heat) { setSlider('tempSlider', HEAT_K); setCheck('tempEnabledToggle', true); }
+        else if (_heated) setSlider('tempSlider', 300);         // quitar el calor de la Δ anterior
         _heated = eq.heat;
 
-        // Encuadrar la caja completa, también con el teléfono parado
-        const { camera, controls, scene } = _ctx.qr;
-        const d = Math.max(H, L / Math.min(1, camera.aspect)) / 2 / Math.tan(camera.fov * Math.PI / 360) * 1.1 + L / 2;
-        controls.target.set(0, floor + H / 2, 0);
-        camera.position.set(d * 0.25, floor + H / 2 + d * 0.15, d * 0.95);
-        if (scene.fog) scene.fog.density = Math.min(_fog ??= scene.fog.density, 0.55 / d);   // que la neblina no la tape
-        controls.update();
+        _ctx.world.relax(150);
+        frame(_ctx.world, _ctx.qr, L, H);
         _say(t(eq.heat ? 'equation.placed_hot' : 'equation.placed').replace('{x}', items.length), 'good');
     } catch (err) {
         console.error('[EquationPanel]', err);

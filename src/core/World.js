@@ -27,7 +27,7 @@ import * as THREE from 'three';
 import { Atom } from './Atom.js';
 import { Bond } from './Bond.js';
 import { ElementLoader } from '../data/ElementLoader.js';
-import { Engine }        from '../physics/Engine.js';
+import { Engine, IONS }  from '../physics/Engine.js';
 import { bondData }      from '../physics/BondData.js';
 import { Reactions }     from '../physics/Reactions.js';
 
@@ -315,6 +315,7 @@ export class World {
         while (queue.length > 0) {
             const atom = queue.shift();
             for (const bond of atom.bonds) {
+                if (bond.targetProgress <= 0) continue;           // ya se rompió, solo se está desvaneciendo
                 const nb = bond.atomA?.id === atom.id ? bond.atomB : bond.atomA;
                 if (nb && !visited.has(nb.id)) {
                     visited.add(nb.id);
@@ -711,6 +712,22 @@ export class World {
 
     cutBond(bond) { this.removeBond(bond.id); }
 
+    /** Metal–halógeno rodeado de agua: el enlace deja de existir y quedan dos iones */
+    ionize(bond) {
+        const { atomA: a, atomB: b } = bond;
+        this.removeBond(bond.id);
+        a.setIon(IONS[a.symbol].q);
+        b.setIon(IONS[b.symbol].q);
+        this.engine.dirty = this.engine.quiet = true;
+        this._sizeOf = -1;
+    }
+
+    /** Separa lo que haya quedado encimado, sin avanzar el tiempo */
+    relax(steps) {
+        this.engine.relax(this.atoms, this.bonds, { ...this._environment(), autoBond: false }, steps);
+        this._syncMeshes();
+    }
+
     formBond(a, b) { return this.addBond(a, b, { type: this._detectBondType(a, b) }); }
 
     /** Cambia entre sencillo, doble y triple */
@@ -722,6 +739,7 @@ export class World {
 
     /** Lugares libres de `a` para unirse a `b`. S y P abren más con O y halógenos */
     freeValence(a, b) {
+        if (a.charge) return 0;
         let max = a.maxBonds;
         if (/^(F|Cl|Br|I)$/.test(a.symbol)) max = 1;
         else if (a.symbol === 'S') max = /^(O|F)$/.test(b.symbol) ? 6 : 2;

@@ -22,6 +22,7 @@
  */
 
 import { bondData } from './BondData.js';
+import { IONS }     from './Engine.js';
 
 export const DIDACTIC_BARRIER = 0.3;
 
@@ -37,6 +38,10 @@ const ionic = b => Math.abs((b.atomA.electronegativity || 0) - (b.atomB.electron
 const other = (b, a) => b.atomA === a ? b.atomB : b.atomA;
 const usable = b => !b.lattice && b.type !== 'vdw' && b.targetProgress > 0 && !b.broken && (b.ageFs ?? 999) > 60;
 
+/** Un enlace nuevo no puede nacer más estirado de lo que aguanta */
+const REACH = 190;                                       // pm sobre su longitud normal
+const inReach = (a, b) => a.position.distanceTo(b.position) < bondData(a, b).pm + REACH;
+
 export class Reactions {
 
     constructor(world) {
@@ -47,6 +52,7 @@ export class Reactions {
     /** @param {number} fs — tiempo simulado desde la última vez */
     update(fs) {
         this._raiseOrders();
+        this._dissolve();
         const p = this.world.params, T = this.world.engine.temperature;
         if (!p.reactionsEnabled || T < 20 || !(fs > 0)) return;
         // Con baño, su temperatura; la medida brinca mucho con pocos átomos
@@ -80,6 +86,30 @@ export class Reactions {
         }
     }
 
+    // ── Disolver ──────────────────────────────────────────────────────────
+
+    /**
+     * Una sal ya formada (Na–Cl) se vuelve Na⁺ y Cl⁻ cuando 3 aguas rodean al metal.
+     * De ahí en adelante manda la física: el agua los separa o se reencuentran.
+     */
+    _dissolve() {
+        const w = this.world;
+        for (const b of w.bonds.values()) {
+            const { atomA: A, atomB: B } = b, p = IONS[A.symbol], q = IONS[B.symbol];
+            if (!p || !q || p.q === q.q || b.lattice || b.broken || A.bonds.size > 1 || B.bonds.size > 1) continue;
+            const metal = p.q > 0 ? A : B, salt = metal === A ? B : A;
+            let waters = 0;
+            for (const o of w.grid.getNearby(metal.position))
+                if (o.symbol === 'O' && o.usedValence() === 2 && [...o.bonds].filter(k => other(k, o).symbol === 'H' && k.type !== 'vdw').length === 2
+                    && o.position.distanceTo(metal.position) < 370) waters++;
+            if (waters < 3) continue;
+            const name = formula([A.symbol, B.symbol]);
+            w.ionize(b);
+            this.onReaction?.({ before: [name], after: [metal.symbol + '⁺', salt.symbol + '⁻'], dH: null });
+            return;
+        }
+    }
+
     // ── Ruptura por calor ─────────────────────────────────────────────────
 
     _split() {
@@ -107,7 +137,7 @@ export class Reactions {
                 for (const b2 of C.bonds) {
                     if (b2 === mid || !usable(b2) || b2.order > 1) continue;
                     const D = other(b2, C);
-                    if (A === D || !w.compatible(A, D) || (A.symbol !== 'H' && D.symbol !== 'H')) continue;
+                    if (A === D || !w.compatible(A, D) || (A.symbol !== 'H' && D.symbol !== 'H') || !inReach(A, D)) continue;
                     const dE = b1.deEV + b2.deEV - gain - eV(A, D, 1);
                     if (!this._happens('exchange', dE)) continue;
                     this._report([B], dE, () => {
@@ -170,7 +200,7 @@ export class Reactions {
                 const D = other(b2, C);
                 if (B === C || D === A || B === D || A.symbol === D.symbol || B.symbol === C.symbol || (b1.order > 1 && b2.order > 1)) continue;
                 if (w._bondExists(B, D) || !w.compatible(B, D)) continue;
-                if (B.position.distanceTo(D.position) > 1.3 * (vdw(B) + vdw(D))) continue;
+                if (!inReach(B, D) || !inReach(A, C)) continue;
                 const cost = b => b.order > 1 ? b.deEV - eV(b.atomA, b.atomB, b.order - 1) : b.deEV;
                 const dE   = cost(b1) + cost(b2) - eV(A, C, 1) - eV(B, D, 1);
                 const soft = ionic(b1) || ionic(b2);

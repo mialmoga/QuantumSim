@@ -295,6 +295,12 @@
     "releases": "releases",
     "absorbs": "absorbs"
   },
+  "solution": {
+    "salt": "Salt in water",
+    "surround": "Surround with water",
+    "loose": "Loose ions",
+    "ready": "{n} waters ready. Tap ▶"
+  },
   "equation": {
     "title": "Chemical equation",
     "open": "Write an equation",

@@ -373,6 +373,10 @@
 <div class="bottom-sheet bottom-sheet--right hidden" id="addPanel">
     <h4 class="bs-title">➕ <span data-i18n="panels.add">Agregar</span></h4>
     <button class="btn btn--blue" id="openEquation" style="width:100%;margin-bottom:10px">📝 <span data-i18n="equation.open">Escribir una ecuación</span></button>
+    <div class="add-grid-2" style="margin-bottom:10px">
+        <button class="btn btn--panel" id="saltWater">🧂 <span data-i18n="solution.salt">Sal en agua</span></button>
+        <button class="btn btn--panel" id="addWater">💧 <span data-i18n="solution.surround">Rodear de agua</span></button>
+    </div>
     <div class="seg-ctrl seg-ctrl--3" class="mb-md">
         <button class="seg-btn seg-btn--active" id="showMolecules">⚗️ <span data-i18n="add.molecules">Moléculas</span></button>
         <button class="seg-btn" id="showCrystals">💎 <span data-i18n="add.crystals">Cristales</span></button>
@@ -468,6 +472,7 @@
     <div class="temp-hud__divider"></div>
     <div class="temp-hud__row"><span class="temp-hud__label">🔥 Suelo</span><span class="temp-hud__value" id="hudFloorTemp">— K</span></div>
     <div class="temp-hud__row"><span class="temp-hud__label">❄️ Techo</span><span class="temp-hud__value" id="hudCeilingTemp">— K</span></div>
+    <div class="temp-hud__row hidden" id="hudIons"><span class="temp-hud__label">🧂 <span data-i18n="solution.loose">Iones sueltos</span></span><span class="temp-hud__value" id="hudIonsValue">0</span></div>
     <div class="temp-hud__row" id="hudMode"><span class="temp-hud__label">🎓 <span data-i18n="reactions.hud">Barreras al 30%</span></span></div>
 </div>
 

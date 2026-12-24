@@ -12,6 +12,7 @@
  */
 
 import * as THREE from 'three';
+import { IONS }          from '../physics/Engine.js';
 import { ElementLoader } from '../data/ElementLoader.js';
 import { MaterialLibrary } from '../renderer/MaterialLibrary.js';
 
@@ -101,6 +102,7 @@ export class Atom {
         this.valence           = 0;
         this.electronegativity = 0;
         this.maxBonds          = 1;
+        this.charge            = opts.charge ?? 0;   // ion: ±1, sin enlaces
 
         this.frozen      = opts.frozen ?? false;
         this.selected    = false;
@@ -139,7 +141,9 @@ export class Atom {
             console.log(`[Atom #${this.id}] ${this.symbol} — r: ${this.radius.toFixed(3)}wu, masa: ${this.mass}u`);
         }
 
+        if (this.charge) this.radius = IONS[this.symbol]?.radius ?? this.radius;
         await this._buildMesh();
+        if (this.charge) this._pelitos = [];
         this._ready = true;
         return this;
     }
@@ -151,6 +155,17 @@ export class Atom {
     setFrozen(frozen) {
         this.frozen = frozen;
         if (frozen) { this.velocity.set(0, 0, 0); this.force.set(0, 0, 0); }
+    }
+
+    /** Átomo → ion: toma su radio iónico y deja de formar enlaces */
+    setIon(charge) {
+        const before = this.radius;
+        this.charge = charge;
+        this.radius = IONS[this.symbol]?.radius ?? before;
+        this.mesh?.scale.multiplyScalar(this.radius / before);
+        this.sphereMesh?.scale.multiplyScalar(this.radius / before);
+        this._pelitos = [];
+        this.setCageVisible(false);
     }
 
     // ── Visual ─────────────────────────────────────────────────────────────
@@ -185,7 +200,7 @@ export class Atom {
 
     addBond(bond)    { this.bonds.add(bond); }
     removeBond(bond) { this.bonds.delete(bond); }
-    canBond()        { return this.usedValence() < this.maxBonds; }
+    canBond()        { return !this.charge && this.usedValence() < this.maxBonds; }
 
     /** Un enlace doble ocupa dos lugares; los puentes de hidrógeno, ninguno */
     usedValence() {
@@ -213,6 +228,7 @@ export class Atom {
             position: this.position.toArray(),
             velocity: this.velocity.toArray(),
             frozen:   this.frozen,
+            charge:   this.charge,
         };
     }
 
@@ -457,7 +473,7 @@ export class Atom {
 
     /** Muestra/oculta la jaula de detección */
     setCageVisible(visible) {
-        if (this._cagePts) this._cagePts.visible = visible;
+        if (this._cagePts) this._cagePts.visible = visible && !this.charge;
     }
 
     /** Actualiza uTime + posiciones mundo de los pelitos */

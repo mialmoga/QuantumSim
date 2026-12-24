@@ -15,11 +15,14 @@
  *                 ionización (London), calibrado con gases nobles
  *   Coulomb       cargas parciales por electronegatividad, entre moléculas
  *                 (de aquí salen los puentes de hidrógeno del agua)
+ *   Iones         átomos con carga propia (atom.charge) y sin enlaces: el cristal de
+ *                 sal se sostiene solo por atracción, y el agua lo puede deshacer
  *
  * Integrador: Verlet de dos tiempos (r-RESPA): enlaces y ángulos cada ~0.5 fs,
  * fuerzas entre moléculas cada ~2 fs. Conserva la energía y da lo mismo a 30 o
  * a 60 fps. Termostato: Langevin (choques con un baño a temperatura T).
- * Paredes: rebote elástico, o térmico si la pared tiene temperatura.
+ * Paredes: resorte suave que conserva la energía; si la pared tiene temperatura,
+ * agita o frena a lo que la toca.
  *
  * No depende de Three.js: usa los objetos Atom/Bond solo por sus campos.
  */
@@ -30,6 +33,7 @@ const COULOMB    = 1439.964;         // eV·pm
 const ATM        = 1.5812e12;        // (eV/pm³) → atm
 
 const CUTOFF    = 600;               // pm
+const CUTOFF_ION = 1000;             // pm — entre iones la fuerza llega más lejos
 const SKIN      = 80;                // pm — margen de la lista de vecinos
 const LONDON    = 2.0;               // calibra ε con Ne, Ar, Kr y Xe
 const IN_BOND   = 0.35;              // un átomo enlazado es menos polarizable
@@ -41,7 +45,26 @@ const DT_HEAVY  = 1.2;
 const DT_SLOW   = 2.0;               // fs, fuerzas entre moléculas (cambian más despacio)
 const DT_REACT  = 1.0;               // igual, si hay átomos por enlazarse
 const MAX_STEPS = 3;                 // pasos lentos por llamada a step()
+const WALL_K    = 1e-3;              // eV/pm² — a 300 K un átomo entra ~5 pm en la pared
+const DEEP      = 60;                // pm — más hondo que esto se recoloca
+const WALL_TAU  = 25;                // fs — qué tan rápido contagia su temperatura una pared
+const TENSE     = 0.045;             // eV/pm — fuerza que el calor normal casi nunca produce
 const V_MAX     = 200;               // pm/fs — seguro contra explosiones
+
+// Iones: Rmin/2 (pm) y ε (eV) de Joung y Cheatham (2008) para agua tipo TIP3P
+const KCAL = 0.0433641;
+export const IONS = {
+    // radius = radio iónico (Shannon), el que se dibuja
+    Li: { q: 1, radius: 76, r: 102.5, e: 0.0279 * KCAL }, Na: { q: 1, radius: 102, r: 136.9, e: 0.0874 * KCAL }, K: { q: 1, radius: 138, r: 170.5, e: 0.1937 * KCAL },
+    F: { q: -1, radius: 133, r: 230.3, e: 0.0034 * KCAL }, Cl: { q: -1, radius: 181, r: 251.3, e: 0.0356 * KCAL },
+    Br: { q: -1, radius: 196, r: 260.8, e: 0.0587 * KCAL }, I: { q: -1, radius: 220, r: 286.0, e: 0.0537 * KCAL },
+};
+const WATER_O   = { r: 176.8, e: 0.152 * KCAL };
+// Núcleo duro del H polar: sin él, el agua apretada mete su H dentro del O vecino.
+// U = CORE_EV·(r0/r)^12 con r0 donde ya estorba, antes de la distancia normal
+const CORE_EV   = 0.02;
+const CORE_O    = 145, CORE_ION = { F: 140, Cl: 180, Br: 195, I: 215 };
+const SOFT_ION  = 0.45;              // los iones se acercan mucho más que dos átomos neutros
 
 let _spare = null;
 function gauss() {
@@ -91,6 +114,7 @@ export class Engine {
         this.time        = 0;          // fs simulados
         this.pressure    = 0;          // atm, promedio reciente
         this.temperature = 0;          // K, promedio reciente
+        this.quiet       = false;      // el próximo cambio de enlaces no genera calor
         this.dirty       = true;       // cambiaron átomos o enlaces
         this._push       = 0;          // impulso a paredes acumulado
         this._pushTime   = 0;
@@ -118,7 +142,10 @@ export class Engine {
         this._slow(env); this._fast(env);
         // Cambiaron los enlaces: la energía que apareció o faltó es el calor de la
         // reacción. Así la cuenta cierra sin importar qué reacción fue.
-        if (changed && old && old.length === this.list.length && old.every((a, i) => a === this.list[i]))
+        const same = changed && old && old.length === this.list.length && old.every((a, i) => a === this.list[i]);
+        if (same) this._settle(env);
+        if (this.quiet) this.quiet = false;                       // un par iónico se separó: no es calor de reacción
+        else if (same)
             this._heat += this.potential - (this._uFast + this._uSlow);
         for (let s = 0; s < n; s++) this._advance(dt, inner, env);
         this.time += dt * n;
@@ -136,9 +163,60 @@ export class Engine {
     /** Lo más que conviene avanzar de una vez: entre pasos se revisan choques y enlaces */
     get maxStep() { return MAX_STEPS * (this._dtSlow ?? DT_REACT); }
 
+    /**
+     * Acomoda sin mover el reloj: cada átomo baja por donde lo empujan hasta que nada
+     * está encimado. Para usar después de poner moléculas o cristales.
+     * @returns {number} energía final, eV
+     */
+    relax(atoms, bonds, env, steps = 250) {
+        if (!atoms.size) return 0;
+        this.dirty = true;
+        this._load(atoms, bonds, env);
+        const { x, w, _n: n } = this, still = { ...env, floor: env.floor && { ...env.floor, T: null }, ceiling: env.ceiling && { ...env.ceiling, T: null } };
+        let gain = 200, last = Infinity;                          // pm por (eV/pm)
+        for (let s = 0; s < steps; s++) {
+            this._slow(still); this._fast(still);
+            const U = this._uSlow + this._uFast, { f, g } = this;
+            gain *= U < last ? 1.15 : 0.4;
+            if (Math.abs(last - U) < 1e-4 && s > 20) break;
+            last = U;
+            for (let i = 0, k = 0; i < n; i++, k += 3) {
+                if (!w[i]) continue;
+                const a = (f[k] + g[k]) * gain, b = (f[k + 1] + g[k + 1]) * gain, c = (f[k + 2] + g[k + 2]) * gain;
+                const m = Math.sqrt(a * a + b * b + c * c), q = m > 8 ? 8 / m : 1;   // máximo 8 pm por vuelta
+                x[k] += a * q; x[k + 1] += b * q; x[k + 2] += c * q;
+            }
+        }
+        this._store();
+        this.dirty = true;
+        return last;
+    }
+
     sameMolecule(a, b) {
         const i = this._at?.get(a), j = this._at?.get(b);
         return i !== undefined && j !== undefined && this._mol[i] === this._mol[j];
+    }
+
+    /**
+     * Tras una reacción, los átomos que cambiaron de pareja quedan en lugares tensos y
+     * saldrían disparados. Se mueven un poco hasta que afloje; esa energía cuenta como calor.
+     */
+    _settle(env) {
+        const { x, w, _n: n } = this;
+        for (let s = 0; s < 40; s++) {
+            const { f, g } = this;
+            let tense = false;
+            for (let i = 0, k = 0; i < n; i++, k += 3) {
+                if (!w[i]) continue;
+                const a = f[k] + g[k], b = f[k + 1] + g[k + 1], c = f[k + 2] + g[k + 2], F = Math.sqrt(a * a + b * b + c * c);
+                if (F < TENSE) continue;
+                const m = Math.min(4, F * 40) / F;                // pm
+                x[k] += a * m; x[k + 1] += b * m; x[k + 2] += c * m;
+                tense = true;
+            }
+            if (!tense) return;
+            this._slow(env); this._fast(env);
+        }
     }
 
     // ── Calor de reacción ─────────────────────────────────────────────────
@@ -226,7 +304,11 @@ export class Engine {
         }
         this.bonds = live.map(b => ({ b, i: at.get(b.atomA), j: at.get(b.atomB) }));
 
-        // Cargas parciales
+        // Cargas: la propia de los iones y las parciales por electronegatividad
+        const ions = list.some(a => a.charge);
+        this._ion = Uint8Array.from(list, a => a.charge ? 1 : 0);
+        this._rc = ions ? CUTOFF_ION : CUTOFF;
+        for (let i = 0; i < n; i++) this.q[i] = list[i].charge || 0;
         for (const { b, i, j } of this.bonds) {
             if (b.lattice) continue;                              // en un cristal ya va en el enlace
             const s = ionicShare(b.atomA, b.atomB) * POLARIZE;
@@ -286,13 +368,15 @@ export class Engine {
             const a = list[i], bonded = nb[i].length > 0;
             const polar = a.symbol === 'H' && nb[i].some(([j]) => /^(N|O|F)$/.test(list[j].symbol));
             const open  = a.canBond();
-            const k = `${a.symbol}|${bonded}|${polar}|${open ? a.usedValence() : '-'}`;
+            const k = `${a.symbol}|${bonded}|${polar}|${open ? a.usedValence() : '-'}|${a.charge || 0}`;
             if (!kinds.has(k)) { kinds.set(k, rep.length); rep.push({ a, bonded, polar, open }); }
             kind[i] = kinds.get(k);
             this.r[i] = a.radius;
         }
         const T = this._T = rep.length;
         this._rm = new Float64Array(T * T); this._ep = new Float64Array(T * T);
+        this._so = new Float64Array(T * T).fill(SOFT);
+        this._co = new Float64Array(T * T);
         this._De = new Float64Array(T * T); this._re = new Float64Array(T * T);
         const hetero = t => t.bonded && /^(N|O|F)$/.test(t.a.symbol);
         const vdw    = t => t.a.elementData?.atomic_structure?.vanderwaals_radius_pm ?? t.a.radius * 1.7;
@@ -306,6 +390,15 @@ export class Engine {
             // El H de O-H, N-H y F-H casi no tiene nube: queda dentro de su vecino
             if ((A.polar && (B.polar || hetero(B))) || (B.polar && hetero(A))) e = 0;
             this._ep[o] = e;
+            if (A.a.charge || B.a.charge) {
+                const own = t => (t.a.charge && IONS[t.a.symbol]) || (hetero(t) ? WATER_O : { r: vdw(t), e: 0.003 });
+                const p = own(A), q = own(B);
+                this._rm[o] = p.r + q.r;
+                this._ep[o] = A.polar || B.polar ? 0 : Math.sqrt(p.e * q.e);
+                this._so[o] = SOFT_ION;
+            }
+            const core = (h, o) => !h.polar ? 0 : o.a.charge ? (CORE_ION[o.a.symbol] ?? 0) : hetero(o) ? CORE_O : 0;
+            this._co[o] = Math.max(core(A, B), core(B, A));
             if (A.open && B.open && env.autoBond && env.canPair(A.a, B.a)) {
                 // Todavía pueden enlazarse: se atraen como lo haría ese enlace
                 this._De[o] = env.pairEnergy(A.a, B.a);
@@ -319,7 +412,7 @@ export class Engine {
     // ── Lista de vecinos ──────────────────────────────────────────────────
 
     _neighbors() {
-        const { x, _n: n, w } = this, R = CUTOFF + SKIN, R2 = R * R;
+        const { x, _n: n, w } = this, R = this._rc + SKIN, R2 = R * R, N2 = (CUTOFF + SKIN) ** 2, ion = this._ion;
         if (this._x0) {
             let max = 0;
             for (let i = 0; i < n * 3; i += 3) {
@@ -344,7 +437,7 @@ export class Engine {
                 if (cell) for (const j of cell) {
                     if (j <= i || (!w[i] && !w[j])) continue;
                     const dx = x[j * 3] - xi, dy = x[j * 3 + 1] - yi, dz = x[j * 3 + 2] - zi;
-                    if (dx * dx + dy * dy + dz * dz > R2 || this._ex.has(i * n + j)) continue;
+                    if (dx * dx + dy * dy + dz * dz > (ion[i] | ion[j] ? R2 : N2) || this._ex.has(i * n + j)) continue;
                     if (m + 2 > P.length) { const Q = new Int32Array(P.length * 2); Q.set(P); P = Q; }
                     P[m++] = i; P[m++] = j;
                 }
@@ -363,42 +456,55 @@ export class Engine {
         let U = 0;
 
         // Sin enlace: Lennard-Jones + Coulomb, o atracción si aún pueden enlazarse
-        const P = this._list, rc2 = CUTOFF * CUTOFF, irc2 = 1 / rc2;
+        // Es el ciclo más caliente de la app: sin potencias ni búsquedas repetidas
+        const P = this._list, nP = this._nList, rc = this._rc, rc2 = rc * rc, irc2 = 1 / rc2;
+        const rn2 = CUTOFF * CUTOFF, irn2 = 1 / rn2;
         const rep = env.repulsion, att = env.attraction;
-        for (let m = 0; m < this._nList; m += 2) {
-            const i = P[m] * 3, j = P[m + 1] * 3;
+        const { _De: DE, _re: RE, _rm: RM, _ep: EP, _so: SO, _co: CO, _ion: ION } = this;
+        for (let m = 0; m < nP; m += 2) {
+            const a = P[m], b = P[m + 1], i = a * 3, j = b * 3;
             const dx = x[j] - x[i], dy = x[j + 1] - x[i + 1], dz = x[j + 2] - x[i + 2];
             const r2 = dx * dx + dy * dy + dz * dz;
-            if (r2 > rc2 || r2 < 1) continue;
-            const r = Math.sqrt(r2), o = kd[P[m]] * T + kd[P[m + 1]];
-            let F;                                                // > 0 separa
-            const De = this._De[o];
+            const far = ION[a] | ION[b];                          // con un ion, alcance largo
+            if (r2 > (far ? rc2 : rn2) || r2 < 1) continue;
+            const r = Math.sqrt(r2), o = kd[a] * T + kd[b];
+            let F = 0;                                            // > 0 separa
+            const De = DE[o];
             if (De > 0) {
-                const e = Math.exp(-0.0193 * (r - this._re[o]));
+                const e = Math.exp(-0.0193 * (r - RE[o]));
                 F = -2 * De * 0.0193 * (1 - e) * e;
-                U += De * ((1 - e) ** 2 - 1);
+                U += De * ((1 - e) * (1 - e) - 1);
             } else {
-                const rm = this._rm[o], ep = this._ep[o], s = Math.max(r, SOFT * rm);
-                const s6 = (rm / s) ** 6, s12 = s6 * s6;
-                F = 12 * ep / s * (rep * s12 - att * s6);
-                U += ep * (rep * s12 - 2 * att * s6) + F * (s - r);
-                const qq = q[P[m]] * q[P[m + 1]];
-                if (qq !== 0 && mol[P[m]] !== mol[P[m + 1]]) {     // corte suave; tope a 120 pm
-                    const c = r > 120 ? r : 120;
-                    const E = COULOMB * qq * (1 / (c * c) - irc2);
+                const ep = EP[o];
+                if (ep > 0) {
+                    const rm = RM[o], lo = SO[o] * rm, s = r > lo ? r : lo;
+                    const c = rm / s, c2 = c * c, s6 = c2 * c2 * c2, s12 = s6 * s6;
+                    F = 12 * ep / s * (rep * s12 - att * s6);
+                    U += ep * (rep * s12 - 2 * att * s6) + F * (s - r);
+                }
+                const r0 = CO[o];
+                if (r < 2 * r0) {                                 // lineal bajo 0.6·r0
+                    const lo = 0.6 * r0, c = r > lo ? r : lo, t = r0 / c, t2 = t * t, t6 = t2 * t2 * t2;
+                    const u = CORE_EV * t6 * t6, G = 12 * u / c;
+                    F += G; U += u + G * (c - r);
+                }
+                const qq = q[a] * q[b];
+                if (qq !== 0 && mol[a] !== mol[b]) {              // corte suave; tope a 120 pm
+                    const c = r > 120 ? r : 120, ic = 1 / c, k = far ? irc2 : irn2, R = far ? rc : CUTOFF;
+                    const E = COULOMB * qq * (ic * ic - k);
                     F += E;
-                    U += COULOMB * qq * (1 / c + c * irc2 - 2 / CUTOFF) + E * (c - r);
+                    U += COULOMB * qq * (ic + c * k - 2 / R) + E * (c - r);
                 }
             }
-            const g = F / r;
-            f[i] -= g * dx; f[i + 1] -= g * dy; f[i + 2] -= g * dz;
-            f[j] += g * dx; f[j + 1] += g * dy; f[j + 2] += g * dz;
+            const g = F / r, gx = g * dx, gy = g * dy, gz = g * dz;
+            f[i] -= gx; f[i + 1] -= gy; f[i + 2] -= gz;
+            f[j] += gx; f[j + 1] += gy; f[j + 2] += gz;
         }
 
         this._uSlow = U;
     }
 
-    /** Enlaces, resortes de cristal y ángulos → this.f */
+    /** Enlaces, resortes de cristal, ángulos y paredes → this.f */
     _fast(env) {
         const { x, f } = this;
         f.fill(0);
@@ -410,7 +516,7 @@ export class Engine {
             const a = i * 3, c = j * 3;
             const dx = x[c] - x[a], dy = x[c + 1] - x[a + 1], dz = x[c + 2] - x[a + 2];
             const r = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-3;
-            if (r > b.ruptureLength) b._snap = true;             // se rompe al terminar el paso
+            if (r > b.ruptureLength && (b.lattice || b.designed || b.ageFs > 150)) b._snap = true;   // se rompe al terminar el paso; uno recién nacido aún se está cerrando
             const De = b.deEV * env.bondStrength, e = Math.exp(-b.morseA * (r - b.equilibriumLength));
             const F = 2 * De * b.morseA * (1 - e) * e / r;
             U += De * ((1 - e) ** 2 - 1);
@@ -450,7 +556,7 @@ export class Engine {
             f[k] += f2x; f[k + 1] += f2y; f[k + 2] += f2z;
             f[c] -= f1x + f2x; f[c + 1] -= f1y + f2y; f[c + 2] -= f1z + f2z;
         }
-        this._uFast = U;
+        this._uFast = U + this._walls(env);
     }
 
     // ── Un paso ────────────────────────────────────────────────────────
@@ -475,9 +581,10 @@ export class Engine {
                 if (!(s2 < V_MAX * V_MAX)) { const c = s2 > 0 && s2 < Infinity ? V_MAX / Math.sqrt(s2) : 0; v[k] = v[k] * c || 0; v[k + 1] = v[k + 1] * c || 0; v[k + 2] = v[k + 2] * c || 0; }
                 x[k] += h * v[k]; x[k + 1] += h * v[k + 1]; x[k + 2] += h * v[k + 2];
             }
-            this._walls(env);
             this._fast(env);
             this._kick(this.f, 0.5 * h * ACC);
+            this._push += this._wallF * ACC * h;
+            if (this._hot.length) this._wallHeat(h);
         }
         this._slow(env);
         this._kick(this.g, 0.5 * dt * ACC);
@@ -516,46 +623,62 @@ export class Engine {
     // ── Paredes ───────────────────────────────────────────────────────────
 
     /**
-     * Rebote contra una pared de normal interior (nx,ny,nz).
-     * Con temperatura: el átomo sale con velocidad de esa temperatura.
+     * Pared suave: un resorte que solo empuja hacia adentro. Una pared rígida que voltea
+     * la velocidad de golpe crea energía cuando el átomo pertenece a una molécula.
+     * Deja anotados los contactos para la presión y para las paredes con temperatura.
      */
-    _bounce(i, nx, ny, nz, T, e) {
-        const { v, w } = this, k = i * 3;
-        const vn = v[k] * nx + v[k + 1] * ny + v[k + 2] * nz;
-        if (vn >= 0) return;
-        let out;
-        if (T !== null) {
-            const s = Math.sqrt(KB * T * ACC * w[i]);
-            out = s * Math.sqrt(-2 * Math.log(1 - Math.random()));
-            const gx = s * gauss(), gy = s * gauss(), gz = s * gauss(), gn = gx * nx + gy * ny + gz * nz;
-            v[k] = gx + (out - gn) * nx; v[k + 1] = gy + (out - gn) * ny; v[k + 2] = gz + (out - gn) * nz;
-        } else {
-            out = -vn * e;
-            v[k] += (out - vn) * nx; v[k + 1] += (out - vn) * ny; v[k + 2] += (out - vn) * nz;
+    _wall(i, d, nx, ny, nz, T, e) {
+        const { f, x, v } = this, k = i * 3;
+        if (d > DEEP) {                                           // nació afuera: meterlo
+            const m = d - DEEP;
+            x[k] += m * nx; x[k + 1] += m * ny; x[k + 2] += m * nz;
+            d = DEEP;
         }
-        this._push += (out - vn) / w[i];
+        let F = WALL_K * d;
+        const U = 0.5 * F * d;
+        if (T === null && e < 1 && v[k] * nx + v[k + 1] * ny + v[k + 2] * nz > 0) F *= e * e;   // rebote que pierde energía
+        f[k] += F * nx; f[k + 1] += F * ny; f[k + 2] += F * nz;
+        this._wallF += F;
+        if (T !== null) this._hot.push(i, T);
+        return U;
     }
 
+    /** @returns {number} energía guardada en las paredes, eV */
     _walls(env) {
         const { x, w, r, _n: n } = this, { floor, ceiling, box, sphere } = env;
-        if (!floor && !ceiling && !box && !sphere) return;
+        this._wallF = 0; this._hot = [];
+        if (!floor && !ceiling && !box && !sphere) return 0;
+        let U = 0;
         for (let i = 0, k = 0; i < n; i++, k += 3) {
             if (!w[i]) continue;
-            if (floor && x[k + 1] < floor.y + r[i])     { x[k + 1] = floor.y + r[i];   this._bounce(i, 0, 1, 0, floor.T, floor.e); }
-            if (ceiling && x[k + 1] > ceiling.y - r[i]) { x[k + 1] = ceiling.y - r[i]; this._bounce(i, 0, -1, 0, ceiling.T, ceiling.e); }
-            if (box) for (const a of [0, 2]) {
+            let d;
+            if (floor   && (d = floor.y + r[i] - x[k + 1]) > 0)   U += this._wall(i, d, 0, 1, 0, floor.T, floor.e);
+            if (ceiling && (d = x[k + 1] - ceiling.y + r[i]) > 0) U += this._wall(i, d, 0, -1, 0, ceiling.T, ceiling.e);
+            if (box) {
                 const L = box.half - r[i];
-                if (x[k + a] < -L)     { x[k + a] = -L; this._bounce(i, a ? 0 : 1, 0, a ? 1 : 0, null, box.e); }
-                else if (x[k + a] > L) { x[k + a] = L;  this._bounce(i, a ? 0 : -1, 0, a ? -1 : 0, null, box.e); }
+                if ((d = -L - x[k]) > 0)          U += this._wall(i, d, 1, 0, 0, null, box.e);
+                else if ((d = x[k] - L) > 0)      U += this._wall(i, d, -1, 0, 0, null, box.e);
+                if ((d = -L - x[k + 2]) > 0)      U += this._wall(i, d, 0, 0, 1, null, box.e);
+                else if ((d = x[k + 2] - L) > 0)  U += this._wall(i, d, 0, 0, -1, null, box.e);
             }
             if (sphere) {
-                const dx = x[k], dy = x[k + 1] - sphere.y, dz = x[k + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz), L = sphere.R - r[i];
-                if (d > L && d > 0) {
-                    x[k] = dx / d * L; x[k + 1] = sphere.y + dy / d * L; x[k + 2] = dz / d * L;
-                    const T = sphere.T ? sphere.T[0] + (sphere.T[1] - sphere.T[0]) * (dy / d + 1) / 2 : null;
-                    this._bounce(i, -dx / d, -dy / d, -dz / d, T, sphere.e);
+                const dx = x[k], dy = x[k + 1] - sphere.y, dz = x[k + 2], R = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+                if ((d = R - sphere.R + r[i]) > 0) {
+                    const T = sphere.T ? sphere.T[0] + (sphere.T[1] - sphere.T[0]) * (dy / R + 1) / 2 : null;
+                    U += this._wall(i, d, -dx / R, -dy / R, -dz / R, T, sphere.e);
                 }
             }
+        }
+        return U;
+    }
+
+    /** Lo que toca una pared con temperatura se acerca a ella (Langevin local) */
+    _wallHeat(h) {
+        const { v, w, _hot: H } = this;
+        const c = Math.exp(-h / WALL_TAU), s = Math.sqrt((1 - c * c) * KB * ACC);
+        for (let m = 0; m < H.length; m += 2) {
+            const k = H[m] * 3, a = s * Math.sqrt(w[H[m]] * H[m + 1]);
+            v[k] = v[k] * c + a * gauss(); v[k + 1] = v[k + 1] * c + a * gauss(); v[k + 2] = v[k + 2] * c + a * gauss();
         }
     }
 

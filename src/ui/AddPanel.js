@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { MoleculeFactory }  from '../structures/MoleculeFactory.js';
 import { CrystalFactory }   from '../structures/CrystalFactory.js';
+import { addWater, saltWater, setSlider } from '../structures/Stage.js';
 import { SnowflakeFactory }  from '../structures/SnowflakeFactory.js';
 import { t, getLanguage }    from '../data/i18n.js';
 
@@ -31,8 +32,9 @@ export const AddPanel = {
      * Inicializar: carga moleculas.json, crea factories, genera botones.
      * @param {World} world
      * @param {QuantumRenderer} qr — para saber dónde está la cámara
+     * @param {() => void} [clear] — vacía el mundo y sus vistas
      */
-    async init(world, qr) {
+    async init(world, qr, clear = () => world.clear()) {
         _world     = world;
         _qr        = qr;
         _factory   = new MoleculeFactory(world);
@@ -44,6 +46,7 @@ export const AddPanel = {
         _connectCrystalButtons();
         _connectCrystalControls();
         _connectSnowflakeButtons();
+        _connectWater(clear);
         document.addEventListener('languageChanged', () => _buildMoleculeButtons());
         console.log('[AddPanel] ✅ Conectado (moléculas + cristales + copos)');
     },
@@ -130,6 +133,29 @@ function _connectCrystalControls() {
             _crystals.unfreezeAll(_lastCrystalAtoms);
             _showHint(t('messages.crystal_unfrozen'));
         }
+    });
+}
+
+// ── Agua ──────────────────────────────────────────────────────────────
+
+const WATERS = 40, MAX_ATOMS = 400;
+
+function _connectWater(clear) {
+    const run = (id, fn) => document.getElementById(id)?.addEventListener('click', async e => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        document.getElementById('modeDesign')?.click();
+        try { _showHint(t('solution.ready').replace('{n}', await fn())); }
+        catch (err) { console.error('[AddPanel]', err); _showHint(t('messages.load_error').replace('{msg}', err.message)); }
+        finally { btn.disabled = false; }
+        const cb = document.getElementById('freezeCrystalToggle');
+        if (cb) cb.checked = false;
+        document.getElementById('addPanel')?.classList.add('hidden');
+    });
+    run('saltWater', () => { clear(); setSlider('timeSpeedSlider', 3.7); /* 5 ps/s: a 100 fs/s tardaría media hora */ return saltWater(_world, _qr, _factory, _crystals, WATERS); });
+    run('addWater',  () => {
+        if (_world.atoms.size > MAX_ATOMS) throw new Error(t('equation.too_many').replace('{x}', MAX_ATOMS));
+        return addWater(_world, _qr, _factory, WATERS);
     });
 }
 
