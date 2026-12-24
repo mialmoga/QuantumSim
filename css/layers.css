@@ -1,0 +1,172 @@
+/* ── Panel de capas jerárquico ───────────────────────── */
+
+/* Fila raíz (Todo / fila simple) */
+.lyr-all, .lyr-single {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: 32px;
+    padding: 3px 2px;
+    font-size: 11px;
+    color: rgba(200, 220, 255, 0.55);
+    cursor: pointer;
+}
+.lyr-all label { display: flex; align-items: center; gap: var(--spacing-xs); cursor: pointer; }
+.lyr-all input, .lyr-single input { width: 14px; height: 14px; accent-color: var(--primary-color); cursor: pointer; flex-shrink: 0; }
+
+/* Grupo (layer) */
+.lyr-group {
+    margin-bottom: 2px;
+}
+.lyr-group-header {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 30px;
+    padding: 3px 2px;
+    font-size: 9px;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: rgba(200, 220, 255, 0.35);
+    cursor: default;
+    border-top: 1px solid rgba(255,255,255,0.05);
+}
+.lyr-group-header input { width: 14px; height: 14px; accent-color: var(--primary-color); cursor: pointer; flex-shrink: 0; }
+.lyr-group-label { flex: 1; }
+.lyr-group-count {
+    font-size: 8px;
+    color: rgba(200,220,255,0.2);
+    min-width: 14px;
+    text-align: right;
+}
+.lyr-group-toggle {
+    font-size: 9px;
+    color: rgba(200,220,255,0.25);
+    cursor: pointer;
+    padding: 2px 3px;
+    transition: transform 0.15s;
+    user-select: none;
+}
+.lyr-group.collapsed .lyr-group-toggle { transform: rotate(-90deg); }
+.lyr-group.collapsed .lyr-group-body  { display: none; }
+.lyr-group-body { padding-left: 8px; }
+
+/* Sub-header de subcapa */
+.lyr-subshell { margin-bottom: 1px; }
+.lyr-sub-header {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 2px 2px;
+    cursor: default;
+}
+.lyr-sub-header input  { width: 13px; height: 13px; accent-color: var(--primary-color); cursor: pointer; flex-shrink: 0; }
+.lyr-sub-label {
+    flex: 1;
+    font-size: 11px;
+    color: rgba(200,220,255,0.60);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}
+.sub-toggle { font-size: 8px; cursor: pointer; color: rgba(200,220,255,0.2); user-select: none; transition: transform 0.15s; }
+.lyr-subshell.collapsed .sub-toggle   { transform: rotate(-90deg); }
+.lyr-subshell.collapsed .lyr-sub-body { display: none; }
+.lyr-sub-body { padding-left: 10px; }
+
+/* Fila de orbital individual */
+.lyr-orbital { margin-bottom: 1px; }
+.orb-main {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 26px;
+    padding: 2px 0;
+}
+.orb-main input { width: 13px; height: 13px; accent-color: var(--primary-color); cursor: pointer; flex-shrink: 0; }
+.orb-label {
+    font-size: 11px;
+    color: rgba(200,220,255,0.55);
+    flex: 1;
+}
+.orb-m {
+    font-size: 9px;
+    color: rgba(200,220,255,0.28);
+    font-family: monospace;
+    padding: 1px 4px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 2px;
+}
+.orb-expand-btn {
+    background: none;
+    border: none;
+    color: rgba(200,220,255,0.20);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 0 2px;
+    line-height: 1;
+    transition: color 0.12s;
+    flex-shrink: 0;
+}
+.orb-expand-btn:hover { color: rgba(200,220,255,0.55); }
+.lyr-orbital.orb-expanded .orb-expand-btn { color: var(--primary-color); opacity: 0.7; }
+
+/* Mini tune por orbital */
+.orb-tune {
+    padding: 4px 0 4px 18px;
+    border-left: 1px solid rgba(100,200,255,0.08);
+    margin: 0 0 4px 6px;
+}
+.orb-trow {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 26px;
+}
+.orb-tlabel {
+    width: 42px;
+    font-size: 9px;
+    color: rgba(200,220,255,0.28);
+    flex-shrink: 0;
+}
+.orb-trow input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 2px;
+    background: rgba(100,200,255,0.12);
+    outline: none;
+    cursor: pointer;
+    border-radius: 1px;
+}
+.orb-trow input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: rgba(100,200,255,0.6);
+    cursor: pointer;
+}
+.orb-tval {
+    width: 26px;
+    text-align: right;
+    font-size: 9px;
+    color: rgba(200,220,255,0.28);
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+
+.orb-color, .look-color { width: 34px; height: 22px; padding: 0; border: 1px solid rgba(255,255,255,0.18); border-radius: 5px; background: none; cursor: pointer; }
+
+/* ── Panel de apariencia en QSim ── */
+.look-scope { margin-bottom: 10px; }
+.look-row { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 12px; color: var(--text-dim, rgba(200,220,255,0.55)); }
+.look-row > span:first-child { flex: 1; }
+.look-row select { flex: 1.4; min-width: 0; height: 30px; background: rgba(255,255,255,0.05); color: inherit; border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; font-size: 12px; }
+.look-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.look-btns .btn { min-height: 38px; font-size: 12px; padding: 6px; }
+.look-note { min-height: 16px; margin: 8px 0 0; font-size: 11px; color: var(--accent, #64c8ff); }
+#panel-right .lyr-group-label, #panel-right .lyr-all, #panel-right .lyr-single { color: rgba(200,220,255,0.65); }
+
+/* Sobre las pestañas laterales (155), que tapaban los controles */
+#panel-right { z-index: 158; }

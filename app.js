@@ -29,7 +29,8 @@ import { PhysicsPanel }               from './src/ui/PhysicsPanel.js';
 import { AddPanel }                   from './src/ui/AddPanel.js';
 import { EquationPanel }              from './src/ui/EquationPanel.js';
 import { SoundEngine }                from './src/audio/SoundEngine.js';
-import { buildLayerPanel }            from './src/renderer/LayerPanel.js';
+import { LookPanel }                  from './src/ui/LookPanel.js';
+import { Looks, tune }                from './src/data/Looks.js';
 import { BondCloudView }              from './src/renderer/BondCloudView.js';
 import { SurfaceView }                from './src/renderer/SurfaceView.js';
 import { GestureIntegration }         from './src/input/GestureIntegration.js';
@@ -185,8 +186,9 @@ function initRaycaster(qr, world, state, pool, joystick) {
     // ── Raycasting ────────────────────────────────────────────────────────
     function atomAt(event) {
         const rect    = qr.renderer.domElement.getBoundingClientRect();
-        const clientX = event.touches ? event.touches[0].clientX : event.clientX;
-        const clientY = event.touches ? event.touches[0].clientY : event.clientY;
+        const touch   = event.touches?.[0] ?? event.changedTouches?.[0];   // al soltar, touches viene vacío
+        const clientX = touch ? touch.clientX : event.clientX;
+        const clientY = touch ? touch.clientY : event.clientY;
         ptr.x = ((clientX - rect.left) / rect.width)  *  2 - 1;
         ptr.y = ((clientY - rect.top)  / rect.height) * -2 + 1;
         ray.setFromCamera(ptr, qr.camera);
@@ -624,14 +626,6 @@ function _initBohrNav() {
     });
 }
 
-// ── Aplicar acción a todos los QRs del pool que tienen el símbolo activo ─────
-function _forEachPoolQR(sym, fn) {
-    if (!_pool) return;
-    if (_pool._loadedSym  === sym && _pool._qr)  fn(_pool._qr);
-    if (_pool._loadedSym2 === sym && _pool._qr2) fn(_pool._qr2);
-    if (_pool._loadedSym3 === sym && _pool._qr3) fn(_pool._qr3);
-}
-
 // ── Resaltar shell en el SVG de Bohr ─────────────────────────────────────────
 function _highlightBohrShell(shellIndex, visible) {
     const obj = document.getElementById('qvBohrSvg');
@@ -643,40 +637,6 @@ function _highlightBohrShell(shellIndex, visible) {
         if (!shell) return;
         shell.style.opacity = visible ? '1' : '0.1';
     } catch (e) { /* cross-origin o no cargado aún */ }
-}
-
-// ── Helper para asegurar que existe un perfil de sesión para el símbolo ──────
-function _ensureProfile(sym) {
-    if (!_elementProfiles.has(sym)) _elementProfiles.set(sym, { element: sym });
-    return _elementProfiles.get(sym);
-}
-
-// ── Construir lista de layers del panel usando LayerPanel compartido ──────────
-// pool se pasa como parámetro porque esta función vive fuera de init()
-async function _buildPanelLayerList(sym) {
-    const list = document.getElementById('qvLayerList');
-    if (!list) return;
-
-    // Obtener QR que tiene este símbolo
-    let qr = null;
-    if (_pool._loadedSym  === sym) qr = _pool._qr;
-    if (_pool._loadedSym2 === sym) qr = _pool._qr2;
-    if (_pool._loadedSym3 === sym) qr = _pool._qr3;
-
-    if (!qr || !qr.getLayerTree?.()) {
-        requestAnimationFrame(() => _buildPanelLayerList(sym));
-        return;
-    }
-
-    buildLayerPanel(qr, list, {
-        showSphere: false,
-        onLayerChange: (key, vis) => {
-            _forEachPoolQR(sym, r => r.setLayerVisible(key, vis));
-            _ensureProfile(sym).layers = _ensureProfile(sym).layers ?? {};
-            _ensureProfile(sym).layers[key] = vis;
-        },
-        onBohrHighlight: (shellIdx, vis) => _highlightBohrShell(shellIdx, vis),
-    });
 }
 
 function showQuantumPanel(atom) {
@@ -715,7 +675,7 @@ function showQuantumPanel(atom) {
                 _bohrViewIdx = 0;
                 _loadBohrSvg(sym);
                 _initBohrNav();
-                requestAnimationFrame(() => _buildPanelLayerList(sym));
+                LookPanel.show(tab._atom);
             }
         });
         document.body.appendChild(tab);
@@ -735,12 +695,11 @@ function showQuantumPanel(atom) {
     tab.style.display = 'block';
     tab._atom = atom; // guardar ref para el click
 
-    // Si el panel está abierto y cambió el elemento — recargar SVG y layers
+    // Con el panel abierto, seguir al átomo seleccionado
     const panel = document.getElementById('panel-right');
-    if (panel && !panel.classList.contains('hidden') && _panelSym !== atom.symbol) {
-        _panelSym = atom.symbol;
-        _loadBohrSvg(atom.symbol);
-        requestAnimationFrame(() => _buildPanelLayerList(atom.symbol));
+    if (panel && !panel.classList.contains('hidden')) {
+        LookPanel.show(atom);
+        if (_panelSym !== atom.symbol) { _panelSym = atom.symbol; _loadBohrSvg(atom.symbol); }
     }
 
     // Actualizar los campos del panel-right existente (el QuantumView real del HTML)
@@ -1061,112 +1020,25 @@ async function init() {
             surfBtn.classList.toggle('active', surfaces.enabled);
         });
 
-        // ── Panel QV — perfiles por elemento ─────────────────────────────
-        // _elementProfiles: symbol → profile JSON cargado por el usuario.
-        // Se aplica automáticamente cuando el pool carga ese elemento,
-        // y al abrir el panel para ese átomo.
-        const _elementProfiles = new Map();
-
-        function _applyProfileToQR(profile, targetQR) {
-            if (!targetQR || !profile) return;
-
-            // Tuning y visibilidad — sin costo GPU, aplicar inmediatamente
-            const global = profile.tuning?.global ?? {};
-            for (const [key, val] of Object.entries(global)) {
-                if (val != null) targetQR.setTuning(key, val, 'all');
-            }
-            const perOrb = profile.tuning?.perOrbital ?? {};
-            for (const [orbKey, params] of Object.entries(perOrb)) {
-                for (const [param, val] of Object.entries(params)) {
-                    targetQR.setTuning(param, val, orbKey);
-                }
-            }
-            const layersVis = profile.layers?.layers ?? {};
-            for (const [layer, vis] of Object.entries(layersVis)) {
-                targetQR.setLayerVisible?.(layer, vis);
-            }
-
-            // Materiales — recompilan shaders en GPU, uno por frame para evitar freeze
-            const mats = Object.entries(profile.materials ?? {})
-                .filter(([, preset]) => preset?.compiled?.vert);
-            if (!mats.length) return;
-
-            let i = 0;
-            function applyNext() {
-                if (i >= mats.length) return;
-                const [layer, preset] = mats[i++];
-                targetQR.loadShaderJSON(preset, layer);
-                requestAnimationFrame(applyNext);
-            }
-            requestAnimationFrame(applyNext);
-        }
-
-        // Aplicar perfil guardado cuando el pool carga un elemento
-        pool.onElementLoaded = (symbol, targetQR) => {
-            const p = _elementProfiles.get(symbol);
-            if (p) { _applyProfileToQR(p, targetQR); DevConsole.log(`[QV] Perfil aplicado en pool: ${symbol}`); }
+        // ── Apariencias: por elemento y por átomo (src/data/Looks.js) ─────
+        LookPanel.init(world, _highlightBohrShell);
+        // Con el panel abierto, la vista se centra en lo que queda libre de pantalla
+        const lookEl = document.getElementById('panel-right');
+        const recenter = () => {
+            const w = window.innerWidth, h = window.innerHeight, x = lookEl.classList.contains('hidden') ? 0 : lookEl.offsetWidth / 2;
+            x ? qr.camera.setViewOffset(w, h, x, 0, w, h) : qr.camera.clearViewOffset();
         };
-        pool.onSecondaryLoaded = (symbol, targetQR) => {
-            const p = _elementProfiles.get(symbol);
-            if (p) _applyProfileToQR(p, targetQR);
+        new MutationObserver(recenter).observe(lookEl, { attributes: true, attributeFilter: ['class'] });
+        window.addEventListener('resize', recenter);
+        let blinkers = [];                       // átomos que parpadean: casi siempre ninguno
+        const restyle = symbol => {
+            for (const atom of world.atoms.values()) if (!symbol || atom.symbol === symbol) qr.styleAtomSphere(atom);
+            findBlinkers();
         };
+        const findBlinkers = () => { blinkers = [...world.atoms.values()].filter(a => tune(Looks.of(a), 'blink') > 0); };
+        Looks.onChange(restyle);
+        world._onAtomAdded = atom => { if (tune(Looks.of(atom), 'blink') > 0) blinkers.push(atom); };
 
-        // Botón cargar perfil
-        const qvLoadBtn   = document.getElementById('qvLoadProfile');
-        const qvFileInput = document.getElementById('qvProfileInput');
-        qvLoadBtn?.addEventListener('click', () => qvFileInput?.click());
-        qvFileInput?.addEventListener('change', async e => {
-            const file = e.target.files[0];
-            if (!file) return;
-            try {
-                const profile = JSON.parse(await file.text());
-                const sym = profile.element ?? _panelSym;
-                if (!sym) { alert(t('messages.profile_no_element')); return; }
-                _elementProfiles.set(sym, profile);
-                // Aplicar a todos los QRs del pool que tienen este símbolo
-                _forEachPoolQR(sym, qr => _applyProfileToQR(profile, qr));
-                // Reconstruir lista de layers si el panel muestra este elemento
-                if (_panelSym === sym) requestAnimationFrame(() => _buildPanelLayerList(sym));
-                DevConsole.sys(`[QV] Perfil '${profile.name ?? sym}' cargado para ${sym}`);
-                if (qvLoadBtn) { qvLoadBtn.textContent = t('quantum.profile_loaded'); setTimeout(() => { qvLoadBtn.textContent = '📂 ' + t('library.load'); }, 1500); }
-            } catch (err) { alert(t('messages.profile_read_error') + ': ' + err.message); }
-            e.target.value = '';
-        });
-
-        // Toggle de esfera en el panel QV — no aplica en el nuevo diseño sin renderer
-        // El checkbox de esfera se deja como referencia visual pero no hace nada
-        const qvSphereToggle = document.getElementById('qvSphereToggle');
-        if (qvSphereToggle) {
-            qvSphereToggle.checked = false;
-            qvSphereToggle.addEventListener('change', () => {
-                if (!_panelSym) return;
-                _forEachPoolQR(_panelSym, qr => {
-                    if (qvSphereToggle.checked) qr.showSphere?.();
-                    else { qr._lodFade = 0; qr._orbitFade = 1; qr._applyFades?.(); }
-                });
-            });
-        }
-
-        // Sliders — afectan directamente todos los QRs del pool con el símbolo activo
-        document.getElementById('qvBrightness')?.addEventListener('input', e => {
-            const v = parseFloat(e.target.value);
-            const el = document.getElementById('qvBrightnessVal');
-            if (el) el.textContent = v.toFixed(1);
-            if (!_panelSym) return;
-            _forEachPoolQR(_panelSym, qr => qr.setTuning('bright', v, 'all'));
-            _ensureProfile(_panelSym).tuning = _ensureProfile(_panelSym).tuning ?? {};
-            _ensureProfile(_panelSym).tuning.global = { ..._ensureProfile(_panelSym).tuning.global, bright: v };
-        });
-
-        document.getElementById('qvPtSize')?.addEventListener('input', e => {
-            const v = parseFloat(e.target.value);
-            const el = document.getElementById('qvPtSizeVal');
-            if (el) el.textContent = v.toFixed(1);
-            if (!_panelSym) return;
-            _forEachPoolQR(_panelSym, qr => qr.setTuning('size', v, 'all'));
-            _ensureProfile(_panelSym).tuning = _ensureProfile(_panelSym).tuning ?? {};
-            _ensureProfile(_panelSym).tuning.global = { ..._ensureProfile(_panelSym).tuning.global, size: v };
-        });
         window.QSim = { surfaces, world, qr, pool, joystick, DevConsole, SoundEngine, gesture };
         DevConsole.sys('window.QSim ✅');
         SessionSetup.set(t('app.ready'), '', 100);
@@ -1273,6 +1145,7 @@ async function init() {
                 .filter(n => !surfaces.covers(n.atom));   // esos ya se ven como superficie
             pool.tick(nearby, elapsed, dt).catch(err => DevConsole.warn('Pool: ' + err.message));
             surfaces.tick(dt, _clouds.active);
+            for (const atom of blinkers) qr.blinkAtom(atom, elapsed);
             _clouds.tick(elapsed);
 
             // ── Sonido atómico — LOD sonoro con mismos nearby ────────────

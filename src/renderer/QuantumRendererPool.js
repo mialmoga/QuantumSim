@@ -19,6 +19,7 @@
  */
 
 import * as THREE from 'three';
+import { Looks }  from '../data/Looks.js';
 
 export const QUANTUM_RADIUS = 800;  // wu = pm — radio inicial, se ajusta por elemento
 
@@ -41,12 +42,6 @@ export class QuantumRendererPool {
         this._tertiary     = null;
         this._activeRadius = QUANTUM_RADIUS;
         this._rSamplePrimary = R_SAMPLE_FALLBACK;
-
-        // Callbacks externos — se pueden setear desde app.js
-        // onElementLoaded(symbol, qr): llamado cuando el QR primario carga un elemento
-        // onSecondaryLoaded(symbol, qr): ídem para el secundario
-        this.onElementLoaded   = null;
-        this.onSecondaryLoaded = null;
 
         // LOD habilitado — cuando es false el pool no procesa (solo esferas)
         this.enabled = true;
@@ -93,6 +88,13 @@ export class QuantumRendererPool {
      * @param {number} dt
      */
     async tick(nearAtoms, elapsed, dt) {
+        if (this._busy) return;            // sigue cargando un elemento: no pedirlo otra vez
+        this._busy = true;
+        try { await this._tick(nearAtoms, elapsed, dt); }
+        finally { this._busy = false; }
+    }
+
+    async _tick(nearAtoms, elapsed, dt) {
         const qr = this._qr;
 
         // LOD desactivado — restaurar esferas y salir
@@ -139,7 +141,6 @@ export class QuantumRendererPool {
         if (this._loadedSym !== primary.symbol) {
             await qr.loadElement(primary.symbol);
             this._loadedSym = primary.symbol;
-            this.onElementLoaded?.(primary.symbol, qr);
 
             const orbMeta = qr._orbMeta;
             this._rSamplePrimary = orbMeta
@@ -148,6 +149,8 @@ export class QuantumRendererPool {
             this._activeRadius = this._rSamplePrimary * 4.0;
             console.log(`[Pool] ${primary.symbol} r_sample=${this._rSamplePrimary.toFixed(0)}pm activeRadius=${this._activeRadius.toFixed(0)}wu`);
         }
+
+        qr.setLook(Looks.of(primary), primary.charge);
 
         // Posicionar grupos del primario
         if (qr.nucleusGroup) qr.nucleusGroup.position.copy(primary.position);
@@ -205,9 +208,9 @@ export class QuantumRendererPool {
             if (this._loadedSym2 !== sec.symbol) {
                 await this._qr2.loadElement(sec.symbol);
                 this._loadedSym2 = sec.symbol;
-                this.onSecondaryLoaded?.(sec.symbol, this._qr2);
                 console.log(`[Pool] QR2 → ${sec.symbol}`);
             }
+            this._qr2.setLook(Looks.of(sec), sec.charge);
             if (this._qr2.nucleusGroup) this._qr2.nucleusGroup.position.copy(sec.position);
             if (this._qr2.sphereGroup)  this._qr2.sphereGroup.position.copy(sec.position);
             if (this._qr2.shellsGroup)  this._qr2.shellsGroup.position.copy(sec.position);
@@ -243,6 +246,7 @@ export class QuantumRendererPool {
                     this._loadedSym3 = ter.symbol;
                     console.log(`[Pool] QR3 → ${ter.symbol}`);
                 }
+                this._qr3.setLook(Looks.of(ter), ter.charge);
                 if (this._qr3.nucleusGroup) this._qr3.nucleusGroup.position.copy(ter.position);
                 if (this._qr3.sphereGroup)  this._qr3.sphereGroup.position.copy(ter.position);
                 if (this._qr3.shellsGroup)  this._qr3.shellsGroup.position.copy(ter.position);

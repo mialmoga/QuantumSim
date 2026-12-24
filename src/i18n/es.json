@@ -301,6 +301,25 @@
     "loose": "Iones sueltos",
     "ready": "{n} aguas listas. Toca ▶"
   },
+  "look": {
+    "title": "Apariencia",
+    "all_of": "Todos los {el}",
+    "only_this": "Solo este átomo",
+    "color": "Color",
+    "blink": "Parpadeo",
+    "pace": "Ritmo",
+    "orbitals": "Orbitales (se ven de cerca)",
+    "import": "Cargar",
+    "export": "Archivo",
+    "reset": "Original",
+    "save": "Guardar apariencia",
+    "saved": "✓ Todos los {el} se verán así",
+    "not_saved": "Se aplicó, pero el navegador no pudo guardarlo",
+    "unsaved": "Sin guardar: el simulador aún no lo ve",
+    "applied": "✓ {x}",
+    "was_reset": "✓ Apariencia original",
+    "bad_file": "Ese archivo no es una apariencia ni un shader de ShaderLab"
+  },
   "equation": {
     "title": "Ecuación química",
     "open": "Escribir una ecuación",

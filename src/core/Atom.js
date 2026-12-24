@@ -102,6 +102,7 @@ export class Atom {
         this.valence           = 0;
         this.electronegativity = 0;
         this.maxBonds          = 1;
+        this.look              = opts.look ?? null;  // apariencia propia (src/data/Looks.js)
         this.charge            = opts.charge ?? 0;   // ion: ±1, sin enlaces
 
         this.frozen      = opts.frozen ?? false;
@@ -229,6 +230,7 @@ export class Atom {
             velocity: this.velocity.toArray(),
             frozen:   this.frozen,
             charge:   this.charge,
+            look:     this.look ?? undefined,
         };
     }
 

@@ -301,6 +301,25 @@
     "loose": "Loose ions",
     "ready": "{n} waters ready. Tap ▶"
   },
+  "look": {
+    "title": "Appearance",
+    "all_of": "All {el}",
+    "only_this": "Only this atom",
+    "color": "Color",
+    "blink": "Blink",
+    "pace": "Pace",
+    "orbitals": "Orbitals (seen up close)",
+    "import": "Load",
+    "export": "File",
+    "reset": "Original",
+    "save": "Save appearance",
+    "saved": "✓ Every {el} will look like this",
+    "not_saved": "Applied, but the browser could not save it",
+    "unsaved": "Not saved: the simulator can’t see it yet",
+    "applied": "✓ {x}",
+    "was_reset": "✓ Original appearance",
+    "bad_file": "That file is not an appearance or a ShaderLab shader"
+  },
   "equation": {
     "title": "Chemical equation",
     "open": "Write an equation",

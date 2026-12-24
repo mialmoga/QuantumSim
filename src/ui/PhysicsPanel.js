@@ -155,17 +155,6 @@ const _rateText     = r => r >= 1000 ? `${(r / 1000).toFixed(r < 9950 ? 1 : 0)} 
 const _sliderToGravity = v => v ** 3 * 1e-13;
 const _gravityToSlider = m => Math.cbrt(m / 1e-13);
 
-/** Aplica o revierte el color CPK a un átomo individual */
-function _applyCpkToAtom(atom, cpkEnabled) {
-    if (!atom.sphereMesh?.material?.uniforms?.uColor) return;
-    const colorHex = cpkEnabled
-        ? (atom.meta?.cpk_color
-            ? parseInt(String(atom.meta.cpk_color).replace('0x', ''), 16)
-            : atom._color)
-        : atom._color;
-    atom.sphereMesh.material.uniforms.uColor.value.setHex(colorHex);
-}
-
 function _initPhysicsTab() {
 
     // Gravedad — toggle + slider
@@ -242,16 +231,9 @@ function _initPhysicsTab() {
     // Colores CPK — alterna entre color del material (ShaderLab) y CPK estándar
     _wireCheck('cpkColorToggle', checked => {
         _world.setParams({ cpkColors: checked });
-        // Actualizar uColor de todas las esferas visuales en la escena
-        for (const atom of _world.atoms.values()) {
-            _applyCpkToAtom(atom, checked);
-        }
+        _qr.cpk = checked;
+        for (const atom of _world.atoms.values()) _qr.styleAtomSphere(atom);
     });
-
-    // Aplicar CPK a átomos que se agreguen mientras el toggle esté activo
-    _world._onAtomAdded = (atom) => {
-        if (_world.params.cpkColors) _applyCpkToAtom(atom, true);
-    };
 
     // Nubes electrónicas / Mostrar electrones
     _wireCheck('toggleVisualization', checked => {
@@ -763,7 +745,6 @@ function _updateAmbientColor(tempK) {
 
 let _visorActive     = false;
 let _visorLevel      = 0.25;   // 0.05 = muy oscuro, 1.0 = sin filtro
-let _savedBright     = null;   // brillo original antes de activar visor
 let _savedBloom      = null;   // bloom original
 
 function _initVisor() {
@@ -777,7 +758,6 @@ function _initVisor() {
         _visorActive = !_visorActive;
 
         if (_visorActive) {
-            _savedBright = _qr?._tuning?.bright ?? 1.2;
             _savedBloom  = _qr?.bloomPass?.strength ?? 0.066;
             _applyVisor(_visorLevel);
             btn.classList.add('active');
@@ -801,11 +781,8 @@ function _initVisor() {
 function _applyVisor(level) {
     if (!_world || !_qr) return;
 
-    // 1. Bajar uBright de todas las esferas
-    for (const atom of _world.atoms.values()) {
-        const u = atom.sphereMesh?.material?.uniforms;
-        if (u?.uBright) u.uBright.value = (_savedBright ?? 1.2) * level;
-    }
+    // 1. Bajar el brillo de todas las esferas
+    _qr.setVisor(_world.atoms.values(), level);
 
     // 2. Bajar bloom
     if (_qr.bloomPass) {
@@ -826,14 +803,9 @@ function _applyVisor(level) {
 function _restoreVisor() {
     if (!_world || !_qr) return;
 
-    // Restaurar brillo original
-    for (const atom of _world.atoms.values()) {
-        const u = atom.sphereMesh?.material?.uniforms;
-        if (u?.uBright) u.uBright.value = _savedBright ?? 1.2;
-        if (atom.sphereMesh?.material) {
-            atom.sphereMesh.material.blending = THREE.AdditiveBlending;
-        }
-    }
+    _qr.setVisor(_world.atoms.values(), 1);
+    for (const atom of _world.atoms.values())
+        if (atom.sphereMesh?.material) atom.sphereMesh.material.blending = THREE.AdditiveBlending;
 
     // Restaurar bloom
     if (_qr.bloomPass) {

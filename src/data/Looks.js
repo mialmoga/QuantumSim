@@ -1,0 +1,159 @@
+/**
+ * Looks.js — Cómo se ve cada "actor"
+ *
+ * Una apariencia (look) es el perfil de QuantumView de siempre, más color y parpadeo:
+ *   {
+ *     version, element,
+ *     color:     '#rrggbb' | null,                       color de la esfera y la superficie
+ *     tuning:    { global:     { bright, size, speed, amp, edge, blink },
+ *                  perOrbital: { '3s_m+0': { bright, size, speed, color } } },
+ *     layers:    { orbitals: { '3s_m+0': false }, layers: { nucleus: false } },
+ *     materials: { sphere, core, semi, valence }         JSON de ShaderLab, tal cual
+ *   }
+ * Lo que no viene se queda como en el diseño original.
+ *
+ * Dos niveles: por elemento (se guarda en el navegador; QuantumView y el simulador ven
+ * lo mismo) y por átomo (atom.look, vive en la escena). El del átomo va encima.
+ *
+ * Los objetos no se modifican: cada cambio crea otro. Por eso basta comparar con ===
+ * para saber si algo cambió.
+ */
+
+const KEY = 'qsim_looks_v1';
+
+export const TUNE = { bright: 5, size: 1, speed: 1, amp: 0.25, edge: 0.15, blink: 0 };
+export const LAYERS = ['sphere', 'core', 'semi', 'valence'];
+
+class _Looks {
+
+    constructor() {
+        this._byElement = new Map();
+        this._merged    = new WeakMap();       // look de átomo → { base, out }
+        this._listeners = new Set();
+        this.rev = 0;                          // sube con cada cambio
+        this._read();
+        // Otra pestaña (QuantumView) guardó algo
+        globalThis.addEventListener?.('storage', e => {
+            if (e.key !== KEY) return;
+            this._read();
+            this._emit(null);
+        });
+    }
+
+    /** Apariencia guardada de un elemento, o null si es la original */
+    element(symbol) { return this._byElement.get(symbol) ?? null; }
+
+    /** @returns {boolean} false si el navegador no dejó guardarla */
+    setElement(symbol, look) {
+        look = isEmpty(look) ? null : { version: '1.1', ...look, element: symbol };
+        look ? this._byElement.set(symbol, look) : this._byElement.delete(symbol);
+        this._emit(symbol);
+        return this._write();
+    }
+
+    setAtom(atom, look) {
+        atom.look = isEmpty(look) ? null : look;
+        this._emit(atom.symbol);
+    }
+
+    /** La apariencia final de un átomo: la del elemento con la suya encima */
+    of(atom) {
+        const base = this.element(atom.symbol), own = atom.look ?? null;
+        if (!own || !base) return own ?? base;
+        const memo = this._merged.get(own);
+        if (memo?.base === base) return memo.out;
+        const out = merge(base, own);
+        this._merged.set(own, { base, out });
+        return out;
+    }
+
+    all() { return Object.fromEntries(this._byElement); }
+
+    /** @param {(symbol: string|null) => void} fn — null: pudo cambiar cualquiera */
+    onChange(fn) { this._listeners.add(fn); }
+
+    _emit(symbol) { this.rev++; for (const fn of this._listeners) fn(symbol); }
+
+    _read() {
+        this._byElement.clear();
+        try {
+            for (const [s, l] of Object.entries(JSON.parse(localStorage.getItem(KEY)) ?? {})) this._byElement.set(s, l);
+        } catch { /* sin permiso o dañado: apariencia original */ }
+    }
+
+    _write() {
+        try { localStorage.setItem(KEY, JSON.stringify(this.all())); return true; }
+        catch (e) { console.warn('[Looks] No se pudo guardar:', e.message); return false; }
+    }
+}
+
+// ── Leer y editar ───────────────────────────────────────────────────────────
+
+export const isEmpty = l => !l || !(l.color
+    || Object.keys(l.tuning?.global ?? {}).length || Object.keys(l.tuning?.perOrbital ?? {}).length
+    || Object.keys(l.layers?.orbitals ?? {}).length || Object.keys(l.layers?.layers ?? {}).length
+    || LAYERS.some(k => l.materials?.[k]));
+
+export function merge(a, b) {
+    const deep = (x = {}, y = {}) => {
+        const out = { ...x };
+        for (const [k, v] of Object.entries(y)) out[k] = { ...x[k], ...v };
+        return out;
+    };
+    return {
+        ...a, ...b,
+        color:     b.color ?? a.color ?? null,
+        tuning:    { global: { ...a.tuning?.global, ...b.tuning?.global }, perOrbital: deep(a.tuning?.perOrbital, b.tuning?.perOrbital) },
+        layers:    { orbitals: { ...a.layers?.orbitals, ...b.layers?.orbitals }, layers: { ...a.layers?.layers, ...b.layers?.layers } },
+        materials: Object.fromEntries(LAYERS.map(k => [k, b.materials?.[k] ?? a.materials?.[k] ?? null])),
+    };
+}
+
+export const tune = (look, param) => look?.tuning?.global?.[param] ?? TUNE[param];
+
+export const orbitalVisible = (look, key, layer) =>
+    look?.layers?.orbitals?.[key] ?? look?.layers?.layers?.[layer] ?? true;
+
+export const nucleusVisible = look => look?.layers?.layers?.nucleus ?? true;
+
+/** Ajuste propio de un orbital. Acepta también reglas por subcapa o por capa */
+export function orbitalTune(look, { orbKey, subshell, layer }) {
+    const p = look?.tuning?.perOrbital;
+    return p ? { ...p[layer], ...p[subshell], ...p[orbKey] } : {};
+}
+
+export const withColor   = (l, color) => merge({ ...l, color: null }, { color });
+export const withTune    = (l, param, v) => merge(l ?? {}, { tuning: { global: { [param]: v } } });
+export const withOrbital = (l, key, param, v) => merge(l ?? {}, { tuning: { perOrbital: { [key]: { [param]: v } } } });
+export const withVisible = (l, keys, v) => merge(l ?? {}, { layers: { orbitals: Object.fromEntries(keys.map(k => [k, v])) } });
+export const withNucleus = (l, v) => merge(l ?? {}, { layers: { layers: { nucleus: v } } });
+export function withMaterial(l, layer, preset) {
+    const out = merge(l ?? {}, {});
+    out.materials[layer] = preset ?? null;
+    return out;
+}
+
+/** A qué capa va un JSON de ShaderLab */
+export const materialLayer = preset =>
+    preset.target === 'sphere' ? 'sphere' : LAYERS.includes(preset.layer) ? preset.layer : 'valence';
+
+// ── Archivo ─────────────────────────────────────────────────────────────────
+
+/** @throws {Error} si no es un perfil ni un shader */
+export function parseLook(text) {
+    const j = JSON.parse(text);
+    if (j.compiled?.vert && j.compiled?.frag) return { shader: j };
+    if (j.tuning || j.layers || j.materials || j.color) return { look: j };
+    throw new Error('formato');
+}
+
+export function downloadLook(symbol, look) {
+    const a = Object.assign(document.createElement('a'), {
+        href: URL.createObjectURL(new Blob([JSON.stringify({ version: '1.1', created: new Date().toISOString(), ...look, element: symbol }, null, 2)], { type: 'application/json' })),
+        download: `apariencia_${symbol}.json`,
+    });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+export const Looks = new _Looks();

@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="./css/loader.css">
     <link rel="stylesheet" href="./css/variables.css">
     <link rel="stylesheet" href="./css/panels.css">
+    <link rel="stylesheet" href="./css/layers.css">
 </head>
 <body data-mode="design">
 
@@ -313,20 +314,29 @@
         </div>
     </div>
     <div class="side-panel__body">
-        <div class="qv-layers">
-            <div class="section-title" data-i18n="quantum.layers">Capas</div>
-            <div id="qvLayerList" class="qv-layer-list"></div>
-        </div>
-        <div class="qv-material" class="mt-md">
-            <div class="section-title" data-i18n="quantum.material_section">Material</div>
-            <div class="slider-row"><span data-i18n="quantum.brightness">Brillo</span><input type="range" id="qvBrightness" min="0" max="2" step="0.05" value="1"><span class="slider-val" id="qvBrightnessVal">1.0</span></div>
-            <div class="slider-row"><span data-i18n="quantum.pt_size_short">Tamaño pt</span><input type="range" id="qvPtSize" min="0.5" max="4" step="0.1" value="1.5"><span class="slider-val" id="qvPtSizeVal">1.5</span></div>
-            <div class="btn-row" class="mt-sm">
-                <button id="qvOpenMaterials" class="btn btn--blue" class="flex-1">🎨 <span data-i18n="quantum.materials_btn">Materiales</span></button>
-                <button id="qvLoadProfile"   class="btn btn--panel" class="flex-1">📂 <span data-i18n="library.load">Cargar</span></button>
-                <button id="qvSaveProfile"   class="btn btn--gold"  class="flex-1">💾 <span data-i18n="console.save">Guardar</span></button>
+        <div class="qv-material">
+            <div class="section-title">🎨 <span data-i18n="look.title">Apariencia</span></div>
+            <div class="seg-ctrl look-scope">
+                <button class="seg-btn seg-btn--active" id="lookAll"></button>
+                <button class="seg-btn" id="lookOne" data-i18n="look.only_this">Solo este átomo</button>
             </div>
-            <input type="file" id="qvProfileInput" accept=".json" hidden>
+            <div class="look-row"><span data-i18n="look.color">Color</span><input type="color" id="lookColor" class="look-color"></div>
+            <div class="slider-row"><span data-i18n="quantum.brightness">Brillo</span><input type="range" id="lookBright" min="0" max="15" step="0.1"><span class="slider-val" id="lookBrightVal"></span></div>
+            <div class="slider-row"><span data-i18n="quantum.pt_size_short">Tamaño pt</span><input type="range" id="lookSize" min="0.1" max="4" step="0.05"><span class="slider-val" id="lookSizeVal"></span></div>
+            <div class="slider-row"><span data-i18n="look.blink">Parpadeo</span><input type="range" id="lookBlink" min="0" max="1" step="0.05"><span class="slider-val" id="lookBlinkVal"></span></div>
+            <div class="slider-row"><span data-i18n="look.pace">Ritmo</span><input type="range" id="lookSpeed" min="0" max="4" step="0.05"><span class="slider-val" id="lookSpeedVal"></span></div>
+            <div class="look-btns">
+                <button id="lookImport" class="btn btn--panel">📂 <span data-i18n="look.import">Cargar</span></button>
+                <button id="lookExport" class="btn btn--panel">💾 <span data-i18n="look.export">Archivo</span></button>
+                <button id="lookReset"  class="btn btn--panel">↺ <span data-i18n="look.reset">Original</span></button>
+                <button id="lookQV"     class="btn btn--blue">⚛ QuantumView</button>
+            </div>
+            <p id="lookNote" class="look-note" aria-live="polite"></p>
+            <input type="file" id="lookFile" accept=".json" hidden>
+        </div>
+        <div class="qv-layers">
+            <div class="section-title" data-i18n="look.orbitals">Orbitales de cerca</div>
+            <div id="qvLayerList" class="qv-layer-list"></div>
         </div>
     </div>
 </aside>

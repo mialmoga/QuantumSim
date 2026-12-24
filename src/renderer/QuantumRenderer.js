@@ -19,9 +19,9 @@
  *   setBondState(2) — repeliendo
  *   setBondState(3) — intercambio
  *
- * SHADER HOT-SWAP (ShaderLab):
- *   loadShaderJSON(json)   — aplica shader en caliente
- *   resetShader(target)    — vuelve al built-in
+ * APARIENCIA (src/data/Looks.js):
+ *   setLook(look, charge)  — color, brillo, parpadeo, orbitales visibles y shaders
+ *   styleAtomSphere(atom)  — lo mismo para la esfera de un átomo del simulador
  *
  * GRANULARIDAD (sin cambios):
  *   setOrbitalVisible / setSubshellVisible / setLayerVisible
@@ -44,6 +44,9 @@ import { OrbitalCache }    from './OrbitalCache.js';
 import { NucleusBuilder }  from './NucleusBuilder.js';
 import { OrbitalBuilder }  from './OrbitalBuilder.js';
 import { MaterialLibrary } from './MaterialLibrary.js';
+import { tunable, blinkAt } from './lookShader.js';
+import { atomColor }       from './palette.js';
+import { Looks, tune, orbitalTune, orbitalVisible, nucleusVisible } from '../data/Looks.js';
 import { POINT_ASPECT, setViewHeight, setRawPoints } from './pointScale.js';
 
 // Imports internos
@@ -154,9 +157,11 @@ export class QuantumRenderer {
             color:         new THREE.Color(0xffffff),
         };
 
-        // ── Shaders personalizados (ShaderLab) ────────────────────────────────
-        // layer|'all' → { vert, frag, extraUniforms }
-        this._customShaders = new Map();
+        // ── Apariencia del elemento cargado (src/data/Looks.js) ───────────────
+        this._look       = null;
+        this._charge     = 0;
+        this._sphereTime = { value: 0 };    // compartido por las esferas de todos los átomos
+        this._visor      = 1;               // filtro de brillo del visor óptico
 
         // Builders
         this._nucleusBuilder = new NucleusBuilder(this.isMobile, this._materials);
@@ -196,6 +201,8 @@ export class QuantumRenderer {
     async loadElement(symbol) {
         this.currentSymbol = symbol;
         this._clearOrbitals();
+        this._look   = null;             // la pone quien llama, con setLook()
+        this._charge = 0;
 
         // Resetear tuning per-orbital — no contaminar con valores de elemento anterior
         this._tuning.perOrbital = {};
@@ -244,11 +251,9 @@ export class QuantumRenderer {
             this._orbitFade = 1.0;  // orbitales visibles
             this._applyFades();
         } else if (orbMeta) {
-            // Simulador: LOD lazy
-            const maps = await this._orbitalBuilder.loadBaked(symbol, orbMeta, baseScale, this.shellsGroup);
-            this._mergeMaps(maps);
-            // Orbitales ocultos hasta que LOD los active
-            this._setOrbitalsVisible(false);
+            // Simulador: cada capa se carga al acercarse (_ensureLayer). Aquí solo se
+            // adelanta la descarga, sin crear geometrías que nadie verá
+            OrbitalCache.preloadAll(symbol, () => {});
         } else {
             const maps = this._orbitalBuilder.loadProcedural(meta, baseScale, this.shellsGroup);
             this._mergeMaps(maps);
@@ -256,6 +261,7 @@ export class QuantumRenderer {
 
         // Cámara: no se mueve automáticamente — el usuario decide su posición
 
+        this._applyLook();
         this._updateInfoUI(symbol, meta, orbMeta);
         return orbMeta;
     }
@@ -418,65 +424,20 @@ export class QuantumRenderer {
         this._pushBondUniforms();
     }
 
-    // ── API pública — Shader hot-swap (ShaderLab) ─────────────────────────────
-
-    /**
-     * Carga un shader desde JSON del ShaderLab y lo aplica en caliente.
-     * @param {Object} json        — salida del ShaderLab (compiled.vert + compiled.frag)
-     * @param {string} [override]  — sobreescribir el target del JSON
-     */
-    loadShaderJSON(json, override = null) {
-        const target = override ?? json.layer ?? 'all';
-        const vert   = json.compiled?.vert;
-        const frag   = json.compiled?.frag;
-
-        if (!vert || !frag) {
-            console.error('[QR] JSON sin shaders compilados');
-            return;
-        }
-
-        // Extraer params del pipeline como uniforms extra
-        const extraUniforms = {};
-        for (const stage of (json.pipeline ?? [])) {
-            if (!stage.enabled) continue;
-            for (const [k, v] of Object.entries(stage.params ?? {})) {
-                extraUniforms[`u_${stage.key}_${k}`] = { value: v };
-            }
-        }
-
-        this._customShaders.set(target, { vert, frag, extraUniforms });
-
-        if (this._byKey.size > 0) {
-            this._hotSwapShader(target, vert, frag, extraUniforms);
-        }
-
-        console.log(`[QR] Shader cargado → target='${target}'`);
-    }
-
-    /**
-     * Elimina shader personalizado y vuelve al built-in.
-     * @param {string} target
-     */
-    resetShader(target) {
-        this._customShaders.delete(target);
-        for (const [, e] of this._byKey) {
-            const ud = e.material.userData;
-            if (target !== 'all' && ud.layer !== target) continue;
-            // Reconstruir material con built-in
-            const newMat = this._orbitalBuilder.rebuildMat(ud.layer, e.material);
-            if (newMat) {
-                e.material.dispose();
-                e.material = newMat;
-            }
-        }
-    }
-
     // ── API pública — Tick ────────────────────────────────────────────────────
 
     update(t, dt = 0.016) {
         if (t == null) return;
         for (const mat of this._materials) {
             if (mat.uniforms?.uTime) mat.uniforms.uTime.value = t;
+        }
+        this._sphereTime.value = t;
+        const blink = tune(this._look, 'blink');
+        if (blink > 0 || this._blinking) {
+            const k = blinkAt(t, blink, tune(this._look, 'speed'));
+            for (const [, p] of this._byKey) this._shine(p, k);
+            this.sphereGroup?.children.forEach(p => this._shine(p, k));
+            this._blinking = blink > 0;
         }
         // Sin rotación arbitraria — los orbitales son estáticos por defecto.
         // La única animación es el parpadeo por aPhase en el shader (función de onda)
@@ -495,7 +456,6 @@ export class QuantumRenderer {
         // En el simulador 1wu = 1pm — la esfera usa el radio real sin normalizar.
         // Así H (31pm) se ve más pequeño que Fe (132pm) que Cs (244pm).
         const pmScale   = 1.0;
-        const color     = new THREE.Color(atom._color);
         const materialName = atom.meta?.material ?? null;
         const group        = atom.meta?.group    ?? null;
 
@@ -522,11 +482,27 @@ export class QuantumRenderer {
         const vert      = matPreset?.vert ?? SPHERE_VERT;
         const frag      = matPreset?.frag ?? SPHERE_FRAG;
 
+        const mat = this._sphereMat(vert, frag, this._sphereScale(N), this._sphereTime);
+        mat.toneMapped = false;
+
+        const pts = new THREE.Points(geo, mat);
+        pts.position.copy(atom.position);
+        pts.userData.atomId  = atom.id;
+        pts.userData.atomRef = atom;
+
+        this.styleAtomSphere(atom, pts);
+        this.scene.add(pts);
+        return pts;
+    }
+
+    /** Material de esfera de puntos con todos los uniforms que esperan los shaders de ShaderLab */
+    _sphereMat(vert, frag, scale, time = { value: 0 }) {
+        const src = tunable(vert, frag);
         const mat = new THREE.ShaderMaterial({
             uniforms: {
-                uTime:    { value: 0 },
-                uColor:   { value: color.clone() },
-                uScale:   { value: this._sphereScale(N) },
+                uTime:    time,
+                uColor:   { value: new THREE.Color(0xaaaaaa) },
+                uScale:   { value: scale },
                 uLodFade: { value: 1.0 },
                 uPulse:   { value: 0.3 },
                 uBright:  { value: this._tuning.bright },
@@ -535,26 +511,128 @@ export class QuantumRenderer {
                 uSpeed:   { value: this._tuning.speed },
                 uAmp:     { value: this._tuning.amp },
                 uLevel:   { value: 0 },
-                uPmScale: { value: pmScale },
+                uPmScale: { value: 1.0 },           // 1 wu = 1 pm en todo el ecosistema
                 uAspect:  POINT_ASPECT,
+                uLook:    { value: new THREE.Vector3(1, 1, 1) },   // tamaño, brillo, ritmo
             },
-            vertexShader:   vert,
-            fragmentShader: frag,
+            vertexShader:   src.vert,
+            fragmentShader: src.frag,
             transparent:    true,
             blending:       THREE.AdditiveBlending,
             depthWrite:     false,
             depthTest:      false,
-            toneMapped:     false,
         });
+        return mat;
+    }
 
-        const pts = new THREE.Points(geo, mat);
-        pts.position.copy(atom.position);
-        pts.userData.atomId  = atom.id;
-        pts.userData.atomRef = atom;
+    // ── API pública — Apariencia ──────────────────────────────────────────────
 
-        this._materials.push(mat); // para que uTime se actualice cada frame
-        this.scene.add(pts);
-        return pts;
+    /** Viste la esfera de un átomo del simulador. Llamar cuando cambie su apariencia o la paleta */
+    styleAtomSphere(atom, pts = atom.sphereMesh) {
+        if (!pts) return;
+        const look = Looks.of(atom);
+        this._dressSphere(pts, look, atomColor(atom, this.cpk));
+        this._shine(pts, 1);
+    }
+
+    /** Visor óptico: 1 = sin filtro */
+    setVisor(atoms, level) {
+        this._visor = level;
+        for (const a of atoms) if (a.sphereMesh) this._shine(a.sphereMesh, 1);
+    }
+
+    /** Parpadeo de un átomo del simulador (solo los que lo tengan) */
+    blinkAtom(atom, t) {
+        const look = Looks.of(atom), blink = tune(look, 'blink');
+        if (atom.sphereMesh && blink > 0) this._shine(atom.sphereMesh, blinkAt(t, blink, tune(look, 'speed')));
+    }
+
+    /**
+     * Apariencia del elemento que este renderer está mostrando.
+     * @param {Object|null} look   — ver src/data/Looks.js
+     * @param {number}      charge — ion: +1 ya no tiene los electrones de su última capa
+     */
+    setLook(look, charge = 0) {
+        if (this._look === look && this._charge === charge) return;
+        this._look = look;
+        this._charge = charge;
+        this._applyLook();
+    }
+
+    _applyLook() {
+        const look = this._look, g = p => tune(look, p);
+        for (const [, pts] of this._byKey) {
+            const ud = pts.material.userData;
+            this._dress(pts, look?.materials?.[ud.layer] ?? null);
+            const u = pts.material.uniforms, own = orbitalTune(look, ud), base = pts.userData.base;
+            const set = (name, v) => { if (u[name]) u[name].value = v; };
+            // Un shader de ShaderLab se ajusta con uLook; los propios, con sus uniforms
+            const lab = !!pts.userData.preset;
+            pts.userData.bright = lab ? base.bright : (own.bright ?? base.bright) * g('bright') / 5;
+            set('uBright', pts.userData.bright);
+            set('uSize',   lab ? 1 : (own.size  ?? 1) * g('size'));
+            set('uSpeed',  lab ? 1 : (own.speed ?? 1) * g('speed'));
+            set('uAmp',    own.amp  ?? g('amp'));
+            set('uEdge',   own.edge ?? g('edge'));
+            u.uLook?.value.set((own.size ?? 1) * g('size'), (own.bright ?? 5) / 5 * g('bright') / 5, (own.speed ?? 1) * g('speed'));
+            pts.userData.look = u.uLook?.value.y ?? 1;
+            u.uColor?.value.set(own.color ?? base.color);
+            pts.visible = orbitalVisible(look, ud.orbKey, ud.layer) && !this._gone(ud.orbKey);
+        }
+        if (this.nucleusGroup) this.nucleusGroup.visible = nucleusVisible(look);
+        this.sphereGroup?.children.forEach(p => { this._dressSphere(p, look, look?.color ?? p.userData.color ?? 0xaaaaaa); this._shine(p, 1); });
+        this._applyFades();
+        this._rebuildMaterialsList();
+    }
+
+    /** Un catión perdió los electrones de su capa más externa */
+    _gone(key) {
+        if (!(this._charge > 0) || !this._orbMeta) return false;
+        this._outer ??= Math.max(...this._orbMeta.orbitals.map(o => o.n));
+        return parseInt(key) === this._outer;
+    }
+
+    /** Pone o quita un shader de ShaderLab a unos puntos, conservando sus uniforms */
+    _dress(pts, preset) {
+        const mat = pts.material;
+        pts.userData.base ??= { vert: mat.vertexShader, frag: mat.fragmentShader,
+            bright: mat.uniforms.uBright?.value ?? 5, color: mat.uniforms.uColor?.value.getHex() ?? 0xffffff };
+        const now = pts.userData.preset ?? null;
+        if (now === preset) return;
+        // El mismo shader leído otra vez del archivo no hay que recompilarlo
+        if (now && preset && now.compiled.frag === preset.compiled.frag && now.compiled.vert === preset.compiled.vert) { pts.userData.preset = preset; return; }
+        const extra = {};
+        for (const stage of preset?.pipeline ?? []) {
+            if (stage.enabled === false) continue;
+            for (const [k, v] of Object.entries(stage.params ?? {})) extra[`u_${stage.key}_${k}`] = { value: v };
+        }
+        let src = { vert: pts.userData.base.vert, frag: pts.userData.base.frag };
+        if (preset) { src = this._patchLodFade(preset.compiled.vert, preset.compiled.frag); src = tunable(src.vert, src.frag); }
+        const next = new THREE.ShaderMaterial({
+            uniforms: { ...mat.uniforms, uAspect: POINT_ASPECT, uLook: mat.uniforms.uLook ?? { value: new THREE.Vector3(1, 1, 1) }, ...extra },
+            vertexShader: src.vert, fragmentShader: src.frag,
+            transparent: true, blending: mat.blending, depthWrite: false, depthTest: mat.depthTest, toneMapped: mat.toneMapped,
+        });
+        next.userData = mat.userData;
+        mat.dispose();
+        pts.material = next;
+        pts.userData.preset = preset;
+        if (mat.userData.orbKey) this._matByKey.set(mat.userData.orbKey, next);
+    }
+
+    _dressSphere(pts, look, color) {
+        this._dress(pts, look?.materials?.sphere ?? null);
+        const u = pts.material.uniforms, g = p => tune(look, p);
+        u.uColor.value.set(color);
+        u.uLook.value.set(g('size'), g('bright') / 5, g('speed'));
+        pts.userData.look = g('bright') / 5;
+    }
+
+    /** Brillo de este instante: parpadeo × visor */
+    _shine(pts, k) {
+        const u = pts.material.uniforms, v = pts.userData;
+        if (v.bright !== undefined && u.uBright) u.uBright.value = v.preset ? v.bright : v.bright * k;
+        if (u.uLook) u.uLook.value.y = (v.look ?? 1) * k * (u.uTime === this._sphereTime ? this._visor : 1);
     }
 
     /**
@@ -628,7 +706,6 @@ export class QuantumRenderer {
         if (target === 'all') {
             this._tuning[param] = value;
         } else {
-            // Guardar en perOrbital para que getTuning() lo incluya
             if (!this._tuning.perOrbital[target]) this._tuning.perOrbital[target] = {};
             this._tuning.perOrbital[target][param] = value;
         }
@@ -678,82 +755,6 @@ export class QuantumRenderer {
     }
 
     get rawMode() { return this._rawMode ?? false; }
-
-    /**
-     * Devuelve el estado completo de tuning — globales + per-orbital + bloom.
-     * Suficiente para reconstruir el estado exacto al cargar un perfil.
-     */
-    getTuning() {
-        const { perOrbital, ...globals } = this._tuning;
-        return {
-            global:     { ...globals },
-            perOrbital: { ...perOrbital },
-        };
-    }
-
-    /**
-     * Devuelve visibilidad de cada orbital y capa — para guardar en perfil.
-     * { orbitals: { '3d_m+0': true, '2s_m+0': false, ... },
-     *   layers:   { nucleus: true, core: false, ... } }
-     */
-    getLayerVisibility() {
-        const orbitals = {};
-        for (const [key, pts] of this._byKey)
-            orbitals[key] = pts.visible;
-
-        const layers = {};
-        for (const key of this._byLayer.keys()) {
-            const pts = this._byLayer.get(key);
-            layers[key] = pts.length > 0 ? pts[0].visible : true;
-        }
-        // Núcleo
-        if (this.nucleusGroup)
-            layers['nucleus'] = this.nucleusGroup.visible !== false;
-
-        return { orbitals, layers };
-    }
-
-    /**
-     * Aplica un perfil completo — tuning global + per-orbital + visibilidad.
-     * Llamar después de loadElement().
-     * @param {Object} profile — objeto exportado por QuantumView
-     */
-    applyProfile(profile) {
-        if (!profile) return;
-
-        // Tuning global
-        const global = profile.tuning?.global ?? {};
-        for (const [k, v] of Object.entries(global)) {
-            if (k !== 'perOrbital') this.setTuning(k, v, 'all');
-        }
-
-        // Tuning per-orbital
-        const perOrb = profile.tuning?.perOrbital ?? {};
-        for (const [target, params] of Object.entries(perOrb)) {
-            for (const [k, v] of Object.entries(params))
-                this.setTuning(k, v, target);
-        }
-
-        // Bloom
-        if (profile.bloom) {
-            this.setTuning('bloom',  profile.bloom.strength,  'all');
-            this.setTuning('thresh', profile.bloom.threshold, 'all');
-        }
-
-        // Visibilidad de orbitales
-        const orbVis = profile.layers?.orbitals ?? {};
-        for (const [key, visible] of Object.entries(orbVis))
-            this.setOrbitalVisible(key, visible);
-
-        // Visibilidad de capas
-        const layVis = profile.layers?.layers ?? {};
-        for (const [key, visible] of Object.entries(layVis)) {
-            if (key === 'nucleus') this.nucleusGroup && (this.nucleusGroup.visible = visible);
-            else this.setLayerVisible(key, visible);
-        }
-
-        console.log(`[QR] Perfil aplicado: ${profile.element ?? '?'}`);
-    }
 
     clear() {
         // Restaurar visibilidad del mesh del átomo si LOD lo había ocultado
@@ -951,33 +952,11 @@ export class QuantumRenderer {
         const frag      = matPreset?.frag ?? SPHERE_FRAG;
         if (matPreset) console.log(`[QR] Material esfera: ${matPreset.meta?.displayName ?? materialName}`);
 
-        const mat = new THREE.ShaderMaterial({
-            uniforms: {
-                uTime:    { value: 0 },
-                uColor:   { value: color.clone() },
-                uScale:   { value: this._sphereScale(N) },
-                uLodFade: { value: 1.0 },
-                uPulse:   { value: 0.3 },
-                // Uniforms completos para compatibilidad con shaders ShaderLab
-                uBright:  { value: this._tuning.bright },
-                uEdge:    { value: this._tuning.edge },
-                uSize:    { value: this._tuning.size },
-                uSpeed:   { value: this._tuning.speed },
-                uAmp:     { value: this._tuning.amp },
-                uLevel:   { value: 0 },
-                // pmScale unificado con orbitales — mismo espacio visual
-                uPmScale: { value: pmScale },
-                uAspect:  POINT_ASPECT,
-            },
-            vertexShader:   vert,
-            fragmentShader: frag,
-            transparent:    true,
-            blending:       THREE.AdditiveBlending,
-            depthWrite:     false,
-            depthTest:      false,
-        });
+        const mat = this._sphereMat(vert, frag, this._sphereScale(N));
+        mat.uniforms.uColor.value.copy(color);
 
         const pts = new THREE.Points(geo, mat);
+        pts.userData.color = color.getHex();
         this.sphereGroup.add(pts);
         this._materials.push(mat);
     }
@@ -986,14 +965,20 @@ export class QuantumRenderer {
 
     async _ensureLayer(layer) {
         if (this._loadedLayers.has(layer)) return;
-        this._loadedLayers.add(layer);
+        const loaded = this._loadedLayers;
+        loaded.add(layer);
         const orbs = this._orbMeta.orbitals.filter(o => o.layer === layer);
         if (!orbs.length) return;
         const maps = await this._orbitalBuilder.loadBaked(
             this.currentSymbol, { orbitals: orbs },
             this._baseScale(), this.shellsGroup
         );
+        if (loaded !== this._loadedLayers) {                     // cambió el elemento mientras cargaba
+            for (const [, p] of maps.byKey) { p.geometry.dispose(); p.material.dispose(); this.shellsGroup.remove(p); }
+            return;
+        }
         this._mergeMaps(maps);
+        this._applyLook();
     }
 
     _applyFades() {
@@ -1111,7 +1096,7 @@ export class QuantumRenderer {
         }
     }
 
-    // ── Shader hot-swap — internos ────────────────────────────────────────────
+    // ── Shaders de ShaderLab — internos ────────────────────────────────────────────
 
     /** Garantiza que uLodFade esté declarado y aplicado en el shader compilado */
     _patchLodFade(vert, frag) {
@@ -1139,70 +1124,6 @@ export class QuantumRenderer {
             );
         }
         return { vert, frag };
-    }
-
-    _hotSwapShader(target, vert, frag, extraUniforms) {
-        // Garantizar uLodFade en shaders compilados externos (ShaderLab no lo inyecta)
-        ({ vert, frag } = this._patchLodFade(vert, frag));
-
-        // ── Esfera: vive en sphereGroup, no en _byKey ─────────────────────────
-        if (target === 'sphere' || target === 'all') {
-            this.sphereGroup?.children.forEach(pts => {
-                const oldMat = pts.material;
-                // Uniforms completos que los shaders de ShaderLab esperan
-                const baseUniforms = {
-                    uTime:    oldMat.uniforms?.uTime    ?? { value: 0 },
-                    uColor:   oldMat.uniforms?.uColor   ?? { value: new THREE.Color(0xffffff) },
-                    uScale:   oldMat.uniforms?.uScale   ?? { value: this._baseScale() },
-                    uLodFade: oldMat.uniforms?.uLodFade ?? { value: 1.0 },
-                    uBright:  oldMat.uniforms?.uBright  ?? { value: this._tuning.bright },
-                    uEdge:    oldMat.uniforms?.uEdge    ?? { value: this._tuning.edge },
-                    uSize:    oldMat.uniforms?.uSize    ?? { value: this._tuning.size },
-                    uSpeed:   oldMat.uniforms?.uSpeed   ?? { value: this._tuning.speed },
-                    uAmp:     oldMat.uniforms?.uAmp     ?? { value: this._tuning.amp },
-                    uLevel:   oldMat.uniforms?.uLevel   ?? { value: 0 },
-                    uPmScale: oldMat.uniforms?.uPmScale ?? { value: 1.0 }, // esfera ya en WU
-                };
-                const newMat = new THREE.ShaderMaterial({
-                    uniforms:       { ...baseUniforms, ...extraUniforms },
-                    vertexShader:   vert,
-                    fragmentShader: frag,
-                    transparent:    true,
-                    blending:       THREE.AdditiveBlending,
-                    depthWrite:     false,
-                });
-                newMat.userData = { ...oldMat.userData, isSphere: true };
-                oldMat.dispose();
-                pts.material = newMat;
-            });
-            if (target === 'sphere') {
-                this._rebuildMaterialsList();
-                console.log(`[QR] Hot-swap → target='sphere'`);
-                return;
-            }
-        }
-
-        // ── Orbitales: en _byKey ──────────────────────────────────────────────
-        for (const [, pts] of this._byKey) {
-            const ud = pts.material.userData;
-            if (target !== 'all' && ud.layer !== target) continue;
-            const oldMat = pts.material;
-            const newMat = new THREE.ShaderMaterial({
-                uniforms:       { ...oldMat.uniforms, ...extraUniforms },
-                vertexShader:   vert,
-                fragmentShader: frag,
-                transparent:    true,
-                blending:       THREE.AdditiveBlending,
-                depthWrite:     false,
-            });
-            newMat.userData = { ...ud };
-            oldMat.dispose();
-            pts.material = newMat;
-            this._matByKey.set(ud.orbKey, newMat);
-        }
-        // Reconstruir lista plana de materiales
-        this._rebuildMaterialsList();
-        console.log(`[QR] Hot-swap → target='${target}'`);
     }
 
     _rebuildMaterialsList() {
@@ -1272,6 +1193,7 @@ export class QuantumRenderer {
         this._loadedLayers = new Set();
         this._meta         = null;
         this._orbMeta      = null;
+        this._outer        = undefined;
 
         // Reset LOD Nuclear
         this._darkshellFade   = 0.0;

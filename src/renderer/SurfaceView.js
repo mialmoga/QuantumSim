@@ -19,6 +19,8 @@ import * as THREE from 'three';
 import { bakeSurface, paintSurface } from './MolecularSurface.js';
 import { MaterialLibrary }           from './MaterialLibrary.js';
 import { atomColor }                 from './palette.js';
+import { blinkAt }                   from './lookShader.js';
+import { Looks, tune }               from '../data/Looks.js';
 
 const NEAR      = 650;   // wu al átomo más cercano: aquí empieza a aparecer
 const FAR       = 900;   // aquí ya es solo superficie
@@ -30,15 +32,18 @@ const VERT = /* glsl */`
     #define N_ATOMS ${MAX_ATOMS}
     uniform mat3 uRot;
     uniform vec3 uCenter;
-    uniform vec3 uShift[N_ATOMS];
+    uniform vec4 uShift[N_ATOMS];      // xyz: cuánto se movió · w: brillo de ese átomo
     attribute vec3 aColor, aIdx, aW;
     attribute vec4 aMat;
     varying vec3 vN, vC, vV;
     varying vec4 vM;
+    varying float vGlow;
     void main() {
         vM = aMat;
+        vec4 s0 = uShift[int(aIdx.x)], s1 = uShift[int(aIdx.y)], s2 = uShift[int(aIdx.z)];
+        vGlow = (aW.x * s0.w + aW.y * s1.w + aW.z * s2.w) / max(aW.x + aW.y + aW.z, 0.001);
         vec3 p = uRot * position + uCenter
-               + aW.x * uShift[int(aIdx.x)] + aW.y * uShift[int(aIdx.y)] + aW.z * uShift[int(aIdx.z)];
+               + aW.x * s0.xyz + aW.y * s1.xyz + aW.z * s2.xyz;
         vec4 mv = viewMatrix * vec4(p, 1.0);
         vN = mat3(viewMatrix) * (uRot * normal);
         vV = -mv.xyz;
@@ -54,6 +59,7 @@ const FRAG = /* glsl */`
     uniform vec2  uPulse;      // frecuencia (masa) y amplitud (punto de fusión)
     varying vec3 vN, vC, vV;
     varying vec4 vM;
+    varying float vGlow;
     void main() {
         float dither = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
         if (dither >= uFade) discard;
@@ -66,7 +72,7 @@ const FRAG = /* glsl */`
         vec3 col = vC * (0.16 + 0.62 * dif * dif) * mix(0.75, 1.15, light) * mix(1.0, 0.6, metal);
         col += mix(vec3(1.0), vC * 1.6, metal) * spec * mix(1.0, 2.2, metal);
         col += mix(vC, vec3(0.45, 0.65, 1.0), 0.6) * rim * mix(0.7, 0.3, body);
-        col *= 1.0 + 0.12 * uPulse.y * sin(uTime * uPulse.x);
+        col *= (1.0 + 0.12 * uPulse.y * sin(uTime * uPulse.x)) * vGlow;
         gl_FragColor = vec4(col, uSolid + (1.0 - uSolid) * 0.7 * rim);
     }`;
 
@@ -79,7 +85,7 @@ const FRAG = /* glsl */`
  *   pulso  ← sphere_pulse         (masa y punto de fusión)
  */
 function _material(atom) {
-    const pipe = MaterialLibrary.getCached(atom.meta?.material)?.meta.pipeline ?? [];
+    const pipe = Looks.of(atom)?.materials?.sphere?.pipeline ?? MaterialLibrary.getCached(atom.meta?.material)?.meta.pipeline ?? [];
     const get  = (key, p, def) => pipe.find(n => n.key === key)?.params?.[p] ?? def;
     const metal = /metal|alkali|transition|lanthanide|actinide/.test(atom.meta?.group ?? '')
         && atom.meta?.group !== 'nonmetal' && atom.meta?.group !== 'metalloid';
@@ -172,7 +178,7 @@ export class SurfaceView {
         for (const b of this._world.bonds.values()) if (b.isActive()) { sum += (b.id + 1) * 31 % 9973; n++; }
         let ids = 0, frozen = 0;
         for (const a of this._world.atoms.values()) { ids += a.id; if (a.frozen) frozen++; }
-        sig += `${ids}|${frozen}|${n}|${sum}`;
+        sig += `${ids}|${frozen}|${n}|${sum}|${Looks.rev}`;
         if (sig === this._sig) return;
         this._sig = sig;
 
@@ -198,7 +204,8 @@ export class SurfaceView {
             atoms.sort((a, b) => a.id - b.id);
             const at  = new Map(atoms.map((a, i) => [a, i]));
             const key = atoms.map(a => a.symbol).join('') + ':'
-                + [...bonds].map(b => [at.get(b.atomA), at.get(b.atomB)].sort((x, y) => x - y).join('-')).sort().join(',');
+                + [...bonds].map(b => [at.get(b.atomA), at.get(b.atomB)].sort((x, y) => x - y).join('-')).sort().join(',')
+                + atoms.map((a, i) => { const l = Looks.of(a), m = l?.materials?.sphere; return l?.color || m ? `|${i}${l.color ?? ''}${m ? m.created + m.name : ''}` : ''; }).join('');
             const id  = key + '#' + atoms[0].id;
             const mol = old.get(id) ?? { key, atoms, bonds: [], mesh: null, fade: 0, on: false, quat: new THREE.Quaternion() };
             old.delete(id);
@@ -266,7 +273,7 @@ export class SurfaceView {
                 uPulse:  { value: shape.pulse },
                 uRot:    { value: new THREE.Matrix3() },
                 uCenter: { value: new THREE.Vector3() },
-                uShift:  { value: Array.from({ length: MAX_ATOMS }, () => new THREE.Vector3()) },
+                uShift:  { value: Array.from({ length: MAX_ATOMS }, () => new THREE.Vector4(0, 0, 0, 1)) },
             },
             vertexShader: VERT, fragmentShader: FRAG,
         });
@@ -338,8 +345,10 @@ export class SurfaceView {
         u.uCenter.value.copy(_c);
         let max = 0;
         for (let i = 0; i < atoms.length; i++) {
-            const s = u.uShift.value[i].copy(rest[i]).applyQuaternion(quat);
+            const s = _w.copy(rest[i]).applyQuaternion(quat);
             s.subVectors(_v.subVectors(atoms[i].position, _c), s);
+            const look = Looks.of(atoms[i]);
+            u.uShift.value[i].set(s.x, s.y, s.z, look ? tune(look, 'bright') / 5 * blinkAt(this._time.value, tune(look, 'blink'), tune(look, 'speed')) : 1);
             max = Math.max(max, s.length());
         }
         return max;
