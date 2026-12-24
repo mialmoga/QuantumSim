@@ -44,6 +44,7 @@ import { OrbitalCache }    from './OrbitalCache.js';
 import { NucleusBuilder }  from './NucleusBuilder.js';
 import { OrbitalBuilder }  from './OrbitalBuilder.js';
 import { MaterialLibrary } from './MaterialLibrary.js';
+import { POINT_ASPECT, setViewHeight, setRawPoints } from './pointScale.js';
 
 // Imports internos
 import { SPHERE_VERT, SPHERE_FRAG, DARKSHELL_VERT, DARKSHELL_FRAG } from './shaders.js';
@@ -525,7 +526,7 @@ export class QuantumRenderer {
             uniforms: {
                 uTime:    { value: 0 },
                 uColor:   { value: color.clone() },
-                uScale:   { value: this._baseScale() },
+                uScale:   { value: this._sphereScale(N) },
                 uLodFade: { value: 1.0 },
                 uPulse:   { value: 0.3 },
                 uBright:  { value: this._tuning.bright },
@@ -535,7 +536,7 @@ export class QuantumRenderer {
                 uAmp:     { value: this._tuning.amp },
                 uLevel:   { value: 0 },
                 uPmScale: { value: pmScale },
-                uAspect:  { value: window.innerHeight / window.innerWidth },
+                uAspect:  POINT_ASPECT,
             },
             vertexShader:   vert,
             fragmentShader: frag,
@@ -658,30 +659,20 @@ export class QuantumRenderer {
 
     /**
      * Modo Raw — muestra el shader puro como en ShaderLab.
-     * Desactiva bloom y fija uAspect a 1.0 (puntos circulares).
+     * Desactiva bloom y deja los puntos en su tamaño original.
      * Toggle: setRawMode(true) / setRawMode(false)
      */
     setRawMode(raw) {
         this._rawMode = raw;
+        setRawPoints(raw);
         if (raw) {
             // Guardar estado original
             this._savedBloom = this.bloomPass?.strength ?? 0;
             if (this.bloomPass) this.bloomPass.strength = 0;
-            // Aspect 1.0 = puntos perfectamente circulares
-            for (const mat of this._materials) {
-                if (mat.uniforms?.uAspect) mat.uniforms.uAspect.value = 1.0;
-            }
         } else {
             // Restaurar bloom
             if (this.bloomPass && this._savedBloom !== undefined) {
                 this.bloomPass.strength = this._savedBloom;
-            }
-            // Restaurar aspect real
-            const w = this.renderer?.domElement?.width  || window.innerWidth;
-            const h = this.renderer?.domElement?.height || window.innerHeight;
-            const aspect = h / w;
-            for (const mat of this._materials) {
-                if (mat.uniforms?.uAspect) mat.uniforms.uAspect.value = aspect;
             }
         }
     }
@@ -905,15 +896,20 @@ export class QuantumRenderer {
         this.camera.updateProjectionMatrix();
         this.renderer.setSize(w, h);
         this.composer?.setSize(w, h);
-        const aspect = h / w;
-        for (const mat of this._materials) {
-            if (mat.uniforms?.uAspect) mat.uniforms.uAspect.value = aspect;
-        }
+        setViewHeight(h);
     }
 
     _baseScale() {
         const factor = this.isMobile ? 0.04 : 0.03;
         return 3000 * this._dpr * factor;
+    }
+
+    /**
+     * Escala de la esfera: con más puntos (escritorio) cada uno es más chico,
+     * para cubrir la superficie igual que en el teléfono sin quemarse.
+     */
+    _sphereScale(nPoints) {
+        return 3000 * this._dpr * 0.04 * Math.sqrt(4000 / nPoints);
     }
 
     // ── Esfera Fibonacci (LOD far) ────────────────────────────────────────────
@@ -959,7 +955,7 @@ export class QuantumRenderer {
             uniforms: {
                 uTime:    { value: 0 },
                 uColor:   { value: color.clone() },
-                uScale:   { value: this._baseScale() },
+                uScale:   { value: this._sphereScale(N) },
                 uLodFade: { value: 1.0 },
                 uPulse:   { value: 0.3 },
                 // Uniforms completos para compatibilidad con shaders ShaderLab
@@ -971,7 +967,7 @@ export class QuantumRenderer {
                 uLevel:   { value: 0 },
                 // pmScale unificado con orbitales — mismo espacio visual
                 uPmScale: { value: pmScale },
-                uAspect:  { value: window.innerHeight / window.innerWidth },
+                uAspect:  POINT_ASPECT,
             },
             vertexShader:   vert,
             fragmentShader: frag,

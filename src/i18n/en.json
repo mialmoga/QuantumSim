@@ -278,6 +278,7 @@
     "palm": "🖐️ palm → release"
   },
   "settings": {
+    "surface": "Far surface",
     "offline_idle": "Offline",
     "offline_pending": "Save for offline use ({{mb}} MB)",
     "offline_busy": "Saving… {{pct}}%",
@@ -333,6 +334,7 @@
     "angstrom": "Å"
   },
   "tooltips": {
+    "surface": "From afar, each molecule shows as one smooth surface",
     "play_pause": "Tap to play/pause. Slide to change speed.",
     "console_open": "Open console",
     "settings_open": "Open settings",

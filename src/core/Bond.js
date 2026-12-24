@@ -28,6 +28,7 @@
  */
 
 import * as THREE from 'three';
+import { POINT_ASPECT } from '../renderer/pointScale.js';
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -425,7 +426,6 @@ export class Bond {
             [_tmpBin.x * piOff,  _tmpBin.y * piOff,  _tmpBin.z * piOff],
         ];
 
-        const aspect = window.innerHeight / window.innerWidth;
         const subs   = [this._sigma, this._pi1, this._pi2];
 
         // ── KEY CHANGE: uBondT = bondStrength × progress ──────────────────
@@ -446,7 +446,6 @@ export class Bond {
             u.uNeckMax.value = nMax;
             u.uTime.value    = t;
             u.uBondT.value   = uBondT;
-            u.uAspect.value  = aspect;
             u.uPiOff.value.set(p[0], p[1], p[2]);
             u.uColorA.value.set(this.atomA._color ?? 0xffffff);
             u.uColorB.value.set(this.atomB._color ?? 0xffffff);
@@ -566,7 +565,7 @@ export class Bond {
                 uTime:    { value: 0 },
                 uScale:   { value: 3000 * dpr * 0.035 },
                 uBondT:   { value: 0.0 },     // empieza en 0 (invisible al nacer)
-                uAspect:  { value: window.innerHeight / window.innerWidth },
+                uAspect:  POINT_ASPECT,
                 uColorA:  { value: new THREE.Color(this.atomA._color ?? 0xffffff) },
                 uColorB:  { value: new THREE.Color(this.atomB._color ?? 0xffffff) },
                 uPosA:    { value: new THREE.Vector3() },

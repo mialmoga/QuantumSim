@@ -30,6 +30,7 @@ import { AddPanel }                   from './src/ui/AddPanel.js';
 import { SoundEngine }                from './src/audio/SoundEngine.js';
 import { buildLayerPanel }            from './src/renderer/LayerPanel.js';
 import { BondCloudView }              from './src/renderer/BondCloudView.js';
+import { SurfaceView }                from './src/renderer/SurfaceView.js';
 import { GestureIntegration }         from './src/input/GestureIntegration.js';
 import * as THREE                     from 'three';
 
@@ -947,6 +948,7 @@ async function init() {
         });
 
         _clouds = new BondCloudView({ scene: qr.scene, world, pool });
+        const surfaces = new SurfaceView({ scene: qr.scene, world, camera: qr.camera });
         initRaycaster(qr, world, state, pool, joystick);
         initUI(world, state, joystick);
         PhysicsPanel.init(world, qr);
@@ -1037,6 +1039,14 @@ async function init() {
                 DevConsole.sys(`LOD Orbitales ${pool.enabled ? '✅ ON' : '⏹ OFF'}`);
             });
         }
+
+        // ── Superficie lejana — moléculas como una sola forma lisa ────────
+        const surfBtn = document.getElementById('surfaceBtn');
+        surfBtn?.classList.toggle('active', surfaces.enabled);
+        surfBtn?.addEventListener('click', () => {
+            surfaces.setEnabled(!surfaces.enabled);
+            surfBtn.classList.toggle('active', surfaces.enabled);
+        });
 
         // ── Panel QV — perfiles por elemento ─────────────────────────────
         // _elementProfiles: symbol → profile JSON cargado por el usuario.
@@ -1144,7 +1154,7 @@ async function init() {
             _ensureProfile(_panelSym).tuning = _ensureProfile(_panelSym).tuning ?? {};
             _ensureProfile(_panelSym).tuning.global = { ..._ensureProfile(_panelSym).tuning.global, size: v };
         });
-        window.QSim = { world, qr, pool, joystick, DevConsole, SoundEngine, gesture };
+        window.QSim = { surfaces, world, qr, pool, joystick, DevConsole, SoundEngine, gesture };
         DevConsole.sys('window.QSim ✅');
         SessionSetup.set(t('app.ready'), '', 100);
 
@@ -1246,8 +1256,10 @@ async function init() {
 
             // ── LOD por proximidad de cámara — sin click ───────────────────
             const camPos  = qr.camera.position;
-            const nearby  = world.getAtomsInRadius(camPos, pool.activeRadius);
+            const nearby  = world.getAtomsInRadius(camPos, pool.activeRadius)
+                .filter(n => !surfaces.covers(n.atom));   // esos ya se ven como superficie
             pool.tick(nearby, elapsed, dt).catch(err => DevConsole.warn('Pool: ' + err.message));
+            surfaces.tick(dt, _clouds.active);
             _clouds.tick(elapsed);
 
             // ── Sonido atómico — LOD sonoro con mismos nearby ────────────

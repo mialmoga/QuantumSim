@@ -278,6 +278,7 @@
     "palm": "🖐️ palma → soltar"
   },
   "settings": {
+    "surface": "Superficie lejana",
     "offline_idle": "Sin internet",
     "offline_pending": "Guardar para usar sin internet ({{mb}} MB)",
     "offline_busy": "Guardando… {{pct}}%",
@@ -333,6 +334,7 @@
     "angstrom": "Å"
   },
   "tooltips": {
+    "surface": "De lejos, cada molécula se ve como una superficie lisa",
     "play_pause": "Toca para play/pausa. Desliza para cambiar velocidad.",
     "console_open": "Abrir consola",
     "settings_open": "Abrir configuración",
