@@ -962,9 +962,10 @@
         }
         wasNuclear = isNuclear;
 
-        // Patch uniforms si el panel está abierto
+        // Patch uniforms si el panel está abierto o hay un ajuste guardado
         const panel = document.getElementById('nuclear-tuner-panel');
-        if (!panel || panel.classList.contains('hidden')) return;
+        if (!panel || !isNuclear) return;
+        if (panel.classList.contains('hidden') && !localStorage.getItem(LS_KEY)) return;
         const vu = window._mainQR?._nucleusBuilder?._volUniforms;
         if (!vu) return;
         SLIDERS.forEach(([sid,, key]) => {

@@ -1085,8 +1085,11 @@ export class QuantumRenderer {
 
         // ── Points del núcleo: ocultar solo cuando el volumen está casi completo ──
         const hidePoints = this._nuclearFade > this._hidePointsThreshold;
+        // La capa "Núcleo" apaga los puntos, no la inmersión
+        const shown = nucleusVisible(this._look);
+        if (this.nucleusGroup) this.nucleusGroup.visible = shown || this._nuclearFade > 0.01;
         this.nucleusGroup?.children.forEach(c => {
-            if (c.isPoints) c.visible = !hidePoints;
+            if (c.isPoints) c.visible = shown && !hidePoints;
         });
     }
 

@@ -1034,7 +1034,8 @@ async function init() {
         } });
         RoomPanel.init({ world, qr, clear: clearAll, classes: ClassPanel, gesture });
         gesture.onHand = (points, atom) => RoomPanel.hand(points, atom);
-        Smooth.init(qr, () => RoomPanel.meeting || !world.atoms.size || pool._busy);
+        Smooth.init(qr, () => RoomPanel.meeting || !world.atoms.size || pool._busy
+            || !document.getElementById('nuclear-tuner-panel').classList.contains('hidden'));
         // Con el panel abierto, la vista se centra en lo que queda libre de pantalla
         const lookEl = document.getElementById('panel-right');
         const recenter = () => {
@@ -1051,6 +1052,31 @@ async function init() {
         const findBlinkers = () => { blinkers = [...world.atoms.values()].filter(a => tune(Looks.of(a), 'blink') > 0); };
         Looks.onChange(restyle);
         world._onAtomAdded = atom => { if (tune(Looks.of(atom), 'blink') > 0) blinkers.push(atom); };
+
+        // ── La cámara acompaña a lo seleccionado mientras corre la física ──
+        // De cerca va pegada (el núcleo mide unos pm y se saldría de cuadro);
+        // de lejos va suave, para que la vibración no sacuda toda la escena.
+        const _followA = new THREE.Vector3(), _followB = new THREE.Vector3(), _lag = new THREE.Vector3();
+        let _followed = null;
+        const _anchor = out => {
+            const atom = state.focusedAtom;
+            if (atom !== _followed) { _followed = atom; _lag.set(0, 0, 0); }
+            if (!atom || !world.atoms.has(atom.id)) return null;
+            if (state.selectMode !== 'molecule') return out.copy(atom.position);
+            out.set(0, 0, 0);
+            let n = 0;
+            for (const id of state.selection) { const a = world.atoms.get(id); if (a) { out.add(a.position); n++; } }
+            return n ? out.divideScalar(n) : null;
+        };
+        const _follow = (delta, dt) => {
+            const cam = qr.camera.position, target = qr.controls.target;
+            const far = THREE.MathUtils.smoothstep(cam.distanceTo(target), 60, 300);
+            _lag.add(delta);
+            const step = _lag.clone().multiplyScalar(1 - far * Math.exp(-dt * 5));
+            _lag.sub(step);
+            cam.add(step);
+            target.add(step);
+        };
 
         window.QSim = { surfaces, world, qr, pool, joystick, DevConsole, SoundEngine, gesture };
         DevConsole.sys('window.QSim ✅');
@@ -1097,7 +1123,9 @@ async function init() {
             if (world.mirror) {
                 world.mirror.tick(dt);            // en un salón: el maestro calcula, aquí solo se ve
             } else if (document.body.dataset.mode === 'sim') {
+                const from = _anchor(_followA);
                 world.update(dt);
+                if (from && _anchor(_followB)) _follow(_followB.sub(_followA), dt);
             } else {
                 // En Diseño: sincronizar meshes + rebuildar grid para cage detection
                 world.syncMeshes();

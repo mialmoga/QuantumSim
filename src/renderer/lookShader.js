@@ -18,7 +18,9 @@ const pace = src => src.replace(/void\s+main\s*\([\s\S]*$/, m => m.replace(/\buT
 export function tunable(vert, frag) {
     return {
         vert: DECL + atEnd(pace(vert), 'gl_PointSize*=uLook.x;'),
-        frag: DECL + atEnd(pace(frag), 'gl_FragColor.rgb*=uLook.y;'),
+        // uNuclearFade: los puntos se apagan al entrar al núcleo
+        frag: DECL + (frag.includes('uNuclearFade') ? '' : 'uniform float uNuclearFade;\n')
+            + atEnd(pace(frag), 'gl_FragColor.rgb*=uLook.y;' + (frag.includes('uNuclearFade') ? '' : ' gl_FragColor*=1.0-uNuclearFade;')),
     };
 }
 

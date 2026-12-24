@@ -1523,6 +1523,13 @@ button { font-family: inherit; cursor: pointer; }
     display: none;
 }
 
+/* En el celular: abajo y a dos columnas, para ver el núcleo mientras se ajusta */
+@media (max-width: 600px) {
+    .nuclear-tuner { left: 8px; width: auto; }
+    .nuclear-tuner .nt-body { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+    .nuclear-tuner .nt-body > :not(.nt-row) { grid-column: 1 / -1; }
+}
+
 .nt-header {
     display: flex;
     justify-content: space-between;
