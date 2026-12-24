@@ -595,6 +595,17 @@
     "color_mode_cpk": "CPK color"
   },
   "nuclear": {
+    "packing_mode": "Nuclear model",
+    "thomson": "Packing (Thomson)",
+    "woods": "Finite-range potential (Woods–Saxon)",
+    "shells": "Shell model (magic numbers)",
+    "drop": "Liquid drop (surface tension)",
+    "thomson_note": "Nucleons repel each other and spread as evenly as possible over a sphere.",
+    "woods_note": "Attractive at medium range, repulsive very close in — the qualitative shape of the residual strong force.",
+    "shells_note": "Protons and neutrons fill shells separately. At 2, 8, 20, 28, 50, 82 or 126 a shell closes and the nucleus is more stable.",
+    "drop_note": "Even density and a sharp edge, like a liquid: the surface pulls inward and the nucleus pulses at constant volume.",
+    "magic": "magic",
+    "single": "A single nucleon: it looks the same in every model.",
     "title": "Nuclear Tuner",
     "omega": "Omega",
     "confinement": "Confinement",

@@ -118,7 +118,6 @@ function _getWorldPos(event, qr) {
 function initRaycaster(qr, world, state, pool, joystick) {
     const ray  = new THREE.Raycaster();
     const ptr  = new THREE.Vector2();
-    let   last = 0;
 
     // ── Selection Brackets — esquinas tipo visor en cada átomo seleccionado ─
     const _boxes = new Map();   // atom.id → { mesh, mat }
@@ -400,8 +399,34 @@ function initRaycaster(qr, world, state, pool, joystick) {
     state._showGhostUI = showGhostUI;
 
     // ── Eventos ───────────────────────────────────────────────────────────
-    qr.renderer.domElement.addEventListener('click', e => {
-        if (_ghost) return;   // en modo fantasma no seleccionar
+    const canvas = qr.renderer.domElement;
+
+    // Solo es un toque si fue un dedo, sin arrastrar. Un pellizco suelta dos dedos
+    // casi a la vez y sin esto se leía como doble toque: borraba el átomo.
+    const tap = { ok: false, x: 0, y: 0 };
+    canvas.addEventListener('pointerdown', e => {
+        tap.ok = e.isPrimary;                 // un segundo dedo lo descarta
+        if (e.isPrimary) { tap.x = e.clientX; tap.y = e.clientY; }
+    }, true);
+    canvas.addEventListener('pointermove', e => {
+        if (tap.ok && e.buttons && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) tap.ok = false;
+    }, true);
+    canvas.addEventListener('pointercancel', () => { tap.ok = false; }, true);
+
+    function removeTapped(atom) {
+        removeBox(atom.id);
+        state.selection.delete(atom.id);
+        pool.onAtomRemoved(atom.id);
+        world.removeAtom(atom.id);
+        if (state.focusedAtom?.id === atom.id) {
+            state.focusedAtom = null;
+            joystick?.setAtom(null);
+            hideQuantumPanel(); hideToolPanel();
+        }
+    }
+
+    canvas.addEventListener('click', e => {
+        if (_ghost || !tap.ok) return;   // en modo fantasma no seleccionar
         const atom = atomAt(e);
         if (atom) {
             if (!state.multiSelect && state.focusedAtom?.id === atom.id) clearSel();
@@ -419,46 +444,33 @@ function initRaycaster(qr, world, state, pool, joystick) {
         }
     });
 
-    qr.renderer.domElement.addEventListener('dblclick', e => {
-        if (world.mirror) return;
+    let lastTap = 0, lastAtom = null;
+    canvas.addEventListener('dblclick', e => {
+        // Con el dedo ya lo resolvió touchend
+        if (world.mirror || !tap.ok || Date.now() - lastTap < 600) return;
         const atom = atomAt(e);
-        if (atom) {
-            removeBox(atom.id);
-            state.selection.delete(atom.id);
-            pool.onAtomRemoved(atom.id);
-            world.removeAtom(atom.id);
-            if (state.focusedAtom?.id === atom.id) {
-                state.focusedAtom = null;
-                joystick?.setAtom(null);
-                hideQuantumPanel(); hideToolPanel();
-            }
-        }
+        if (atom) removeTapped(atom);
     });
 
-    qr.renderer.domElement.addEventListener('touchend', e => {
+    canvas.addEventListener('touchend', e => {
         if (world.mirror) return;
+        if (!tap.ok || e.touches.length) { lastAtom = null; return; }
         const now  = Date.now();
         const atom = atomAt(e);
-        if (now - last < 300) {
-            if (atom) {
-                removeBox(atom.id);
-                state.selection.delete(atom.id);
-                pool.onAtomRemoved(atom.id);
-                world.removeAtom(atom.id);
-                if (state.focusedAtom?.id === atom.id) {
-                    state.focusedAtom = null;
-                    joystick?.setAtom(null);
-                    hideQuantumPanel(); hideToolPanel();
-                }
+        if (atom && atom === lastAtom && now - lastTap < 300) {
+            removeTapped(atom);
+            lastAtom = null;
+        } else {
+            lastAtom = atom ?? null;
+            if (!atom && world._pendingSymbol && !_ghost) {
+                const p = _getWorldPos(e, qr);
+                world.addAtom(world._pendingSymbol, p).catch(err => DevConsole.error(err.message));
+                world._pendingSymbol = null;
+                document.getElementById('canvas-wrap')?.classList.remove('placing');
+                e.preventDefault();
             }
-        } else if (!atom && world._pendingSymbol && !_ghost) {
-            const p = _getWorldPos(e, qr);
-            world.addAtom(world._pendingSymbol, p).catch(err => DevConsole.error(err.message));
-            world._pendingSymbol = null;
-            document.getElementById('canvas-wrap')?.classList.remove('placing');
-            e.preventDefault();
         }
-        last = now;
+        lastTap = now;
     });
 }
 
@@ -1038,11 +1050,14 @@ async function init() {
             || !document.getElementById('nuclear-tuner-panel').classList.contains('hidden'));
         // Con el panel abierto, la vista se centra en lo que queda libre de pantalla
         const lookEl = document.getElementById('panel-right');
+        const tunerEl = document.getElementById('nuclear-tuner-panel');
         const recenter = () => {
             const w = window.innerWidth, h = window.innerHeight, x = lookEl.classList.contains('hidden') ? 0 : lookEl.offsetWidth / 2;
-            x ? qr.camera.setViewOffset(w, h, x, 0, w, h) : qr.camera.clearViewOffset();
+            const y = w <= 600 && !tunerEl.classList.contains('hidden') ? (h - tunerEl.getBoundingClientRect().top) / 2 - 24 : 0;
+            x || y ? qr.camera.setViewOffset(w, h, x, y, w, h) : qr.camera.clearViewOffset();
         };
-        new MutationObserver(recenter).observe(lookEl, { attributes: true, attributeFilter: ['class'] });
+        for (const el of [lookEl, tunerEl]) new MutationObserver(recenter).observe(el, { attributes: true, attributeFilter: ['class'] });
+        new ResizeObserver(recenter).observe(tunerEl);
         window.addEventListener('resize', recenter);
         let blinkers = [];                       // átomos que parpadean: casi siempre ninguno
         const restyle = symbol => {

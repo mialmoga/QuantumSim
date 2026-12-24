@@ -213,7 +213,7 @@ export class QuantumRenderer {
         this._meta = meta;
 
         // Núcleo
-        await this._nucleusBuilder.build(meta, this.nucleusGroup);
+        await this._nucleusBuilder.build(meta, this.nucleusGroup, symbol);
         this._byLayer.set('nucleus', this.nucleusGroup.children.filter(c => c.isPoints));
 
         // Cargar metadata de orbitales primero — necesitamos r_max_outer para la esfera

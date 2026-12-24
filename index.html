@@ -805,26 +805,41 @@
         <button type="button" class="nt-close" id="ntClose">✕</button>
     </div>
     <div class="nt-body">
-        <label class="nt-row"><span data-i18n="nuclear.omega">Omega</span> <span class="nt-val" id="vOmega">3.0</span>
-            <input type="range" id="sOmega" min="0.5" max="12" step="0.1" value="3.0">
+        <label class="nt-row nt-wide" for="ntPacking"><span data-i18n="nuclear.packing_mode">Modelo del núcleo</span></label>
+        <select id="ntPacking" class="nt-select">
+            <option value="thomson" data-i18n="nuclear.thomson">Empaquetamiento (Thomson)</option>
+            <option value="woods" data-i18n="nuclear.woods">Potencial de rango finito (Woods–Saxon)</option>
+            <option value="shells" data-i18n="nuclear.shells">Modelo de capas (números mágicos)</option>
+            <option value="drop" data-i18n="nuclear.drop">Gota líquida (tensión superficial)</option>
+        </select>
+        <div class="nt-notes">
+            <p data-for="thomson" data-i18n="nuclear.thomson_note">Los nucleones se repelen y se reparten lo más parejo posible sobre una esfera.</p>
+            <p data-for="woods" data-i18n="nuclear.woods_note">Fuerza atractiva a media distancia, repulsiva muy de cerca — la forma cualitativa de la fuerza nuclear fuerte residual.</p>
+            <p data-for="shells" data-i18n="nuclear.shells_note">Protones y neutrones llenan capas por separado. Con 2, 8, 20, 28, 50, 82 o 126 la capa se cierra y el núcleo es más estable.</p>
+            <p data-for="drop" data-i18n="nuclear.drop_note">Densidad pareja y borde nítido, como un líquido: la superficie tira hacia adentro y el núcleo late sin cambiar de volumen.</p>
+            <p id="ntWhat"></p>
+            <span hidden id="ntMagic" data-i18n="nuclear.magic">mágico</span><span hidden id="ntSingle" data-i18n="nuclear.single"></span>
+        </div>
+        <label class="nt-row"><span data-i18n="nuclear.omega">Omega</span> <span class="nt-val" id="vOmega">1.6</span>
+            <input type="range" id="sOmega" min="0.5" max="12" step="0.1" value="1.6">
         </label>
-        <label class="nt-row"><span data-i18n="nuclear.confinement">Confinement</span> <span class="nt-val" id="vConf">2.2</span>
-            <input type="range" id="sConf" min="0.5" max="10" step="0.1" value="2.2">
+        <label class="nt-row"><span data-i18n="nuclear.confinement">Confinement</span> <span class="nt-val" id="vConf">7.4</span>
+            <input type="range" id="sConf" min="0.5" max="10" step="0.1" value="7.4">
         </label>
-        <label class="nt-row"><span data-i18n="nuclear.density">Densidad</span> <span class="nt-val" id="vGain">0.14</span>
-            <input type="range" id="sGain" min="0.01" max="0.5" step="0.01" value="0.14">
+        <label class="nt-row"><span data-i18n="nuclear.density">Densidad</span> <span class="nt-val" id="vGain">0.32</span>
+            <input type="range" id="sGain" min="0.01" max="0.5" step="0.01" value="0.32">
         </label>
-        <label class="nt-row"><span data-i18n="nuclear.threshold">Threshold</span> <span class="nt-val" id="vThresh">0.12</span>
-            <input type="range" id="sThresh" min="0.001" max="0.5" step="0.005" value="0.12">
+        <label class="nt-row"><span data-i18n="nuclear.threshold">Threshold</span> <span class="nt-val" id="vThresh">0.301</span>
+            <input type="range" id="sThresh" min="0.001" max="0.5" step="0.005" value="0.301">
         </label>
-        <label class="nt-row"><span data-i18n="nuclear.gradient">Gradiente</span> <span class="nt-val" id="vGrad">0.08</span>
-            <input type="range" id="sGrad" min="0.01" max="0.5" step="0.01" value="0.08">
+        <label class="nt-row"><span data-i18n="nuclear.gradient">Gradiente</span> <span class="nt-val" id="vGrad">0.28</span>
+            <input type="range" id="sGrad" min="0.01" max="0.5" step="0.01" value="0.28">
         </label>
-        <label class="nt-row"><span data-i18n="nuclear.iridescence">Iridiscencia</span> <span class="nt-val" id="vIrid">0.04</span>
-            <input type="range" id="sIrid" min="0.005" max="0.3" step="0.005" value="0.04">
+        <label class="nt-row"><span data-i18n="nuclear.iridescence">Iridiscencia</span> <span class="nt-val" id="vIrid">0.175</span>
+            <input type="range" id="sIrid" min="0.005" max="0.3" step="0.005" value="0.175">
         </label>
-        <label class="nt-row"><span data-i18n="nuclear.pulse">Pulso</span> <span class="nt-val" id="vPulse">0.3</span>
-            <input type="range" id="sPulse" min="0" max="0.5" step="0.05" value="0.3">
+        <label class="nt-row"><span data-i18n="nuclear.pulse">Pulso</span> <span class="nt-val" id="vPulse">0.5</span>
+            <input type="range" id="sPulse" min="0" max="0.5" step="0.05" value="0.5">
         </label>
         <div class="nt-footer">
             <button type="button" class="nt-btn nt-btn--export" id="ntExport">📋 <span data-i18n="nuclear.copy_json">Copiar JSON</span></button>
@@ -873,13 +888,30 @@
         });
     });
 
+    // ── Modelo del núcleo ──
+    const packing = document.getElementById('ntPacking');
+    if ([...packing.options].some(o => o.value === saved.packing)) packing.value = saved.packing;
+    const $id = id => document.getElementById(id);
+    let shown = '';
+    function describe(info) {
+        const sig = packing.value + info?.symbol + $id('ntMagic').textContent;
+        if (sig === shown) return;
+        shown = sig;
+        document.querySelectorAll('.nt-notes [data-for]').forEach(p => { p.hidden = p.dataset.for !== packing.value; });
+        const part = (list, letter, magic) => `${list.join('·')} ${letter}${magic ? ' ✦ ' + $id('ntMagic').textContent : ''}`;
+        $id('ntWhat').textContent = !info ? '' : info.Z + info.N < 2 ? $id('ntSingle').textContent
+            : `${info.symbol}-${info.Z + info.N}: ` + (packing.value === 'shells'
+                ? `${part(info.protons, 'p⁺', info.magicZ)}  |  ${part(info.neutrons, 'n', info.magicN)}` : `${info.Z} p⁺ + ${info.N} n`);
+    }
+    packing.addEventListener('change', saveState);
+
     function saveState() {
         const json = buildJson();
         try { localStorage.setItem(LS_KEY, JSON.stringify(json)); } catch {}
     }
 
     function buildJson() {
-        return { uOmega: state.sOmega, uConfinement: state.sConf,
+        return { packing: packing.value, uOmega: state.sOmega, uConfinement: state.sConf,
             uAlphaBase: state.sGain, uDensityThresh: state.sThresh,
             uGradThresh: state.sGrad, uIridAlpha: state.sIrid, uPulseRange: state.sPulse };
     }
@@ -887,6 +919,7 @@
     function applyJson(json) {
         const revMap = { uOmega:'sOmega', uConfinement:'sConf', uAlphaBase:'sGain',
             uDensityThresh:'sThresh', uGradThresh:'sGrad', uIridAlpha:'sIrid', uPulseRange:'sPulse' };
+        if ([...packing.options].some(o => o.value === json.packing)) packing.value = json.packing;
         Object.entries(json).forEach(([key, val]) => {
             const sid = revMap[key]; if (!sid) return;
             const el = document.getElementById(sid); if (!el) return;
@@ -935,6 +968,7 @@
 
     // ── Reset ──
     document.getElementById('ntReset')?.addEventListener('click', () => {
+        packing.value = 'thomson';
         SLIDERS.forEach(([sid, vid]) => {
             const el = document.getElementById(sid); if (!el) return;
             el.value = el.defaultValue;
@@ -966,8 +1000,10 @@
         const panel = document.getElementById('nuclear-tuner-panel');
         if (!panel || !isNuclear) return;
         if (panel.classList.contains('hidden') && !localStorage.getItem(LS_KEY)) return;
-        const vu = window._mainQR?._nucleusBuilder?._volUniforms;
+        const nucleus = window._mainQR?._nucleusBuilder, vu = nucleus?._volUniforms;
         if (!vu) return;
+        nucleus.setPacking(packing.value);
+        describe(nucleus.describe());
         SLIDERS.forEach(([sid,, key]) => {
             if (vu[key] !== undefined) vu[key].value = state[sid];
         });

@@ -1517,17 +1517,34 @@ button { font-family: inherit; cursor: pointer; }
     color: #8cf;
     pointer-events: auto;
     transition: opacity 0.2s, transform 0.2s;
+    max-height: calc(100vh - var(--dock-h, 64px) - 84px);
+    overflow-y: auto;
 }
+.nuclear-tuner .nt-header { position: sticky; top: 0; z-index: 1; background: #050c18; }
 
 .nuclear-tuner.hidden {
     display: none;
 }
 
+.nt-select {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid rgba(0, 255, 255, 0.25);
+    border-radius: 6px;
+    background: #0b1424;
+    color: #dff;
+    font: inherit;
+    text-overflow: ellipsis;
+}
+.nt-notes { color: rgba(200, 220, 255, 0.6); font-size: 10px; }
+.nt-notes p { margin: 0 0 4px; }
+#ntWhat { color: #0ff; }
+
 /* En el celular: abajo y a dos columnas, para ver el núcleo mientras se ajusta */
 @media (max-width: 600px) {
     .nuclear-tuner { left: 8px; width: auto; }
-    .nuclear-tuner .nt-body { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
-    .nuclear-tuner .nt-body > :not(.nt-row) { grid-column: 1 / -1; }
+    .nuclear-tuner .nt-body { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+    .nuclear-tuner .nt-body > :not(.nt-row), .nuclear-tuner .nt-wide { grid-column: 1 / -1; }
 }
 
 .nt-header {

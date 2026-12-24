@@ -595,6 +595,17 @@
     "color_mode_cpk": "Color CPK"
   },
   "nuclear": {
+    "packing_mode": "Modelo del núcleo",
+    "thomson": "Empaquetamiento (Thomson)",
+    "woods": "Potencial de rango finito (Woods–Saxon)",
+    "shells": "Modelo de capas (números mágicos)",
+    "drop": "Gota líquida (tensión superficial)",
+    "thomson_note": "Los nucleones se repelen y se reparten lo más parejo posible sobre una esfera.",
+    "woods_note": "Fuerza atractiva a media distancia, repulsiva muy de cerca — la forma cualitativa de la fuerza nuclear fuerte residual.",
+    "shells_note": "Protones y neutrones llenan capas por separado. Con 2, 8, 20, 28, 50, 82 o 126 la capa se cierra y el núcleo es más estable.",
+    "drop_note": "Densidad pareja y borde nítido, como un líquido: la superficie tira hacia adentro y el núcleo late sin cambiar de volumen.",
+    "magic": "mágico",
+    "single": "Un solo nucleón: se ve igual en todos los modelos.",
     "title": "Nuclear Tuner",
     "omega": "Omega",
     "confinement": "Confinement",

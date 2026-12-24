@@ -33,6 +33,16 @@ const DEFORM_MAP = {
     'Forma de Pera (Octupolar)':             5,
 };
 
+// Isótopo más abundante en la naturaleza, de H (1) a Bi (83). Redondear la masa promedio
+// daba núcleos que casi no existen (Cu-64, Br-80, Pb-207)
+const COMMON_A = [
+    1, 4, 7, 9, 11, 12, 14, 16, 19, 20, 23, 24, 27, 28, 31, 32, 35, 40, 39, 40,
+    45, 48, 51, 52, 55, 56, 59, 58, 63, 64, 69, 74, 75, 80, 79, 84, 85, 88, 89, 90,
+    93, 98, 98, 102, 103, 106, 107, 114, 115, 120, 121, 130, 127, 132, 133, 138, 139, 140, 141, 142,
+    145, 152, 153, 158, 159, 164, 165, 166, 169, 174, 175, 180, 181, 184, 187, 192, 193, 195, 197, 202,
+    205, 208, 209,
+];
+
 // Cache del JSON — cargado lazy
 let _deformData = null;
 
@@ -305,6 +315,109 @@ function neutronPositions(nCount, Z, protonPos, R, deformType) {
 
 
 // ═══════════════════════════════════════════════════════════════════════════
+//  MODELOS DEL NÚCLEO — cómo se acomodan los nucleones
+//
+//  thomson  repulsión pura sobre la superficie (el de siempre)
+//  woods    fuerza de corto alcance por pares dentro de un pozo Woods–Saxon
+//  shells   capas concéntricas que se llenan con los números mágicos
+//  drop     densidad pareja con borde nítido, y late como gota
+//
+//  Son esquemas en tres dimensiones: un nucleón real no tiene un lugar fijo.
+// ═══════════════════════════════════════════════════════════════════════════
+
+export const PACKINGS = ['thomson', 'woods', 'shells', 'drop'];
+const MAGIC  = [2, 8, 20, 28, 50, 82, 126, 184];
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+
+let _packing = 'thomson';
+try { _packing = JSON.parse(localStorage.getItem('qcs_nuclear_tuner') ?? '{}').packing ?? _packing; } catch { /* sin almacenamiento */ }
+if (!PACKINGS.includes(_packing)) _packing = 'thomson';
+
+/** Cuántos nucleones de una clase hay en cada capa: 8 → [2, 6] */
+export function shellFilling(count) {
+    const out = [];
+    for (let i = 0, from = 0; count > from; from = MAGIC[i++] ?? Infinity) out.push(Math.min(count, MAGIC[i] ?? Infinity) - from);
+    return out;
+}
+export const isMagic = count => MAGIC.includes(count);
+
+const onSphere = (i, n, r) => {
+    const y = 1 - (2 * i + 1) / n, s = Math.sqrt(Math.max(0, 1 - y * y));
+    return new THREE.Vector3(r * s * Math.cos(GOLDEN * i), r * y, r * s * Math.sin(GOLDEN * i));
+};
+/** Reparte Z protones entre A lugares, lo más parejo posible */
+const isProton = (i, Z, A) => Math.floor((i + 1) * Z / A) > Math.floor(i * Z / A);
+
+function shellPositions(Z, N, R) {
+    const p = shellFilling(Z), n = shellFilling(N), last = Math.max(p.length, n.length) - 1;
+    const out = [[], []];
+    for (let k = 0; k <= last; k++) {
+        const np = p[k] ?? 0, all = np + (n[k] ?? 0);
+        const r = last ? R * 0.92 * Math.sqrt((k + 1.5) / (last + 1.5)) : R * 0.5;
+        for (let i = 0; i < all; i++) out[isProton(i, np, all) ? 0 : 1].push(onSphere(i, all, r));
+    }
+    return out;
+}
+
+/** Relaja todos los nucleones juntos. drop: solo volumen y borde; woods: atracción + núcleo duro */
+function packedPositions(Z, N, R, drop) {
+    const A = Z + N, d0 = (drop ? 1.8 : 1.65) * R / Math.cbrt(A);
+    const pts = [], proton = [], push = [];
+    for (let i = 0; i < A; i++) {
+        pts.push(onSphere(i, A, 1).multiplyScalar(R * 0.85 * Math.cbrt(((i * 0.618034) % 1) * 0.98 + 0.02)));
+        proton.push(isProton(i, Z, A));
+        push.push(new THREE.Vector3());
+    }
+    const steps = A > 150 ? 90 : 160, d = new THREE.Vector3();
+    for (let s = 0; s < steps; s++) {
+        for (const f of push) f.set(0, 0, 0);
+        for (let i = 0; i < A; i++) for (let j = i + 1; j < A; j++) {
+            d.subVectors(pts[i], pts[j]);
+            const x = d.length() / d0;
+            if (x > 1.8) continue;
+            let f;
+            if (drop) f = x < 1 ? 2 * (1 - x) : 0;
+            else {                                    // Morse: repele de cerca, atrae a media distancia
+                const e = Math.exp(-3 * (x - 1));
+                f = Math.min(12, 1.2 * (e * e - e));
+            }
+            if (proton[i] && proton[j]) f += 0.03 / (x * x + 0.2);
+            d.multiplyScalar(f / (x * d0 + 1e-6));
+            push[i].add(d);
+            push[j].sub(d);
+        }
+        const gain = 0.12 * d0 * (1 - 0.7 * s / steps);
+        for (let i = 0; i < A; i++) {
+            const r = pts[i].length() / R;
+            // Pendiente del pozo Woods–Saxon; en la gota, un borde duro
+            const e = Math.exp((r - 0.85) / 0.1);
+            const pull = drop ? Math.max(0, r - 0.9) * 40 : 2 * e / ((1 + e) * (1 + e)) + Math.max(0, r - 1) * 20;
+            if (r > 0) push[i].addScaledVector(pts[i], -pull / (r * R));
+            pts[i].add(push[i].multiplyScalar(gain).clampLength(0, d0 * 0.3));
+        }
+    }
+    // Quitar el corrimiento del centro
+    const c = pts.reduce((sum, v) => sum.add(v), new THREE.Vector3()).divideScalar(A);
+    pts.forEach(v => v.sub(c));
+    // Radio cuadrático medio de una esfera pareja: √(3/5) R
+    const rms = Math.sqrt(pts.reduce((sum, v) => sum + v.lengthSq(), 0) / A);
+    if (!drop && rms > 0) for (const v of pts) v.multiplyScalar(0.775 * R / rms);
+    const out = [[], []];
+    pts.forEach((v, i) => out[proton[i] ? 0 : 1].push(v));
+    return out;
+}
+
+function nucleonPositions(mode, Z, N, R, deformType) {
+    if (mode === 'thomson' || Z + N < 2) {
+        const p = protonPositions(Z, R, deformType);
+        return [p, neutronPositions(N, Z, p, R, deformType)];
+    }
+    const out = mode === 'shells' ? shellPositions(Z, N, R) : packedPositions(Z, N, R, mode === 'drop');
+    for (const list of out) for (const v of list) applyDeformation(v, deformType, R);
+    return out;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 //  NUCLEUS BUILDER
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -335,12 +448,12 @@ export class NucleusBuilder {
      * @param {THREE.Group} group — grupo existente a reutilizar
      * @returns {THREE.Group}
      */
-    async build(meta, group) {
+    async build(meta, group, symbol) {
         this._clear(group);
 
         const identity = meta.identity ?? {};
         const z        = identity.number ?? 1;
-        const mass     = Math.round(meta.physical_properties?.mass ?? z * 2);
+        const mass     = COMMON_A[z - 1] ?? Math.round(meta.physical_properties?.mass ?? z * 2);
         const nCount   = Math.max(0, mass - z);
 
         // Cargar datos de deformación
@@ -353,21 +466,22 @@ export class NucleusBuilder {
         const size = this._isMobile ? 3 : 2;
 
         // Calcular posiciones con geometría honesta
-        this._protonPos  = protonPositions(z, R, deformType);
-        this._neutronPos = neutronPositions(nCount, z, this._protonPos, R, deformType);
+        this._packing = _packing;
+        [this._protonPos, this._neutronPos] = nucleonPositions(_packing, z, nCount, R, deformType);
 
         // Crear Points para LOD normal
         const pMesh = this._mkPointsFromPositions(this._protonPos,  0xff3344, 0, size);
         const nMesh = this._mkPointsFromPositions(this._neutronPos, 0x00f5ff, 1, size);
 
         group.add(pMesh, nMesh);
+        this._dots = [pMesh, nMesh];
 
         // Guardar metadata para buildVolumetric
         this._lastZ = z;
         this._lastN = nCount;
         this._lastR = R;
         this._lastDeformType = deformType;
-        this._lastSymbol = identity.symbol ?? `Z${z}`;
+        this._lastSymbol = identity.symbol ?? meta.symbol ?? symbol ?? `Z${z}`;
 
         return group;
     }
@@ -394,46 +508,26 @@ export class NucleusBuilder {
         // Deformación nuclear → vec3 scale
         const nuclearScale = this._deformToScale(this._lastDeformType);
 
-        // Preparar array completo de nucleones
-        this._allNucleonVec4 = [];
-        for (const p of this._protonPos) {
-            this._allNucleonVec4.push(new THREE.Vector4(p.x, p.y, p.z, 1.0));
-        }
-        for (const n of this._neutronPos) {
-            this._allNucleonVec4.push(new THREE.Vector4(n.x, n.y, n.z, 0.0));
-        }
-
-        // Array de uniforms — siempre 64 slots
-        const shaderNucleons = [];
-        for (let i = 0; i < 64; i++) {
-            shaderNucleons.push(new THREE.Vector4(999, 999, 999, 0));
-        }
-
-        const total = this._allNucleonVec4.length;
-        // Si caben todos, copiarlos directamente
-        if (total <= 64) {
-            for (let i = 0; i < total; i++) {
-                shaderNucleons[i].copy(this._allNucleonVec4[i]);
-            }
-        }
+        const shaderNucleons = Array.from({ length: 64 }, () => new THREE.Vector4(999, 999, 999, 0));
+        const total = this._fillNucleons(shaderNucleons);
 
         const uniforms = {
             uTime:          { value: 0 },
             uLocalCamPos:   { value: new THREE.Vector3() },
             uBoxSize:       { value: boxSize },
             uNuclearFade:   { value: 0.0 },
-            uOmega:         { value: 3.0 },
+            uOmega:         { value: 1.6 },
             uNucleons:      { value: shaderNucleons },
             uNucleonCount:  { value: Math.min(total, 64) },
             // Deformación
             uNuclearScale:  { value: new THREE.Vector3().copy(nuclearScale) },
             // Tunables
-            uConfinement:   { value: 2.2 },
-            uAlphaBase:     { value: 0.14 },
-            uDensityThresh: { value: 0.12 },
-            uGradThresh:    { value: 0.08 },
-            uIridAlpha:     { value: 0.04 },
-            uPulseRange:    { value: 0.3 },
+            uConfinement:   { value: 7.4 },
+            uAlphaBase:     { value: 0.32 },
+            uDensityThresh: { value: 0.301 },
+            uGradThresh:    { value: 0.28 },
+            uIridAlpha:     { value: 0.175 },
+            uPulseRange:    { value: 0.5 },
         };
 
         const mat = new THREE.ShaderMaterial({
@@ -460,6 +554,40 @@ export class NucleusBuilder {
         return mesh;
     }
 
+    /** Pasa los nucleones al shader (64 lugares). @returns {number} total */
+    _fillNucleons(slots) {
+        this._allNucleonVec4 = [
+            ...this._protonPos.map(p => new THREE.Vector4(p.x, p.y, p.z, 1)),
+            ...this._neutronPos.map(n => new THREE.Vector4(n.x, n.y, n.z, 0)),
+        ];
+        const all = this._allNucleonVec4;
+        // Con más de 64, updateVolumetric elige los que dan a la cámara
+        slots.forEach((slot, i) => all.length <= 64 && all[i] ? slot.copy(all[i]) : slot.set(999, 999, 999, 0));
+        return all.length;
+    }
+
+    /** Cambia el modelo del núcleo (ver PACKINGS) sin reconstruir nada más */
+    setPacking(mode) {
+        if (!PACKINGS.includes(mode)) return;
+        _packing = mode;                       // los próximos átomos nacen igual
+        if (this._packing === mode || !this._lastR) return;
+        this._packing = mode;
+        [this._protonPos, this._neutronPos] = nucleonPositions(mode, this._lastZ, this._lastN, this._lastR, this._lastDeformType);
+        [this._protonPos, this._neutronPos].forEach((list, k) => {
+            const attr = this._dots?.[k]?.geometry?.attributes.position;
+            if (!attr) return;
+            list.forEach((v, i) => attr.setXYZ(i, v.x, v.y, v.z));
+            attr.needsUpdate = true;
+        });
+        if (this._volUniforms) this._fillNucleons(this._volUniforms.uNucleons.value);
+    }
+
+    /** Qué hay adentro, para el menú: símbolo, cuentas, capas y si son números mágicos */
+    describe() {
+        const Z = this._lastZ, N = this._lastN;
+        return Z ? { symbol: this._lastSymbol, Z, N, protons: shellFilling(Z), neutrons: shellFilling(N), magicZ: isMagic(Z), magicN: isMagic(N) } : null;
+    }
+
     /**
      * Actualiza uniforms del volumen cada frame.
      * Si hay más de 64 nucleones, selecciona los que están del lado
@@ -469,6 +597,12 @@ export class NucleusBuilder {
      */
     updateVolumetric(camera) {
         if (!this._volUniforms || !this._volMesh || !camera) return;
+
+        // Gota líquida: late alargándose y achatándose sin cambiar de volumen
+        const beat = this._packing === 'drop' && this._lastZ + this._lastN > 1
+            ? 1 + 0.13 * Math.sin(this._volUniforms.uTime.value * 2.2) : 1;
+        this._volMesh.scale.set(1 / Math.sqrt(beat), beat, 1 / Math.sqrt(beat));
+        this._volMesh.updateWorldMatrix(true, false);
 
         // Cámara en local space
         const localCam = this._volMesh.worldToLocal(camera.position.clone());
