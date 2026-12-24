@@ -379,20 +379,23 @@ function _renderCustomParams(app, node, body) {
 // MODE INFO (Current)
 // ══════════════════════════════════════════════════════════════
 
-export function renderModeInfo(target) {
+/** @param {{name, frag}|null} [preset] lo que se está viendo; sin él, el shader del renderer */
+export function renderModeInfo(target, preset = null) {
   const body = $('paramsBody');
-  const sh   = SH_CURRENT[target] ?? SH_CURRENT.orbital;
+  const sh   = preset ?? SH_CURRENT[target] ?? SH_CURRENT.orbital;
   $('paramsTitle').textContent = 'Current Shader';
   body.innerHTML = `<div class="mode-info">
     <h2 style="color:var(--green);margin-bottom:6px">Current</h2>
     <p style="font-size:10px;color:var(--text2);line-height:1.7;margin-bottom:12px">
-      Shader del QuantumRenderer — máxima calidad visual.<br>
+      Viendo: <b id="modeInfoName"></b><br>
       Haz clic en un preset de la lista para previsualizarlo.<br>
       Usa <b style="color:var(--accent2)">Custom ✦</b> para editar el pipeline.
     </p>
     <div class="pg-head" style="margin-bottom:6px">GLSL compilado · ${target}</div>
-    <pre style="font-size:8px;line-height:1.5;overflow:auto;max-height:220px;color:var(--text2)">${sh.frag.trim()}</pre>
+    <pre style="font-size:8px;line-height:1.5;overflow:auto;max-height:220px;color:var(--text2)"></pre>
   </div>`;
+  $('modeInfoName').textContent = preset?.name ?? 'shader del QuantumRenderer';
+  body.querySelector('pre').textContent = sh.frag.trim();
 }
 
 // ══════════════════════════════════════════════════════════════

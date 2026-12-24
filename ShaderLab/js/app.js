@@ -70,7 +70,7 @@ const APP = {
   selected:     null,
   moduleDefs:   [],
   elementsIndex: {},
-  activePreset:  null,   // preset activo en modo current — se re-aplica tras loadElement
+  activePreset:  null,   // modo current: lo que se está viendo (null = shader del renderer)
   onPipelineChange: null,
 };
 
@@ -132,7 +132,7 @@ function initPreview() {
 
 // ── Shaders activos ───────────────────────────────────────────
 function getShaders() {
-  if (APP.mode === 'current') return SH_CURRENT[APP.target] ?? SH_CURRENT.orbital;
+  if (APP.mode === 'current') return presetShaders(APP.activePreset) ?? SH_CURRENT[APP.target] ?? SH_CURRENT.orbital;
   try {
     return compilePipeline(APP.pipeline, APP.target);
   } catch (e) {
@@ -160,32 +160,50 @@ function scheduleRecompile() {
 APP.onPipelineChange = scheduleRecompile;
 
 // ── Cargar elemento en preview ────────────────────────────────
-async function loadElement(symbol) {
+/** Shader ya compilado de un preset; si no lo trae, se compila su pipeline */
+function presetShaders(preset) {
+  if (!preset) return null;
+  if (preset.compiled?.vert && preset.compiled?.frag) return preset.compiled;
+  try {
+    return compilePipeline((preset.pipeline ?? []).map(n => ({
+      ...n, def: APP.moduleDefs.find(d => d.id === n.key), id: Math.random().toString(36).slice(2),
+    })), preset.target ?? 'orbital');
+  } catch { return null; }
+}
+
+/**
+ * @param {string} symbol
+ * @param {Object|null} [preset]  qué shader ver en modo current. Sin indicarlo:
+ *   esfera → el material asignado al elemento; orbital → se conserva el que estaba puesto
+ */
+let loadSeq = 0;
+async function loadElement(symbol, preset) {
+  const seq = ++loadSeq;
   APP.element = symbol;
   const sel = $('elemSelect');
   if (sel) sel.value = symbol;
-
   $('elemLabel').textContent = symbol + '…';
+
+  if (APP.mode === 'current') {
+    if (preset === undefined) {
+      if (APP.target === 'sphere') preset = await loadMaterial(APP.elementsIndex[symbol]?.material ?? symbol);
+      else preset = APP.activePreset?.target === 'sphere' ? null : APP.activePreset;
+      if (seq !== loadSeq) return;           // ya se eligió otro mientras llegaba
+    }
+    APP.activePreset = preset ?? null;
+    markPresetCard();
+    renderModeInfo(APP.target, APP.activePreset && { name: APP.activePreset.name, frag: getShaders().frag });
+  }
+
   const { vert, frag } = getShaders();
   const result = await preview.loadElement(symbol, APP.layer, vert, frag, APP.target);
+  if (seq !== loadSeq || result.stale) return;
   $('elemLabel').textContent = result.ok
     ? (APP.target === 'sphere'
         ? `${symbol} · esfera · ${result.pts}pts`
         : `${symbol} · ${result.loaded}/${result.total} orb · ${result.pts}pts`)
     : `${symbol} (gen) · ${result.pts}pts`;
-
-  // En modo current — seleccionar tarjeta del material asignado
-  if (APP.mode === 'current') {
-    const elemMeta = APP.elementsIndex[symbol];
-    const matName  = elemMeta?.material ?? null;
-    if (matName) {
-      selectPresetCardByName(matName);
-    }
-    // Re-aplicar el shader del preset activo DESPUÉS de que la geometría cargó
-    if (APP.activePreset?.compiled?.vert) {
-      preview.applyShaders(APP.activePreset.compiled.vert, APP.activePreset.compiled.frag);
-    }
-  }
+  if (APP.mode === 'current') setCst('ok', APP.activePreset ? `👁 ${APP.activePreset.name}` : '✓ Shader del renderer');
 }
 
 // ── Modo (current / custom) ───────────────────────────────────
@@ -212,10 +230,8 @@ async function setMode(mode) {
   } else {
     // current
     renderPipeline(APP);  // mostrará mensaje en panel derecho via renderModeInfo
-    renderModeInfo(APP.target);
-    preview.applyShaders(SH_CURRENT[APP.target].vert, SH_CURRENT[APP.target].frag);
-    setCst('ok', '✓ Shader listo');
-    await renderPresetGallery(); // await para que las tarjetas estén listas antes de selectPresetCardByName
+    renderPresetGallery();
+    await loadElement(APP.element);
   }
 }
 
@@ -226,8 +242,8 @@ async function setTarget(target) {
     b.classList.toggle('active', b.dataset.tgt === target));
   $('targetLabel').textContent = target;
   // En current re-renderizar galería filtrada por el nuevo target
-  if (APP.mode === 'current') await renderPresetGallery();
-  loadElement(APP.element);
+  if (APP.mode === 'current') renderPresetGallery();
+  await loadElement(APP.element);
 }
 
 // ── Layer ─────────────────────────────────────────────────────
@@ -235,7 +251,7 @@ function setLayer(layer) {
   APP.layer = layer;
   document.querySelectorAll('.layer-btn').forEach(b =>
     b.classList.toggle('active', b.dataset.layer === layer));
-  loadElement(APP.element);
+  loadElement(APP.element, APP.activePreset);   // misma apariencia, otra capa
 }
 
 // ── Pipeline minimal ──────────────────────────────────────────
@@ -286,7 +302,10 @@ function setDevMode(on) {
   document.querySelector('.h-actions').style.visibility     = on ? 'hidden' : '';
 
   if (on && !devPreview) initDevPreview();
-  if (on) buildDevUI();
+  if (on) {
+    buildDevUI();
+    if (!devState.activeKey) selectDevMat(APP.element);   // abrir en el que se estaba viendo
+  }
 
   // Forzar resize en ambos previews — el cambio de layout mueve los canvas
   // y el renderer no lo detecta automáticamente
@@ -323,11 +342,11 @@ function buildDevUI() {
       opt.textContent = `${el.number ?? el.n}. ${el.symbol ?? el.sym} — ${el.name_es ?? el.name}`;
       devSel.appendChild(opt);
     });
-    devSel.value = devState.previewElement ?? 'Fe';
     devSel.addEventListener('change', () => {
-      devState.previewElement = devSel.value;
-      buildDevMatList();
-      if (devState.activeKey) selectDevMat(devState.activeKey);
+      // Si el filtro de familia lo esconde, quitarlo
+      const fam = APP.elementsIndex?.[devSel.value]?.group;
+      if (devState.activeFam && devState.activeFam !== fam) { devState.activeFam = null; buildDevFamFilter(); }
+      selectDevMat(devSel.value);
     });
   }
 
@@ -390,6 +409,7 @@ function buildDevFamFilter() {
 
 function buildDevMatList() {
   const list = $('devMatList');
+  const scroll = list.scrollTop;
   list.innerHTML = '';
 
   const idx = APP.elementsIndex ?? {};
@@ -466,11 +486,15 @@ function buildDevMatList() {
 
   if (list.children.length === 0)
     list.innerHTML = '<p style="padding:8px;font-size:10px;color:rgba(255,255,255,0.3)">Sin elementos</p>';
+  list.scrollTop = scroll;
 }
 
+/** Tarjeta, menú y vista previa siempre muestran el mismo elemento */
 async function selectDevMat(sym) {
-  devState.activeKey = sym;
+  devState.activeKey = devState.previewElement = sym;
+  $('devElemSelect').value = sym;
   buildDevMatList();
+  reveal($('devMatList').querySelector('.selected'));
 
   const el = APP.elementsIndex?.[sym] ?? {};
   $('devMatLabel').textContent = el.name_es ?? el.name ?? sym;
@@ -503,13 +527,11 @@ async function selectDevMat(sym) {
   }
 
   devState.overrides[sym] = pipeline;
+  if (devState.activeKey !== sym) return;      // ya se eligió otro mientras cargaba
 
   const compiled = compileSafely(pipeline, 'sphere');
-  devPreview.applyShaders(compiled.vert, compiled.frag);
-  const devElem = devState.previewElement ?? sym;
-  await devPreview.loadElement(devElem, 'all', compiled.vert, compiled.frag, 'sphere');
-
-  renderDevEditor(sym, pipeline);
+  await devPreview.loadElement(sym, 'all', compiled.vert, compiled.frag, 'sphere');
+  if (devState.activeKey === sym) renderDevEditor(sym, pipeline);
 }
 
 function hydrateBuiltin(key) {
@@ -663,11 +685,14 @@ async function devExport() {
 
 // ── Presets ───────────────────────────────────────────────────
 const BUILTIN_PRESETS = ['fe_nebula', 'fe_3d_rings'];
-let BASE_MATERIALS = [];
-fetch('../src/materials/index.json')
-  .then(r => r.ok ? r.json() : { materials: [] })
-  .then(idx => { BASE_MATERIALS = idx.materials ?? []; })
-  .catch(() => {});
+const fetchJSON = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
+const baseMaterials = fetchJSON('../src/materials/index.json').then(idx => idx?.materials ?? []);
+const _materials = new Map();
+/** Material de src/materials por su id ('Fe'). Se pide una sola vez */
+function loadMaterial(id) {
+  if (!_materials.has(id)) _materials.set(id, fetchJSON(`../src/materials/${id}.json`));
+  return _materials.get(id);
+}
 const LS_KEY = 'qsim_shaderlab_presets';
 
 function getUserPresets() {
@@ -701,42 +726,24 @@ function applyPreset(preset) {
       custom: n.custom ?? false, customName: n.customName, customGlsl: n.customGlsl,
     };
   });
+  if (preset.element) APP.element = preset.element;
   setMode('custom');
-  setTarget(APP.target);
+  setTarget(APP.target);                     // también carga el elemento
   document.querySelectorAll('.layer-btn').forEach(b =>
     b.classList.toggle('active', b.dataset.layer === APP.layer));
-  if (preset.element) loadElement(preset.element);
   toast(`"${preset.name}" cargado ✓`, 'ok');
 }
 
 // Previsualizas un preset en el viewport sin cambiar modo ni pipeline
 function previewPreset(preset) {
-  const vert = preset.compiled?.vert;
-  const frag = preset.compiled?.frag;
-  if (vert && frag) {
-    APP.activePreset = preset;  // guardar para re-aplicar después de loadElement
-    preview.applyShaders(vert, frag);
-    // Cargar el elemento del preset si es distinto al actual
-    const sym = preset.element ?? APP.element;
-    if (sym !== APP.element) loadElement(sym);
-    setCst('ok', `👁 ${preset.name}`);
-  } else {
-    // Sin compiled — construir desde pipeline si es posible
-    try {
-      const hydratedPipeline = (preset.pipeline ?? []).map(n => ({
-        ...n, def: APP.moduleDefs.find(d => d.id === n.key), id: Math.random().toString(36).slice(2)
-      }));
-      const { vert: v, frag: f } = compilePipeline(hydratedPipeline, preset.target ?? 'orbital');
-      preview.applyShaders(v, f);
-      setCst('ok', `👁 ${preset.name}`);
-    } catch { setCst('err', 'Sin shader compilado'); }
-  }
+  if (!presetShaders(preset)) { setCst('err', 'Sin shader compilado'); return; }
+  loadElement(preset.element ?? APP.element, preset);
 }
 
 function renderPresetCard(preset, isUser = false) {
   const card = document.createElement('div');
   card.className = 'preset-card';
-  card.dataset.name = preset.name ?? '';
+  card._preset = preset;
   const badge = isUser
     ? '<span class="preset-badge user">💾 caché</span>'
     : '<span class="preset-badge builtin">⚗ built-in</span>';
@@ -771,67 +778,59 @@ function renderPresetCard(preset, isUser = false) {
   return card;
 }
 
+let gallerySeq = 0;
 async function renderPresetGallery() {
   const list = $('presetList');
   if (!list) return;
-  list.innerHTML = '';
+  const seq = ++gallerySeq;
 
   // Filtrar por target activo — sphere muestra materiales de esfera, orbital los de orbital
-  const matchesTarget = p => !p.target || p.target === APP.target || p.target === 'all';
+  const target = APP.target;
+  const matchesTarget = p => p && (!p.target || p.target === target || p.target === 'all');
 
-  for (const p of getUserPresets().filter(matchesTarget))
-    list.appendChild(renderPresetCard(p, true));
-  for (const id of BUILTIN_PRESETS) {
-    try {
-      const res = await fetch(`shader_modules/presets/${id}.json`);
-      if (res.ok) {
-        const p = await res.json();
-        if (matchesTarget(p)) list.appendChild(renderPresetCard(p, false));
-      }
-    } catch { /* silencioso */ }
-  }
-  const hasBase = BASE_MATERIALS.length > 0;
-  if (hasBase) {
+  const [builtin, base] = await Promise.all([
+    Promise.all(BUILTIN_PRESETS.map(id => fetchJSON(`shader_modules/presets/${id}.json`))),
+    baseMaterials.then(ids => Promise.all(ids.map(loadMaterial))),
+  ]);
+  if (seq !== gallerySeq) return;            // se pidió otra lista mientras tanto
+
+  const cards = [
+    ...getUserPresets().filter(matchesTarget).map(p => renderPresetCard(p, true)),
+    ...builtin.filter(matchesTarget).map(p => renderPresetCard(p, false)),
+  ];
+  const shown = base.filter(matchesTarget)
+    .sort((a, b) => (APP.elementsIndex[a.element]?.number ?? 999) - (APP.elementsIndex[b.element]?.number ?? 999));
+  if (shown.length) {
     const sep = document.createElement('div');
     sep.className = 'preset-separator';
     sep.textContent = '⚛ Materiales base';
-    list.appendChild(sep);
+    cards.push(sep, ...shown.map(p => renderPresetCard(p, false)));
   }
-  for (const id of BASE_MATERIALS) {
-    try {
-      const res = await fetch(`../src/materials/${id}.json`);
-      if (res.ok) {
-        const p = await res.json();
-        if (matchesTarget(p)) list.appendChild(renderPresetCard(p, false));
-      }
-    } catch { /* silencioso */ }
-  }
-  if (list.children.length === 0)
+  list.replaceChildren(...cards);
+  if (!cards.length)
     list.innerHTML = '<p class="preset-empty">No hay presets aún.<br>Guarda uno desde Custom ✦</p>';
+  markPresetCard();
 }
 
 // ── Save / Load preset ────────────────────────────────────────
-// Selecciona y previsualizea la tarjeta de la galería cuyo nombre coincide
-// con el material asignado al elemento en elements-index.json
-function selectPresetCardByName(matName) {
-  const list = $('presetList');
-  if (!list || !matName) return;
-
-  // Quitar selección anterior
-  list.querySelectorAll('.preset-card').forEach(c => c.classList.remove('preset-card--active'));
-
-  // Buscar por data-name (más robusto que buscar en el DOM del texto)
-  const normalize = s => s.trim().toLowerCase().replace(/[\s_-]/g, '');
-  const target    = normalize(matName);
-
-  const card = [...list.querySelectorAll('.preset-card')]
-    .find(c => normalize(c.dataset.name ?? '') === target);
-
-  if (card) {
-    card.classList.add('preset-card--active');
-    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    card.click(); // previsualizea el shader automáticamente
+/** Marca la tarjeta de lo que se está viendo */
+function markPresetCard() {
+  let active = null;
+  for (const card of $('presetList')?.querySelectorAll('.preset-card') ?? []) {
+    const p = APP.activePreset, on = !!p && (card._preset === p || (card._preset.name === p.name && card._preset.created === p.created));
+    card.classList.toggle('preset-card--active', on);
+    if (on) active = card;
   }
+  reveal(active);
+}
+
+/** Desplaza solo la lista que contiene al elemento, no toda la página */
+function reveal(el) {
+  let box = el?.parentElement;
+  while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+  if (!box || box === document.body) return;
+  const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (a.top < b.top || a.bottom > b.bottom) box.scrollTop += a.top - b.top - (b.height - a.height) / 2;
 }
 
 function savePreset() {
@@ -839,7 +838,7 @@ function savePreset() {
   const out = {
     version: '3.0', created: new Date().toISOString(),
     mode: APP.mode, target: APP.target, layer: APP.layer, element: APP.element,
-    pipeline: APP.pipeline.map(n => ({
+    pipeline: (APP.mode === 'current' ? APP.activePreset?.pipeline ?? [] : APP.pipeline).map(n => ({
       key: n.key, enabled: n.enabled, params: { ...n.params },
       custom: n.custom ?? false, customName: n.customName, customGlsl: n.customGlsl,
     })),
@@ -970,10 +969,10 @@ async function init() {
   await loadModules();
   await buildElemSelect();
   bindEvents();
-  await setMode('current');  // espera que la galería cargue
-  setTarget('sphere');       // Current muestra materiales de esfera — más honesto
-  setLayer('all');
-  await loadElement(APP.element);
+  APP.target = 'sphere';     // Current muestra materiales de esfera — más honesto
+  document.querySelectorAll('.tgt-btn').forEach(b => b.classList.toggle('active', b.dataset.tgt === APP.target));
+  $('targetLabel').textContent = APP.target;
+  await setMode('current');
 }
 
 init();

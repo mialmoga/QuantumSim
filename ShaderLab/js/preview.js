@@ -371,6 +371,9 @@ export class Preview {
   }
 
   async loadElement(symbol, layer, vert, frag, target = 'orbital') {
+    // Si se pide otro mientras este carga, el viejo se descarta: si no, quedaban dos encimados
+    const seq = this._seq = (this._seq ?? 0) + 1;
+    const stale = { ok: false, stale: true, loaded: 0, total: 0, pts: 0 };
     this.clearMeshes();
 
     // Liberar geometrías del elemento anterior de la GPU
@@ -393,6 +396,7 @@ export class Preview {
           ? orbMeta.orbitals.reduce((mx, o) => Math.max(mx, o.r_max_pm ?? 0), 0) || 180
           : (elemData?.atomic_structure?.vanderwaals_radius_pm ?? 180);
 
+        if (seq !== this._seq) return stale;
         const pmScale = 1.0;
         const geo     = this._sphereGeo(rMaxOuter, MAX_PTS_PER_ORBITAL);
         this._fitCamera(rMaxOuter);
@@ -426,6 +430,7 @@ export class Preview {
         ? meta.orbitals.reduce((mx, o) => Math.max(mx, o.r_max_pm ?? 0), 0) || 180
         : (((await ElementLoader.load(symbol).catch(()=>null))?.atomic_structure?.vanderwaals_radius_pm) ?? 180);
       // pmScale = 1.0 siempre — 1wu = 1pm en todo el ecosistema
+      if (seq !== this._seq) return stale;
       const pmScale = 1.0;
       this._fitCamera(rMaxOuter);
 
@@ -449,6 +454,8 @@ export class Preview {
             .then(geo => ({ geo, orb }))
         )
       );
+
+      if (seq !== this._seq) return stale;
 
       // 5. Construir meshes
       let totalPts = 0, loaded = 0;
@@ -480,6 +487,7 @@ export class Preview {
       return { ok: true, loaded, total: orbList.length, pts: totalPts };
 
     } catch (err) {
+      if (seq !== this._seq) return stale;
       console.warn('[Preview] Fallback sintético:', err.message);
       const geo  = this._syntheticGeo();
       const mat  = this._makeMat(new THREE.Color(1, 0.45, 0.08), vert, frag, { n: 3 });

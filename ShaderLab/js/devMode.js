@@ -113,7 +113,7 @@ export const MAT_KEYS = Object.keys(MATERIALS);
  */
 export async function buildPipelineFromParams(sym) {
   try {
-    const res = await fetch(`../../src/material_params/${sym}_params.json`);
+    const res = await fetch(`../src/material_params/${sym}_params.json`);
     if (!res.ok) return null;
     const data = await res.json();
     return paramsToDevPipeline(data.shader_params, data.source_props);
