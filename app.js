@@ -29,6 +29,7 @@ import { PhysicsPanel }               from './src/ui/PhysicsPanel.js';
 import { AddPanel }                   from './src/ui/AddPanel.js';
 import { EquationPanel }              from './src/ui/EquationPanel.js';
 import { SoundEngine }                from './src/audio/SoundEngine.js';
+import { ClassPanel }                 from './src/ui/ClassPanel.js';
 import { LookPanel }                  from './src/ui/LookPanel.js';
 import { Looks, tune }                from './src/data/Looks.js';
 import { BondCloudView }              from './src/renderer/BondCloudView.js';
@@ -738,6 +739,7 @@ function initUI(world, state, joystick) {
     function togglePanel(el, btn) {
         const open = !el.classList.contains('hidden');
         [panelLeft, elemSel, addPanel, eqPanel].forEach(p => p?.classList.add('hidden'));
+        ClassPanel.hide();
         document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
         if (!open) { el.classList.remove('hidden'); btn?.classList.add('active'); }
     }
@@ -1022,6 +1024,10 @@ async function init() {
 
         // ── Apariencias: por elemento y por átomo (src/data/Looks.js) ─────
         LookPanel.init(world, _highlightBohrShell);
+        ClassPanel.init({ world, qr, clear: clearAll, close() {
+            for (const id of ['panel-left', 'elementSelector', 'addPanel', 'equationPanel']) document.getElementById(id)?.classList.add('hidden');
+            document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+        } });
         // Con el panel abierto, la vista se centra en lo que queda libre de pantalla
         const lookEl = document.getElementById('panel-right');
         const recenter = () => {

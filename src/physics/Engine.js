@@ -163,6 +163,17 @@ export class Engine {
     /** Lo más que conviene avanzar de una vez: entre pasos se revisan choques y enlaces */
     get maxStep() { return MAX_STEPS * (this._dtSlow ?? DT_REACT); }
 
+    /** Reloj y medidores al volver a una escena guardada */
+    reset(time, temperature) {
+        this.time = time;
+        this.temperature = temperature;
+        this._warm = temperature > 0;
+        this.pressure = this._push = this._pushTime = this._heat = 0;
+        this._bans = [];
+        this._x0   = null;
+        this.quiet = this.dirty = true;
+    }
+
     /**
      * Acomoda sin mover el reloj: cada átomo baja por donde lo empujan hasta que nada
      * está encimado. Para usar después de poner moléculas o cristales.

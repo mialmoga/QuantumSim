@@ -357,6 +357,47 @@
 </div>
 
 <!-- Panel Agregar (bottom-right) -->
+<!-- Clase: biblioteca y editor -->
+<div class="bottom-sheet hidden" id="classPanel">
+    <div class="eq-head">
+        <button id="classBack" class="btn-sm" title="Mis clases" data-i18n-title="class.mine" hidden>←</button>
+        <h4 class="bs-title">🎓 <span data-i18n="class.tab">Clase</span></h4>
+        <button id="classClose" class="btn-sm" title="Cerrar" data-i18n-title="equation.close">✕</button>
+    </div>
+    <div id="classLibrary">
+        <p id="classNone" class="class-hint" data-i18n="class.none">Aún no hay clases en este dispositivo.</p>
+        <div id="classList"></div>
+        <div class="btn-row">
+            <button id="classNew"  class="btn btn--blue">＋ <span data-i18n="class.new">Nueva clase</span></button>
+            <button id="classOpen" class="btn btn--panel">📂 <span data-i18n="class.open">Abrir archivo</span></button>
+        </div>
+        <input type="file" id="classFile" hidden>
+    </div>
+    <div id="classEditor" hidden>
+        <input id="classTitle" class="class-field class-title" maxlength="120" placeholder="Título de la clase" data-i18n-placeholder="class.title">
+        <p id="classEmpty" class="class-hint" data-i18n="class.how">Arma algo en el simulador y guárdalo como escena.</p>
+        <div id="classScenes"></div>
+        <button id="classCapture" class="btn btn--blue class-wide">📸 <span data-i18n="class.capture">Guardar lo que se ve como escena</span></button>
+        <div class="btn-row">
+            <button id="classPresent" class="btn btn--gold">▶ <span data-i18n="class.present">Presentar</span></button>
+            <button id="classExport"  class="btn btn--panel">💾 <span data-i18n="class.export">Archivo</span></button>
+        </div>
+    </div>
+    <p id="classNote" class="class-status" aria-live="polite"></p>
+</div>
+
+<!-- Clase: barra al presentar o repasar -->
+<div id="classBar">
+    <button id="barPrev" class="btn-sm" title="Anterior" data-i18n-title="class.prev">‹</button>
+    <div id="barText"><span id="barCount"></span> <b id="barTitle"></b><p id="barNote"></p></div>
+    <button id="barNext" class="btn-sm" title="Siguiente" data-i18n-title="class.next">›</button>
+    <div class="class-bar__tools">
+        <button id="barReset" class="btn-sm">↺ <span data-i18n="class.reset">Reiniciar escena</span></button>
+        <button id="barEdit"  class="btn-sm">✏️ <span data-i18n="class.edit">Editar</span></button>
+        <button id="barExit"  class="btn-sm">✕ <span data-i18n="class.exit">Salir</span></button>
+    </div>
+</div>
+
 <div class="bottom-sheet hidden" id="equationPanel">
     <div class="eq-head">
         <h4 class="bs-title">📝 <span data-i18n="equation.title">Ecuación química</span></h4>
@@ -472,6 +513,7 @@
 
 <!-- Grupos lateral + Consola -->
 <button class="collapse-side collapse-side--groups" id="collapseGroups">◀ <span data-i18n="groups.title">Grupos</span></button>
+<button class="collapse-side collapse-side--class" id="collapseClass">🎓 <span data-i18n="class.tab">Clase</span></button>
 <button class="collapse-side collapse-side--console" id="collapseConsole">⌨️</button>
 
 <!-- ═══════════════════════════════════════════════════════

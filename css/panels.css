@@ -1734,3 +1734,71 @@ button { font-family: inherit; cursor: pointer; }
 
 /* La temperatura solo se mide con la física corriendo */
 body[data-mode="design"] #temp-hud { display: none; }
+
+/* ── Clase ── */
+.collapse-side--class { top: calc(50% - 86px); }
+#classPanel {
+    width: min(460px, 100vw);
+    max-width: 100vw;
+    max-height: 72vh;
+    box-sizing: border-box;
+    padding: 12px 12px 16px;
+    z-index: 175;
+}
+#classPanel [hidden] { display: none; }
+#classPanel .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+#classPanel .btn { flex: 1; min-height: 42px; }
+#classPanel .btn:disabled, #classPanel .btn-sm:disabled, #classBar .btn-sm:disabled { opacity: 0.35; }
+.class-wide { width: 100%; margin-top: 10px; }
+.class-hint { margin: 4px 0 10px; font-size: 13px; color: var(--text-dim); }
+.class-status { min-height: 18px; margin: 10px 2px 0; font-size: 12px; color: #7ee2a8; }
+.class-status.bad { color: #ff9f8a; }
+.class-item { display: flex; gap: 6px; margin-bottom: 6px; }
+.class-item__open {
+    flex: 1; min-width: 0; min-height: 46px; padding: 6px 12px; text-align: left;
+    display: flex; flex-direction: column; justify-content: center;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 14px;
+}
+.class-item__open b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.class-item__open span { font-size: 11px; color: var(--text-dim); }
+.class-field {
+    width: 100%; box-sizing: border-box; padding: 7px 9px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 7px;
+    color: var(--text); font: 13px/1.4 var(--font-ui); resize: vertical;
+}
+.class-field:focus { outline: none; border-color: var(--accent); }
+.class-title { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+.class-scene {
+    display: grid; grid-template-columns: 76px 1fr; gap: 8px; padding: 8px; margin-bottom: 8px;
+    border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,0.02);
+}
+.class-scene--on { border-color: var(--accent); }
+.class-thumb { width: 76px; height: 76px; border-radius: 7px; background: #05070e; object-fit: cover; }
+.class-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.class-tools { grid-column: 1 / -1; display: flex; gap: 6px; }
+.class-tools .btn-sm { min-height: 34px; min-width: 36px; white-space: nowrap; }
+.class-tools .btn-sm:first-child, .class-tools .btn-sm:nth-child(2) { flex: 1; }
+
+#classBar {
+    position: fixed; top: calc(var(--header-h) + 6px); left: 50%; transform: translateX(-50%);
+    width: min(620px, calc(100vw - 16px)); box-sizing: border-box; z-index: 156;
+    display: none; grid-template-columns: 40px 1fr 40px; gap: 4px 8px; align-items: center; padding: 8px;
+    background: rgba(8, 10, 18, 0.88); border: 1px solid var(--border); border-radius: 12px; color: var(--text);
+}
+.presenting #classBar { display: grid; }
+#classBar > .btn-sm { width: 40px; min-height: 44px; font-size: 20px; }
+#barText { min-width: 0; text-align: center; font-size: 15px; cursor: pointer; }
+#barCount { font-size: 11px; color: var(--text-dim); }
+#barNote { margin: 4px 0 0; max-height: 26vh; overflow-y: auto; font-size: 14px; line-height: 1.45; white-space: pre-wrap; text-align: left; color: #cfdcec; }
+#barNote:empty, .class-bar--short #barNote, .class-bar--short .class-bar__tools { display: none; }
+.class-bar__tools { grid-column: 1 / -1; display: flex; justify-content: center; gap: 6px; }
+.class-bar__tools .btn-sm { min-height: 32px; }
+.class-bar--busy { opacity: 0.55; pointer-events: none; }
+.presenting #temp-hud { transform: translateY(var(--class-h, 0)); }
+.presenting #qv-tab   { transform: translateY(var(--class-h, 0)); }
+.presenting .canvas-hint { display: none; }
+#classPanel .btn-sm, #classBar .btn-sm { color: var(--text); }
+@media (min-width: 900px) {
+    #classPanel { left: auto; right: 56px; transform: none; max-height: calc(100vh - 170px); }
+    #classPanel.hidden { transform: translateY(110%); }
+}

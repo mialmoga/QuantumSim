@@ -27,7 +27,8 @@ export const LAYERS = ['sphere', 'core', 'semi', 'valence'];
 class _Looks {
 
     constructor() {
-        this._byElement = new Map();
+        this._byElement = new Map();           // las propias, guardadas en el navegador
+        this._scene     = null;                // las de la escena de una clase, si hay una abierta
         this._merged    = new WeakMap();       // look de átomo → { base, out }
         this._listeners = new Set();
         this.rev = 0;                          // sube con cada cambio
@@ -35,20 +36,37 @@ class _Looks {
         // Otra pestaña (QuantumView) guardó algo
         globalThis.addEventListener?.('storage', e => {
             if (e.key !== KEY) return;
+            const before = new Map(this._byElement);
             this._read();
+            // Con una clase abierta, lo recién guardado allá también se ve aquí
+            if (this._scene) for (const s of new Set([...before.keys(), ...this._byElement.keys()])) {
+                const now = this._byElement.get(s) ?? null;
+                if (JSON.stringify(now) !== JSON.stringify(before.get(s) ?? null)) now ? this._scene.set(s, now) : this._scene.delete(s);
+            }
             this._emit(null);
         });
     }
 
     /** Apariencia guardada de un elemento, o null si es la original */
-    element(symbol) { return this._byElement.get(symbol) ?? null; }
+    element(symbol) { return (this._scene ?? this._byElement).get(symbol) ?? null; }
+
+    /**
+     * Usa las apariencias de una escena sin tocar las propias. null: volver a las propias.
+     * @param {Object|null} looks — { Na: look, … }
+     */
+    useScene(looks) {
+        if (!looks && !this._scene) return;
+        this._scene = looks ? new Map(Object.entries(looks)) : null;
+        this._emit(null);
+    }
 
     /** @returns {boolean} false si el navegador no dejó guardarla */
     setElement(symbol, look) {
         look = isEmpty(look) ? null : { version: '1.1', ...look, element: symbol };
-        look ? this._byElement.set(symbol, look) : this._byElement.delete(symbol);
+        const to = this._scene ?? this._byElement;
+        look ? to.set(symbol, look) : to.delete(symbol);
         this._emit(symbol);
-        return this._write();
+        return this._scene ? true : this._write();
     }
 
     setAtom(atom, look) {
@@ -67,7 +85,8 @@ class _Looks {
         return out;
     }
 
-    all() { return Object.fromEntries(this._byElement); }
+    /** Las que se están viendo */
+    all() { return Object.fromEntries(this._scene ?? this._byElement); }
 
     /** @param {(symbol: string|null) => void} fn — null: pudo cambiar cualquiera */
     onChange(fn) { this._listeners.add(fn); }
@@ -82,7 +101,7 @@ class _Looks {
     }
 
     _write() {
-        try { localStorage.setItem(KEY, JSON.stringify(this.all())); return true; }
+        try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(this._byElement))); return true; }
         catch (e) { console.warn('[Looks] No se pudo guardar:', e.message); return false; }
     }
 }
@@ -139,11 +158,36 @@ export const materialLayer = preset =>
 
 // ── Archivo ─────────────────────────────────────────────────────────────────
 
+/**
+ * Una apariencia que viene de fuera: deja pasar solo lo que se entiende
+ * @returns {Object|null} null si no queda nada
+ */
+export function cleanLook(j) {
+    if (!j || typeof j !== 'object') return null;
+    const color = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c : undefined;
+    const nums  = o => Object.fromEntries(Object.entries(o ?? {}).filter(([k, v]) => k in TUNE && Number.isFinite(v)));
+    const flags = o => Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) => typeof v === 'boolean'));
+    const out = {
+        color:  color(j.color) ?? null,
+        tuning: { global: nums(j.tuning?.global), perOrbital: {} },
+        layers: { orbitals: flags(j.layers?.orbitals), layers: flags(j.layers?.layers) },
+        materials: Object.fromEntries(LAYERS.map(k => {
+            const m = j.materials?.[k];
+            return [k, typeof m?.compiled?.vert === 'string' && typeof m.compiled.frag === 'string' ? m : null];
+        })),
+    };
+    for (const [k, v] of Object.entries(j.tuning?.perOrbital ?? {})) {
+        const own = { ...nums(v), ...(color(v?.color) && { color: v.color }) };
+        if (Object.keys(own).length) out.tuning.perOrbital[k] = own;
+    }
+    return isEmpty(out) ? null : out;
+}
+
 /** @throws {Error} si no es un perfil ni un shader */
 export function parseLook(text) {
     const j = JSON.parse(text);
     if (j.compiled?.vert && j.compiled?.frag) return { shader: j };
-    if (j.tuning || j.layers || j.materials || j.color) return { look: j };
+    if (j.tuning || j.layers || j.materials || j.color) return { look: cleanLook(j) ?? {} };
     throw new Error('formato');
 }
 

@@ -1,0 +1,215 @@
+/**
+ * ClassPanel.js — La clase: escenas con título y nota, como diapositivas vivas
+ *
+ *   Panel   biblioteca de clases y editor (el maestro)
+ *   Barra   presentar o repasar: anterior, siguiente, reiniciar (todos)
+ *
+ * Todo cambio se guarda solo en este dispositivo. El archivo .qsim es para llevarla a otro.
+ */
+
+import { captureScene, restoreScene, newClass, parseClass, downloadClass } from '../data/SceneFile.js';
+import { ClassStore } from '../data/ClassStore.js';
+import { Looks }      from '../data/Looks.js';
+import { t }          from '../data/i18n.js';
+
+const $ = id => document.getElementById(id);
+let _ctx = null, _class = null, _at = -1, _busy = false, _before = null, _saving = null;
+
+export const ClassPanel = {
+
+    /** @param {{world, qr, clear: () => void, close: () => void}} ctx — close: cierra los demás paneles */
+    init(ctx) {
+        _ctx = ctx;
+        $('collapseClass').addEventListener('click', () => {
+            if ($('classPanel').classList.contains('hidden')) { ctx.close(); $('classPanel').classList.remove('hidden'); _draw(); }
+            else _hide();
+        });
+        $('classClose').addEventListener('click', _hide);
+        $('classBack').addEventListener('click', () => {
+            _flush();
+            _class = null; _at = -1; _before = null;
+            document.body.classList.remove('presenting');
+            Looks.useScene(null);
+            _draw();
+        });
+        $('classNew').addEventListener('click', () => { _class = newClass(''); _draw(); $('classTitle').focus(); });
+        $('classOpen').addEventListener('click', () => $('classFile').click());
+        $('classFile').addEventListener('change', _open);
+        $('classTitle').addEventListener('input', e => { _class.title = e.target.value; _save(); });
+        $('classCapture').addEventListener('click', () => _capture(-1));
+        $('classExport').addEventListener('click', () => { _flush(); downloadClass(_class); });
+        $('classPresent').addEventListener('click', () => _show(0, true));
+
+        $('barPrev').addEventListener('click', () => _show(_at - 1, true));
+        $('barNext').addEventListener('click', () => _show(_at + 1, true));
+        $('barReset').addEventListener('click', () => _show(_at, true));
+        $('barText').addEventListener('click', () => { $('classBar').classList.toggle('class-bar--short'); });
+        $('barEdit').addEventListener('click', () => { ctx.close(); $('classPanel').classList.remove('hidden'); _draw(); });
+        $('barExit').addEventListener('click', _exit);
+
+        new ResizeObserver(() => document.body.style.setProperty('--class-h', `${$('classBar').offsetHeight + 8}px`)).observe($('classBar'));
+        document.addEventListener('languageChanged', () => { _draw(); _bar(); });
+        addEventListener('pagehide', _flush);
+    },
+    hide: () => _hide(),
+};
+
+function _hide() { $('classPanel').classList.add('hidden'); _note(''); }
+function _note(text, bad = false) { $('classNote').textContent = text; $('classNote').classList.toggle('bad', bad); }
+
+// ── Guardado automático ─────────────────────────────────────────────────────
+
+function _save() {
+    clearTimeout(_saving);
+    _saving = setTimeout(_flush, 600);
+}
+function _flush() {
+    if (!_saving) return;
+    clearTimeout(_saving);
+    _saving = null;
+    // Una clase recién creada y vacía no vale la pena guardarla
+    if (_class && (_class.scenes.length || _class.title.trim()))
+        ClassStore.save(_class).catch(e => { console.error('[ClassPanel]', e); _note(t('class.not_saved'), true); });
+}
+
+// ── Panel ───────────────────────────────────────────────────────────────────
+
+const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls ?? '', ...(text !== undefined && { textContent: text }) });
+function button(text, title, fn, cls = 'btn-sm') {
+    const b = el('button', cls, text);
+    b.title = title;
+    b.setAttribute('aria-label', title);
+    b.addEventListener('click', fn);
+    return b;
+}
+/** Borrar pide un segundo toque */
+function trash(fn) {
+    const b = button('🗑', t('class.delete'), () => {
+        if (b._sure) return fn();
+        b._sure = true;
+        b.textContent = t('class.sure');
+        setTimeout(() => { b._sure = false; b.textContent = '🗑'; }, 3000);
+    });
+    return b;
+}
+const _count = n => t(n === 1 ? 'class.one_scene' : 'class.n_scenes').replace('{n}', n);
+const _name  = (s, i) => s.title || `${t('class.scene')} ${i + 1}`;
+
+async function _draw() {
+    if ($('classPanel').classList.contains('hidden')) return;
+    $('classLibrary').hidden = !!_class;
+    $('classEditor').hidden  = !_class;
+    $('classBack').hidden    = !_class;
+    if (!_class) return _drawLibrary();
+
+    if (document.activeElement !== $('classTitle')) $('classTitle').value = _class.title;
+    $('classExport').disabled = $('classPresent').disabled = !_class.scenes.length;
+    $('classEmpty').hidden = _class.scenes.length > 0;
+    $('classScenes').replaceChildren(..._class.scenes.map((s, i) => {
+        const row = el('div', 'class-scene' + (i === _at ? ' class-scene--on' : ''));
+        const img = el(s.thumb ? 'img' : 'div', 'class-thumb');
+        if (s.thumb) { img.src = s.thumb; img.alt = ''; }
+        const title = Object.assign(el('input', 'class-field'), { value: s.title, placeholder: `${t('class.scene')} ${i + 1}`, maxLength: 120 });
+        const note  = Object.assign(el('textarea', 'class-field'), { value: s.note, placeholder: t('class.note'), rows: 2, maxLength: 2000 });
+        title.addEventListener('input', () => { s.title = title.value; _save(); _bar(); });
+        note.addEventListener('input',  () => { s.note = note.value; _save(); _bar(); });
+        const tools = el('div', 'class-tools');
+        const move = d => { _class.scenes.splice(i + d, 0, ..._class.scenes.splice(i, 1)); _at = _at === i ? i + d : _at === i + d ? i : _at; _save(); _draw(); _bar(); };
+        const up = button('↑', t('class.up'), () => move(-1)), down = button('↓', t('class.down'), () => move(1));
+        up.disabled = i === 0; down.disabled = i === _class.scenes.length - 1;
+        tools.append(button(`👁 ${t('class.view')}`, t('class.view'), () => _show(i, false)), button(`📸 ${t('class.update')}`, t('class.update_hint'), () => _capture(i)), up, down,
+            trash(() => { _class.scenes.splice(i, 1); if (_at >= i) _at--; _save(); _draw(); _bar(); }));
+        const body = el('div', 'class-body');
+        body.append(title, note);
+        row.append(img, body, tools);
+        return row;
+    }));
+}
+
+async function _drawLibrary() {
+    let all = [];
+    try { all = await ClassStore.list(); } catch (e) { console.error('[ClassPanel]', e); _note(t('class.no_storage'), true); }
+    $('classList').replaceChildren(...all.map(c => {
+        const row = el('div', 'class-item'), open = el('button', 'class-item__open');
+        open.append(el('b', '', c.title || t('class.untitled')), el('span', '', _count(c.scenes.length)));
+        open.addEventListener('click', () => { _class = c; _at = -1; _draw(); });
+        row.append(open, trash(async () => { await ClassStore.remove(c.id); _drawLibrary(); }));
+        return row;
+    }));
+    $('classNone').hidden = all.length > 0;
+}
+
+// ── Escenas ─────────────────────────────────────────────────────────────────
+
+function _capture(i) {
+    if (!_ctx.world.atoms.size) return _note(t('class.nothing'), true);
+    const now = captureScene(_ctx);
+    if (i < 0) { _class.scenes.push({ title: '', note: '', ...now }); _at = _class.scenes.length - 1; }
+    else { Object.assign(_class.scenes[i], now); _at = i; }
+    _save();
+    _draw();
+    _bar();
+    _note(t(i < 0 ? 'class.captured' : 'class.updated').replace('{x}', _name(_class.scenes[_at], _at)));
+}
+
+/** @param {boolean} present — cerrar el panel y dejar la barra */
+async function _show(i, present) {
+    const s = _class?.scenes[i];
+    if (!s || _busy) return;
+    _busy = true;
+    $('classBar').classList.add('class-bar--busy');
+    // Lo que había antes de abrir la clase se devuelve al salir
+    if (_at < 0 && !_before && _ctx.world.atoms.size) _before = captureScene(_ctx);
+    try {
+        await restoreScene(_ctx, s);
+        _at = i;
+        if (present) { document.body.classList.add('presenting'); _hide(); }
+        _note('');
+    } catch (e) {
+        console.error('[ClassPanel]', e);
+        _note(t('class.cant_show'), true);
+    } finally {
+        _busy = false;
+        $('classBar').classList.remove('class-bar--busy');
+        _draw();
+        _bar();
+    }
+}
+
+function _bar() {
+    const s = _class?.scenes[_at];
+    if (!document.body.classList.contains('presenting')) return;
+    if (!s) return _exit();
+    $('barCount').textContent = `${_at + 1}/${_class.scenes.length}`;
+    $('barTitle').textContent = _name(s, _at);
+    $('barNote').textContent  = s.note;
+    $('barPrev').disabled = _at === 0;
+    $('barNext').disabled = _at === _class.scenes.length - 1;
+}
+
+async function _exit() {
+    if (_busy) return;
+    document.body.classList.remove('presenting');
+    _at = -1;
+    const back = _before;
+    _before = null;
+    if (back) { _busy = true; try { await restoreScene(_ctx, back); } finally { _busy = false; } }
+    Looks.useScene(null);
+    _draw();
+}
+
+/** Abrir un archivo: se guarda en este dispositivo y empieza por la primera escena */
+async function _open(e) {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+        const c = parseClass(await file.text());
+        _flush();
+        _class = c;
+        _at = -1;
+        _save();
+        _flush();
+        if (c.scenes.length) await _show(0, true); else _draw();
+    } catch (err) { console.info('[ClassPanel]', err.message); _note(t('class.bad_file'), true); }
+}
