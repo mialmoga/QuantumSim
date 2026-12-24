@@ -30,7 +30,6 @@ import { AddPanel }                   from './src/ui/AddPanel.js';
 import { SoundEngine }                from './src/audio/SoundEngine.js';
 import { buildLayerPanel }            from './src/renderer/LayerPanel.js';
 import { GestureIntegration }         from './src/input/GestureIntegration.js';
-import { forceReload }                from './src/pwa/offline.js';
 import * as THREE                     from 'three';
 
 const DevConsole = Console;
@@ -843,7 +842,7 @@ function initUI(world, state, joystick) {
         }
     });
 
-    document.getElementById('forceReloadBtn')?.addEventListener('click', forceReload);
+    document.getElementById('forceReloadBtn')?.addEventListener('click', () => location.reload());
 
     // Botón copiar consola — se inyecta en .dev-console__actions
     requestAnimationFrame(() => {

@@ -200,7 +200,7 @@ const _activeMaterials = { sphere: null, core: null, semi: null, valence: null }
 // Materiales base — cargados desde /src/materials/index.json
 let BASE_MATERIAL_IDS = [];
 try {
-    const res = await fetch('../src/materials/index.json');
+    const res = await fetch('./src/materials/index.json');
     if (res.ok) {
         const idx = await res.json();
         BASE_MATERIAL_IDS = idx.materials ?? [];
@@ -235,7 +235,7 @@ async function populateMatSelects() {
             // Para sphere: todos los materiales base
             // Para capas orbital: solo los que no son sphere (target=orbital)
             try {
-                const res = await fetch(`../src/materials/${id}.json`);
+                const res = await fetch(`./src/materials/${id}.json`);
                 if (!res.ok) continue;
                 const preset = await res.json();
                 // Sphere solo acepta target=sphere, capas solo target=orbital
@@ -265,7 +265,7 @@ document.querySelectorAll('.mat-select').forEach(sel => {
             return;
         }
         try {
-            const res    = await fetch(`../src/materials/${id}.json`);
+            const res    = await fetch(`./src/materials/${id}.json`);
             const preset = await res.json();
             _applyMaterialPreset(layer, preset);
         } catch (e) {

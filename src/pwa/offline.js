@@ -100,19 +100,6 @@ async function _download() {
     }
 }
 
-/**
- * Recarga del logo: vacía la copia local solo si de verdad hay internet.
- * Sin red, borrarla dejaría la app muerta.
- */
-export async function forceReload() {
-    try {
-        const res = await fetch(new URL('site.webmanifest', ROOT), { cache: 'no-store', headers: DIRECT });
-        if (res.ok && 'caches' in window)
-            await Promise.all((await caches.keys()).map(n => caches.delete(n)));
-    } catch { /* sin internet: conservar la copia */ }
-    location.reload();
-}
-
 async function _init() {
     if (!supported) return;
     await navigator.serviceWorker.register(new URL('sw.js', ROOT));
