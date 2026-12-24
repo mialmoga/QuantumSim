@@ -204,14 +204,19 @@ export class Reactions {
     }
 }
 
-const SUB = '₀₁₂₃₄₅₆₇₈₉';
-/** ['H','O','H'] → 'H₂O'. Orden usual: C, H (si hay C); si no, del menos al más electronegativo */
-const RANK = ['Cs','K','Na','Li','Ca','Mg','Al','Fe','Zn','Cu','Si','P','C','S','N','H','I','Br','Cl','O','F'];
+const SUB   = '₀₁₂₃₄₅₆₇₈₉';
+const toSub = k => String(k).replace(/\d/g, d => SUB[d]);
+/** ['H','O','H'] → 'H₂O', en el orden que se usa en clase: H₂SO₄, NaOH, NH₃, CH₄ */
+const RANK = ['Cs','K','Na','Li','Ca','Mg','Al','Fe','Zn','Cu','Si','H','P','S','C','N','I','Br','Cl','O','F'];
 export function formula(symbols) {
     const n = {};
     for (const s of symbols) n[s] = (n[s] ?? 0) + 1;
-    if (n.N === 1 && n.H === 3 && symbols.length === 4) return 'NH₃';
-    const pos = s => n.C && s === 'C' ? -2 : n.C && s === 'H' ? -1 : (RANK.indexOf(s) + 1 || 5);
+    if (n.H && Object.keys(n).every(s => s === 'N' || s === 'P' || s === 'H')) {
+        const c = n.N ? 'N' : 'P';                                       // NH₃, PH₃
+        if (n[c]) return c + (n[c] > 1 ? toSub(n[c]) : '') + 'H' + (n.H > 1 ? toSub(n.H) : '');
+    }
+    const base = ['Cs','K','Na','Li','Ca','Mg','Al'].some(s => n[s]) && n.O && n.O === n.H;   // NaOH
+    const pos = s => n.C && s === 'C' ? -2 : n.C && s === 'H' ? -1 : base && s === 'H' ? 99 : (RANK.indexOf(s) + 1 || 5);
     return Object.keys(n).sort((a, b) => pos(a) - pos(b))
-        .map(s => s + (n[s] > 1 ? String(n[s]).replace(/\d/g, d => SUB[d]) : '')).join('');
+        .map(s => s + (n[s] > 1 ? toSub(n[s]) : '')).join('');
 }

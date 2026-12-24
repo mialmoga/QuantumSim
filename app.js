@@ -27,6 +27,7 @@ import { ElementSelector }            from './src/ui/ElementSelector.js';
 import { GroupPanel }                 from './src/ui/GroupPanel.js';
 import { PhysicsPanel }               from './src/ui/PhysicsPanel.js';
 import { AddPanel }                   from './src/ui/AddPanel.js';
+import { EquationPanel }              from './src/ui/EquationPanel.js';
 import { SoundEngine }                from './src/audio/SoundEngine.js';
 import { buildLayerPanel }            from './src/renderer/LayerPanel.js';
 import { BondCloudView }              from './src/renderer/BondCloudView.js';
@@ -768,10 +769,16 @@ function initUI(world, state, joystick) {
     const panelLeft = document.getElementById('panel-left');
     const elemSel   = document.getElementById('elementSelector');
     const addPanel  = document.getElementById('addPanel');
+    const eqPanel   = document.getElementById('equationPanel');
+    document.getElementById('openEquation')?.addEventListener('click', () => {
+        addPanel?.classList.add('hidden');
+        eqPanel?.classList.remove('hidden');
+    });
+    document.getElementById('eqClose')?.addEventListener('click', () => eqPanel?.classList.add('hidden'));
 
     function togglePanel(el, btn) {
         const open = !el.classList.contains('hidden');
-        [panelLeft, elemSel, addPanel].forEach(p => p?.classList.add('hidden'));
+        [panelLeft, elemSel, addPanel, eqPanel].forEach(p => p?.classList.add('hidden'));
         document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
         if (!open) { el.classList.remove('hidden'); btn?.classList.add('active'); }
     }
@@ -953,6 +960,11 @@ async function init() {
         initUI(world, state, joystick);
         PhysicsPanel.init(world, qr);
         AddPanel.init(world, qr).catch(err => DevConsole.warn('AddPanel: ' + err.message));
+        EquationPanel.init({ world, qr, clear() {
+            _clouds.close();
+            state._clearSel();
+            for (const id of [...world.atoms.keys()]) { pool.onAtomRemoved(id); world.removeAtom(id); }
+        } }).catch(err => DevConsole.warn('EquationPanel: ' + err.message));
 
         // ── Mode toggle: ⚛ átomos / ⬡ moléculas ─────────────────────────────
         const modeAtomBtn = document.getElementById('modeAtom');

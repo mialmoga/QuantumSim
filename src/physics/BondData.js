@@ -40,3 +40,8 @@ export function bondData(a, b, order = 1) {
     const f = [1, 0.87, 0.78][order - 1] ?? 1;
     return { pm: (a.radius + b.radius) * f, eV: (Math.sqrt(own(a) * own(b)) + d * d * (Math.abs(d) > 1.7 ? 0.5 : 1)) * [1, 1.8, 2.5][order - 1] };
 }
+
+/** kJ/mol de tabla, o null si ese enlace no está */
+export function tableEnergy(symA, symB, order = 1) {
+    return T[[symA, symB].sort().join('-')]?.[order - 1]?.[1] ?? null;
+}

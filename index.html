@@ -346,8 +346,32 @@
 </div>
 
 <!-- Panel Agregar (bottom-right) -->
+<div class="bottom-sheet hidden" id="equationPanel">
+    <div class="eq-head">
+        <h4 class="bs-title">📝 <span data-i18n="equation.title">Ecuación química</span></h4>
+        <button id="eqClose" class="btn-sm" title="Cerrar" data-i18n-title="equation.close">✕</button>
+    </div>
+    <div class="eq-line">
+        <input id="eqInput" type="text" inputmode="none" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="2H₂ + O₂ → 2H₂O">
+        <button id="eqBack" class="eq-key eq-key--sym" title="Borrar" data-i18n-title="equation.back">⌫</button>
+    </div>
+    <div id="eqStatus" aria-live="polite"></div>
+    <div id="eqKeys" class="eq-keys"></div>
+    <div class="btn-row eq-tools">
+        <button id="eqNative" class="btn-sm">⌨️ <span data-i18n="equation.native">Más elementos</span></button>
+        <button id="eqClear" class="btn-sm"><span data-i18n="equation.clear">Limpiar</span></button>
+        <label class="check-row"><input type="checkbox" id="eqEmpty" checked><span data-i18n="equation.empty_first">Vaciar antes</span></label>
+    </div>
+    <div class="btn-row">
+        <button id="eqBalance" class="btn btn--gold">⚖️ <span data-i18n="equation.balance">Balancear</span></button>
+        <div class="eq-times"><button id="eqLess" class="btn-sm">−</button><span id="eqTimes">×4</span><button id="eqMore" class="btn-sm">+</button></div>
+        <button id="eqPlace" class="btn btn--blue">🧪 <span data-i18n="equation.place">Poner reactivos</span></button>
+    </div>
+</div>
+
 <div class="bottom-sheet bottom-sheet--right hidden" id="addPanel">
     <h4 class="bs-title">➕ <span data-i18n="panels.add">Agregar</span></h4>
+    <button class="btn btn--blue" id="openEquation" style="width:100%;margin-bottom:10px">📝 <span data-i18n="equation.open">Escribir una ecuación</span></button>
     <div class="seg-ctrl seg-ctrl--3" class="mb-md">
         <button class="seg-btn seg-btn--active" id="showMolecules">⚗️ <span data-i18n="add.molecules">Moléculas</span></button>
         <button class="seg-btn" id="showCrystals">💎 <span data-i18n="add.crystals">Cristales</span></button>

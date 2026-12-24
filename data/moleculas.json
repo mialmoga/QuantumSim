@@ -2264,5 +2264,841 @@
         "order": 1
       }
     ]
+  },
+  {
+    "name": "Nitrógeno",
+    "name_en": "Nitrogen",
+    "formula": "N₂",
+    "icon": "🌬️",
+    "atoms": [
+      {
+        "element": "N",
+        "position": [
+          -55.0,
+          0,
+          0
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          55.0,
+          0,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 3
+      }
+    ]
+  },
+  {
+    "name": "Cloro",
+    "name_en": "Chlorine",
+    "formula": "Cl₂",
+    "icon": "🟢",
+    "atoms": [
+      {
+        "element": "Cl",
+        "position": [
+          -99.5,
+          0,
+          0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          99.5,
+          0,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Flúor",
+    "name_en": "Fluorine",
+    "formula": "F₂",
+    "icon": "⚡",
+    "atoms": [
+      {
+        "element": "F",
+        "position": [
+          -71.0,
+          0,
+          0
+        ]
+      },
+      {
+        "element": "F",
+        "position": [
+          71.0,
+          0,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Cloruro de Hidrógeno",
+    "name_en": "Hydrogen Chloride",
+    "formula": "HCl",
+    "icon": "🧪",
+    "atoms": [
+      {
+        "element": "H",
+        "position": [
+          -63.5,
+          0,
+          0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          63.5,
+          0,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Fluoruro de Hidrógeno",
+    "name_en": "Hydrogen Fluoride",
+    "formula": "HF",
+    "icon": "🧪",
+    "atoms": [
+      {
+        "element": "H",
+        "position": [
+          -46.0,
+          0,
+          0
+        ]
+      },
+      {
+        "element": "F",
+        "position": [
+          46.0,
+          0,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Bromuro de Hidrógeno",
+    "name_en": "Hydrogen Bromide",
+    "formula": "HBr",
+    "icon": "🧪",
+    "atoms": [
+      {
+        "element": "H",
+        "position": [
+          -70.5,
+          0,
+          0
+        ]
+      },
+      {
+        "element": "Br",
+        "position": [
+          70.5,
+          0,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Monóxido de Carbono",
+    "name_en": "Carbon Monoxide",
+    "formula": "CO",
+    "icon": "☠️",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -56.5,
+          0,
+          0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          56.5,
+          0,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 3
+      }
+    ]
+  },
+  {
+    "name": "Óxido Nítrico",
+    "name_en": "Nitric Oxide",
+    "formula": "NO",
+    "icon": "💨",
+    "atoms": [
+      {
+        "element": "N",
+        "position": [
+          -57.5,
+          0,
+          0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          57.5,
+          0,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 2
+      }
+    ]
+  },
+  {
+    "name": "Cloruro de Potasio",
+    "name_en": "Potassium Chloride",
+    "formula": "KCl",
+    "icon": "🧂",
+    "atoms": [
+      {
+        "element": "K",
+        "position": [
+          -133.5,
+          0,
+          0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          133.5,
+          0,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Dióxido de Nitrógeno",
+    "name_en": "Nitrogen Dioxide",
+    "formula": "NO₂",
+    "icon": "🟤",
+    "atoms": [
+      {
+        "element": "N",
+        "position": [
+          0,
+          -31.3,
+          0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          110.5,
+          15.6,
+          0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -110.5,
+          15.6,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Dióxido de Azufre",
+    "name_en": "Sulfur Dioxide",
+    "formula": "SO₂",
+    "icon": "🌋",
+    "atoms": [
+      {
+        "element": "S",
+        "position": [
+          0,
+          -48.4,
+          0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          123.2,
+          24.2,
+          0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -123.2,
+          24.2,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 2
+      }
+    ]
+  },
+  {
+    "name": "Trióxido de Azufre",
+    "name_en": "Sulfur Trioxide",
+    "formula": "SO₃",
+    "icon": "🌋",
+    "atoms": [
+      {
+        "element": "S",
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          0,
+          142.0,
+          0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -123.0,
+          -71.0,
+          0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          123.0,
+          -71.0,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 2
+      }
+    ]
+  },
+  {
+    "name": "Sulfuro de Hidrógeno",
+    "name_en": "Hydrogen Sulfide",
+    "formula": "H₂S",
+    "icon": "🥚",
+    "atoms": [
+      {
+        "element": "S",
+        "position": [
+          0,
+          -62.1,
+          0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          96.4,
+          31.0,
+          0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -96.4,
+          31.0,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Agua Oxigenada",
+    "name_en": "Hydrogen Peroxide",
+    "formula": "H₂O₂",
+    "icon": "🫧",
+    "atoms": [
+      {
+        "element": "O",
+        "position": [
+          -74.0,
+          -15.2,
+          -22.1
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          74.0,
+          -15.2,
+          -22.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -90.7,
+          79.4,
+          -22.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          90.7,
+          -49.0,
+          66.2
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Hidróxido de Sodio (sosa)",
+    "name_en": "Sodium Hydroxide",
+    "formula": "NaOH",
+    "icon": "🧼",
+    "atoms": [
+      {
+        "element": "Na",
+        "position": [
+          -160.1,
+          -10.9,
+          0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          34.9,
+          -10.9,
+          0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          125.1,
+          21.9,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Hidróxido de Potasio",
+    "name_en": "Potassium Hydroxide",
+    "formula": "KOH",
+    "icon": "🧼",
+    "atoms": [
+      {
+        "element": "K",
+        "position": [
+          -176.7,
+          -10.9,
+          0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          43.3,
+          -10.9,
+          0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          133.5,
+          21.9,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Acetileno",
+    "name_en": "Acetylene",
+    "formula": "C₂H₂",
+    "icon": "🔥",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -60.0,
+          0,
+          0
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          60.0,
+          0,
+          0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -166.0,
+          0,
+          0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          166.0,
+          0,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 3
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Etileno",
+    "name_en": "Ethylene",
+    "formula": "C₂H₄",
+    "icon": "🍌",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -67.0,
+          0,
+          0
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          67.0,
+          0,
+          0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -123.6,
+          93.1,
+          0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -123.6,
+          -93.1,
+          0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          123.6,
+          93.1,
+          0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          123.6,
+          -93.1,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 5,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Metanol",
+    "name_en": "Methanol",
+    "formula": "CH₃OH",
+    "icon": "🔥",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -34.6,
+          -15.2,
+          0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          108.4,
+          -15.2,
+          0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -70.9,
+          36.2,
+          89.0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -70.9,
+          -117.9,
+          0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -70.9,
+          36.2,
+          -89.0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          138.9,
+          75.9,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 5,
+        "order": 1
+      }
+    ]
   }
 ]
