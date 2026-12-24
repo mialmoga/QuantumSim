@@ -286,6 +286,14 @@
     "peace": "✌️ peace → move",
     "palm": "🖐️ palm → release"
   },
+  "reactions": {
+    "toggle": "Chemical reactions",
+    "didactic_desc": "Barriers at 30%, like a super catalyst. The energy each reaction releases or costs is real.",
+    "realistic_desc": "Estimated barriers, no tricks. Many reactions need thousands of degrees or lots of patience.",
+    "hud": "Barriers at 30%",
+    "releases": "releases",
+    "absorbs": "absorbs"
+  },
   "settings": {
     "surface": "Far surface",
     "offline_idle": "Offline",

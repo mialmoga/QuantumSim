@@ -286,6 +286,14 @@
     "peace": "✌️ paz → mover",
     "palm": "🖐️ palma → soltar"
   },
+  "reactions": {
+    "toggle": "Reacciones químicas",
+    "didactic_desc": "Barreras al 30%, como con un supercatalizador. La energía que libera o cuesta cada reacción es la real.",
+    "realistic_desc": "Barreras estimadas sin trampa. Muchas reacciones necesitan miles de grados o mucha paciencia.",
+    "hud": "Barreras al 30%",
+    "releases": "libera",
+    "absorbs": "absorbe"
+  },
   "settings": {
     "surface": "Superficie lejana",
     "offline_idle": "Sin internet",

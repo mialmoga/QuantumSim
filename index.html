@@ -252,8 +252,12 @@
                 <p class="hint" data-i18n="temperature.color_by_temp_desc">azul = frío · naranja = caliente · ámbar = plasma</p>
             </div>
             <div class="panel-section">
-                <label class="check-row"><input type="checkbox" id="thermalDissociationToggle"><span>⚛️ <span data-i18n="temperature.thermal_dissociation">Disociación Térmica (Boltzmann)</span></span></label>
-                <label class="check-row"><input type="checkbox" id="metathesisToggle"><span>⚗️ <span data-i18n="temperature.metathesis">Metátesis (A-B + C-D → A-C + B-D)</span></span></label>
+                <label class="check-row"><input type="checkbox" id="reactionsToggle" checked><span>⚗️ <span data-i18n="reactions.toggle">Reacciones químicas</span></span></label>
+                <div class="seg-ctrl">
+                    <button class="seg-btn seg-btn--active" id="modeDidactic">🎓 <span data-i18n="temperature.mode_didactic">Didáctico</span></button>
+                    <button class="seg-btn" id="modeRealistic">⚗️ <span data-i18n="temperature.mode_realistic">Realista</span></button>
+                </div>
+                <p class="hint" id="reactionModeDesc" data-i18n="reactions.didactic_desc">Barreras al 30%, como con un supercatalizador. La energía que libera o cuesta cada reacción es la real.</p>
             </div>
             <div class="slider-row"><span>⏱️ <span data-i18n="temperature.thermostat_speed_short">Vel. termostato</span></span><input type="range" id="tempTauSlider" min="5" max="200" step="5" value="60"><span class="slider-val" id="tempTauValue">60</span></div>
             <p class="hint" data-i18n="temperature.thermostat_desc">Bajo = brusco · Alto = gradual y suave</p>
@@ -439,11 +443,13 @@
     <div class="temp-hud__divider"></div>
     <div class="temp-hud__row"><span class="temp-hud__label">🔥 Suelo</span><span class="temp-hud__value" id="hudFloorTemp">— K</span></div>
     <div class="temp-hud__row"><span class="temp-hud__label">❄️ Techo</span><span class="temp-hud__value" id="hudCeilingTemp">— K</span></div>
+    <div class="temp-hud__row" id="hudMode"><span class="temp-hud__label">🎓 <span data-i18n="reactions.hud">Barreras al 30%</span></span></div>
 </div>
 
 <!-- ═══════════════════════════════════════════════════════
      HINT NOTIFICATION
 ═══════════════════════════════════════════════════════ -->
+<div id="reactionFeed" class="hidden" aria-live="polite"></div>
 <div id="hint"></div>
 
 <!-- ═══════════════════════════════════════════════════════

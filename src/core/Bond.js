@@ -419,18 +419,6 @@ export class Bond {
     // Alias legible para la profundidad del pozo de Morse (usado en disociación térmica)
     get De() { return this.deEV; }
 
-    /**
-     * Ruptura térmica (Arrhenius): intenta ν veces por fs, con probabilidad
-     * exp(−De/kBT). No depende de los FPS.
-     * @param {number} kBT — eV
-     * @param {number} fs  — tiempo simulado desde la última vez
-     */
-    checkThermalDissociation(kBT, fs) {
-        if (this.broken || this.progress < 0.5 || this.targetProgress <= 0 || kBT < 0.001) return false;
-        const NU = 0.1;   // 1/fs, frecuencia típica de vibración
-        return Math.random() < NU * fs * Math.exp(-this.deEV / kBT);
-    }
-
     // Fuerza ruptura con fade (llamar externamente para romper sin física)
     forceBreak()    { this._breakBond(); }
 
@@ -444,7 +432,21 @@ export class Bond {
         };
     }
 
-    dispose() {
+    /** Cambia el orden (sencillo, doble, triple) con sus datos reales */
+    setOrder(order, { pm, eV }) {
+        this.order = order;
+        this.equilibriumLength = pm;
+        this.deEV     = eV;
+        this.designed = false;
+        this.ageFs    = 0;
+        this.ruptureLength = pm + MORSE_RUPTURE_FACTOR / this.morseA;
+        this._disposeMesh();
+        this._pi1 = this._pi2 = null;
+        this._buildMesh();
+        this.updateMesh();
+    }
+
+    _disposeMesh() {
         if (this.mesh) {
             [this._sigma, this._pi1, this._pi2].filter(Boolean).forEach(sb => {
                 // No disponer geo — es compartida entre todos los bonds
@@ -453,6 +455,10 @@ export class Bond {
             this.mesh.parent?.remove(this.mesh);
             this.mesh = null;
         }
+    }
+
+    dispose() {
+        this._disposeMesh();
         this.atomA.removeBond(this);
         this.atomB.removeBond(this);
     }

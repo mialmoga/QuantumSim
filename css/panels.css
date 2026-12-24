@@ -1655,3 +1655,27 @@ button { font-family: inherit; cursor: pointer; }
 #mo-card i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 2px 0 4px; }
 .mo-plus  { background: #35b8ff; }
 .mo-minus { background: #ff7a2f; }
+
+/* ── Letrero de reacciones ── */
+#reactionFeed {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
+    padding: 8px 12px;
+    background: rgba(8, 10, 18, 0.86);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: #dfe9f5;
+    font: 13px/1.5 var(--font-ui);
+    pointer-events: none;
+    z-index: 95;
+}
+#reactionFeed.hidden { display: none; }
+.reaction-row + .reaction-row { opacity: 0.6; }
+.reaction-row span { margin-left: 8px; font-size: 11px; white-space: nowrap; }
+.reaction-out { color: #ff9f5a; }
+.reaction-in  { color: #6cc4ff; }

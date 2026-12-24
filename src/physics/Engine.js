@@ -96,6 +96,8 @@ export class Engine {
         this._pushTime   = 0;
         this._pairs      = new Float64Array(0);
         this._nPairs     = 0;
+        this._heat       = 0;          // eV por repartir (reacciones); negativo = deuda
+        this._bans       = [];         // pares recién separados, no se buscan por un rato
     }
 
     /**
@@ -107,16 +109,68 @@ export class Engine {
      */
     step(atoms, bonds, dtSec, env) {
         if (!atoms.size) return;
+        const old = this.list, changed = this.dirty;
         this._load(atoms, bonds, env);
         const total = dtSec * this.fsPerSecond;
         const n     = Math.min(MAX_STEPS, Math.max(1, Math.ceil(total / this._dtSlow)));
         const dt    = Math.min(total / n, this._dtSlow);
-        const inner = Math.ceil(dt / this._dtFast);
+        const inner = Math.ceil(dt / (this._dtFast * (this.temperature > 1500 ? 0.5 : 1)));   // caliente = más fino
         this._slow(env); this._fast(env);
+        // Cambiaron los enlaces: la energía que apareció o faltó es el calor de la
+        // reacción. Así la cuenta cierra sin importar qué reacción fue.
+        if (changed && old && old.length === this.list.length && old.every((a, i) => a === this.list[i]))
+            this._heat += this.potential - (this._uFast + this._uSlow);
         for (let s = 0; s < n; s++) this._advance(dt, inner, env);
         this.time += dt * n;
+        for (const { b } of this.bonds) if (b._snap) { b._snap = false; b._breakBond(); this.dirty = true; }
+        this._shareHeat(env);
+        if (this._bans.length && this._bans[0].until < this.time) {
+            this._bans = this._bans.filter(b => b.until >= this.time);
+            this.dirty = true;
+        }
         this._store();
         this._measure(dt * n, env);
+    }
+
+    sameMolecule(a, b) {
+        const i = this._at?.get(a), j = this._at?.get(b);
+        return i !== undefined && j !== undefined && this._mol[i] === this._mol[j];
+    }
+
+    // ── Calor de reacción ─────────────────────────────────────────────────
+
+    /** Estos dos no se atraen durante un rato: acaban de separarse */
+    ban(a, b, fs = 200) { this._bans.push({ a, b, until: this.time + fs }); this.dirty = true; }
+
+    /** Separa dos fragmentos con cierta energía, que se cobra al calor */
+    pushApart(a, b, eV) {
+        this.ban(a, b);
+        const wa = a.frozen ? 0 : 1 / a.mass, wb = b.frozen ? 0 : 1 / b.mass;
+        if (!(wa + wb)) return;
+        const dx = b.position.x - a.position.x, dy = b.position.y - a.position.y, dz = b.position.z - a.position.z;
+        const r = Math.hypot(dx, dy, dz) || 1;
+        const u = ((b.velocity.x - a.velocity.x) * dx + (b.velocity.y - a.velocity.y) * dy + (b.velocity.z - a.velocity.z) * dz) / r;
+        const mu = 1 / (wa + wb), goal = Math.sqrt(2 * eV * ACC / mu);
+        if (u >= goal) return;
+        const J = mu * (goal - u);
+        a.velocity.set(a.velocity.x - J * wa * dx / r, a.velocity.y - J * wa * dy / r, a.velocity.z - J * wa * dz / r);
+        b.velocity.set(b.velocity.x + J * wb * dx / r, b.velocity.y + J * wb * dy / r, b.velocity.z + J * wb * dz / r);
+        this._heat -= (0.5 * mu * (goal * goal - u * u) / ACC);
+    }
+
+    /** Con baño, el ambiente absorbe el calor. Aislado, acelera a todos los átomos */
+    _shareHeat(env) {
+        if (!this._heat) return;
+        if (env.bathT !== null) { this._heat = 0; return; }
+        const { v, w, _n: n } = this;
+        let K = 0;
+        for (let i = 0, k = 0; i < n; i++, k += 3) if (w[i]) K += 0.5 / w[i] * (v[k] ** 2 + v[k + 1] ** 2 + v[k + 2] ** 2);
+        K /= ACC;
+        if (K <= 0) return;
+        const E = Math.max(-0.3 * K, Math.min(0.5 * K, this._heat)), c = Math.sqrt(1 + E / K);
+        for (let k = 0; k < n * 3; k++) v[k] *= c;
+        this._heat -= E;
+        if (Math.abs(this._heat) < 1e-6) this._heat = 0;
     }
 
     // ── Entrada y salida ──────────────────────────────────────────────────
@@ -192,6 +246,7 @@ export class Engine {
             for (const [k] of nb[j]) if (k !== i) { ex.add(key(i, k)); for (const [l] of nb[k]) if (l !== i) ex.add(key(i, l)); }
         }
         // Puentes de hidrógeno dibujados: solo visuales, la fuerza es Coulomb
+        for (const { a, b } of this._bans) if (at.has(a) && at.has(b)) ex.add(key(at.get(a), at.get(b)));
 
         // Ángulos (moléculas) y resortes a segundos vecinos (cristales)
         this.angles = []; this.springs = [];
@@ -227,7 +282,7 @@ export class Engine {
             const a = list[i], bonded = nb[i].length > 0;
             const polar = a.symbol === 'H' && nb[i].some(([j]) => /^(N|O|F)$/.test(list[j].symbol));
             const open  = a.canBond();
-            const k = `${a.symbol}|${bonded}|${polar}|${open}`;
+            const k = `${a.symbol}|${bonded}|${polar}|${open ? a.usedValence() : '-'}`;
             if (!kinds.has(k)) { kinds.set(k, rep.length); rep.push({ a, bonded, polar, open }); }
             kind[i] = kinds.get(k);
             this.r[i] = a.radius;
@@ -250,7 +305,7 @@ export class Engine {
             if (A.open && B.open && env.autoBond && env.canPair(A.a, B.a)) {
                 // Todavía pueden enlazarse: se atraen como lo haría ese enlace
                 this._De[o] = env.pairEnergy(A.a, B.a);
-                this._re[o] = A.a.radius + B.a.radius;
+                this._re[o] = env.pairLength(A.a, B.a);
                 this._dtSlow = DT_REACT;
             }
         }
@@ -351,7 +406,7 @@ export class Engine {
             const a = i * 3, c = j * 3;
             const dx = x[c] - x[a], dy = x[c + 1] - x[a + 1], dz = x[c + 2] - x[a + 2];
             const r = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-3;
-            if (r > b.ruptureLength) { b._breakBond(); this.dirty = true; continue; }
+            if (r > b.ruptureLength) b._snap = true;             // se rompe al terminar el paso
             const De = b.deEV * env.bondStrength, e = Math.exp(-b.morseA * (r - b.equilibriumLength));
             const F = 2 * De * b.morseA * (1 - e) * e / r;
             U += De * ((1 - e) ** 2 - 1);
@@ -438,7 +493,7 @@ export class Engine {
             const c = Math.exp(-env.drag * dt);
             for (let k = 0; k < n * 3; k++) v[k] *= c;
         }
-        // Enlace recién nacido: suelta su exceso de vibración al ambiente (~100 fs)
+        // Enlace recién nacido: su exceso de vibración pasa a calor (~100 fs)
         for (const o of this.bonds) {
             const b = o.b;
             if (b.lattice || b.designed || (b.ageFs = (b.ageFs ?? 0) + dt) > 150) continue;
@@ -447,7 +502,8 @@ export class Engine {
             const dx = x[c] - x[a], dy = x[c + 1] - x[a + 1], dz = x[c + 2] - x[a + 2];
             const r2 = dx * dx + dy * dy + dz * dz || 1;
             const u = ((v[c] - v[a]) * dx + (v[c + 1] - v[a + 1]) * dy + (v[c + 2] - v[a + 2]) * dz) / r2;
-            const j = u * (1 - Math.exp(-dt / 15)) / (wi + wj);
+            const c2 = Math.exp(-dt / 15), j = u * (1 - c2) / (wi + wj);
+            this._heat += 0.5 * u * u * r2 * (1 - c2 * c2) / (wi + wj) / ACC;
             v[a] += j * wi * dx; v[a + 1] += j * wi * dy; v[a + 2] += j * wi * dz;
             v[c] -= j * wj * dx; v[c + 1] -= j * wj * dy; v[c + 2] -= j * wj * dz;
         }

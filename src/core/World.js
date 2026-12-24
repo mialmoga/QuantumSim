@@ -29,6 +29,7 @@ import { Bond } from './Bond.js';
 import { ElementLoader } from '../data/ElementLoader.js';
 import { Engine }        from '../physics/Engine.js';
 import { bondData }      from '../physics/BondData.js';
+import { Reactions }     from '../physics/Reactions.js';
 
 // ── Constantes ─────────────────────────────────────────────────────────────
 
@@ -157,8 +158,8 @@ export class World {
             bondsVisible:     true,
             pauliEnabled:     true,
             autoBond:         true,       // detección automática de bonds
-            thermalDissociation: false,   // 🔥 romper bonds por energía cinética (kBT > De)
-            metathesisEnabled:   false,   // ⚗️ intercambio A-B + C-D → A-C + B-D
+            reactionsEnabled: true,       // ⚗️ reacciones (src/physics/Reactions.js)
+            reactionMode:     'didactic', // 'didactic' baja las barreras a 30% | 'realistic'
             pauliStrength:    500.0,      // repulsión de contacto; 500 = real
             gravityMultiplier: DEFAULT_GRAVITY_MULTIPLIER,
 
@@ -191,7 +192,8 @@ export class World {
         // Calor: el baño rodea a todos los átomos; las paredes calientan al contacto.
         // Si alguna pared tiene temperatura, el baño se retira: manda el recipiente.
         this.thermal = { bath: true, T: 300, tau: 60, floor: null, ceiling: null, sphere: null };
-        this.engine  = new Engine();
+        this.engine    = new Engine();
+        this.reactions = new Reactions(this);
 
         // Estado
         this._running = false;
@@ -435,14 +437,11 @@ export class World {
         // 6. Detección automática de bonds
         if (this.params.autoBond) this._detectBonds();
 
-        // 6b. Metátesis — intercambio de bonds A-B + C-D → A-C + B-D
-        if (this.params.metathesisEnabled) this._detectMetathesis();
+        // 6b. Reacciones: ruptura, transferencia, intercambio y adición
+        this.reactions.update(this._dtFs);
 
         // 7. Limpiar bonds rotos
         this._cleanBrokenBonds();
-
-        // 7b. Disociación térmica — kBT > De rompe bonds con probabilidad Boltzmann
-        if (this.params.thermalDissociation) this._applyThermalDissociation();
 
         // 8. Sincronizar meshes con posiciones
         this._syncMeshes();
@@ -466,7 +465,6 @@ export class World {
 
     /**
      * Establece la temperatura actual del sistema — llamado por PhysicsPanel cada frame.
-     * Usada por _applyThermalDissociation() para calcular kBT.
      * @param {number} kelvin
      */
     setTemperature(kelvin) { this._temperature = kelvin; }
@@ -542,18 +540,24 @@ export class World {
         }
     }
 
+    /** T del baño, o null si no hay o si manda una pared caliente */
+    bathTemperature() {
+        const p = this.params, h = this.thermal;
+        const hot = (p.floorEnabled && h.floor !== null) || (p.ceilingEnabled && h.ceiling !== null)
+                 || (p.sphereEnabled && h.sphere !== null);
+        return h.bath && !hot ? h.T : null;
+    }
+
     /** Traduce los controles al lenguaje del motor físico (ver Engine.js) */
     _environment() {
         const p = this.params, h = this.thermal, per = 1 / (p.fsPerSecond * p.fsPerSecond);
-        const hot = (p.floorEnabled && h.floor !== null) || (p.ceilingEnabled && h.ceiling !== null)
-                 || (p.sphereEnabled && h.sphere !== null);
         const env = {
             gravity:       p.gravityEnabled ? p.gravity * p.gravityMultiplier * per : 0,
             repulsion:     p.pauliEnabled ? p.pauliStrength / 500 : 0,
             attraction:    p.ljEnabled ? p.ljStrength : 0,
             bondStrength:  p.bondStiffnessMultiplier,
             angleStrength: p.bondAnglesEnabled ? p.bondAngleStrength : 0,
-            bathT:         h.bath && !hot ? h.T : null,
+            bathT:         this.bathTemperature(),
             bathTau:       h.tau * 5,                                   // fs
             startT:        h.bath ? h.T : 300,
             drag:          p.damping < 1 ? -Math.log(p.damping) * 60 / p.fsPerSecond : 0,
@@ -564,6 +568,7 @@ export class World {
             autoBond:      p.autoBond,
             canPair:       (a, b) => this._canBond(a, b),
             pairEnergy:    (a, b) => bondData(a, b).eV,
+            pairLength:    (a, b) => bondData(a, b).pm,
             wallArea:      0,
         };
         if (this._angleSeen !== env.angleStrength || this._autoSeen !== p.autoBond) {
@@ -697,89 +702,27 @@ export class World {
         }
     }
 
-    // ── Disociación Térmica ────────────────────────────────────────────────
-    //
-    // Además de romperse por estiramiento, cada enlace intenta soltarse al ritmo de
-    // su vibración con probabilidad exp(−De/kBT). No depende de los FPS.
+    // ── Cirugía de enlaces (la usa Reactions.js) ───────────────────────────
+    // Engine.js compara la energía antes y después y hace calor con la diferencia.
 
-    _applyThermalDissociation() {
-        const kB  = 8.617e-5; // eV/K
-        const kBT = kB * (this._temperature ?? 300);
+    cutBond(bond) { this.removeBond(bond.id); }
 
-        for (const bond of this.bonds.values()) {
-            if (bond.checkThermalDissociation(kBT, this._dtFs)) {
-                bond.targetProgress = 0;
-                console.log(`[World] 🔥 Disociación térmica: ${bond.atomA.symbol}-${bond.atomB.symbol} (T=${(this._temperature ?? 300).toFixed(0)}K)`);
-            }
-        }
+    formBond(a, b) { return this.addBond(a, b, { type: this._detectBondType(a, b) }); }
+
+    /** Cambia entre sencillo, doble y triple */
+    setBondOrder(bond, order) {
+        bond.setOrder(order, bondData(bond.atomA, bond.atomB, order));
+        this.scene.add(bond.mesh);
+        this.engine.dirty = true;
     }
 
-    // ── Metátesis ─────────────────────────────────────────────────────────
-    //
-    // A-B + C-D → A-C + B-D cuando los terminales se acercan lo suficiente.
-    // Una metátesis por frame máximo para evitar cascadas.
-    // Los bonds viejos mueren via targetProgress=0 (fade out visual).
-    // Los bonds nuevos nacen via addBond() con progress=0 (fade in).
-
-    _detectMetathesis() {
-        // Procesar pendientes primero: crear nuevos bonds cuando los viejos murieron
-        if (this._pendingMetathesis?.length) {
-            const stillPending = [];
-            for (const p of this._pendingMetathesis) {
-                // Esperar a que ambos bonds viejos desaparezcan del mapa
-                if (this.bonds.has(p.oldBond1) || this.bonds.has(p.oldBond2)) {
-                    stillPending.push(p);
-                    continue;
-                }
-                if (!this._bondExists(p.a1, p.a2)) this.addBond(p.a1, p.a2);
-                if (!this._bondExists(p.b1, p.b2)) this.addBond(p.b1, p.b2);
-            }
-            this._pendingMetathesis = stillPending;
-        }
-
-        // Buscar nuevos candidatos — O(bonds²), aceptable (bonds < 50 típicamente)
-        const bondArr = [...this.bonds.values()];
-        for (let i = 0; i < bondArr.length; i++) {
-            const b1 = bondArr[i];
-            if (b1.progress < 0.9 || b1.broken || b1.targetProgress <= 0) continue;
-
-            for (let j = i + 1; j < bondArr.length; j++) {
-                const b2 = bondArr[j];
-                if (b2.progress < 0.9 || b2.broken || b2.targetProgress <= 0) continue;
-
-                // No comparten átomo (si comparten, es una flexión, no metátesis)
-                if (b1.atomA === b2.atomA || b1.atomA === b2.atomB ||
-                    b1.atomB === b2.atomA || b1.atomB === b2.atomB) continue;
-
-                // Checar las 2 combinaciones de intercambio posibles
-                const candidates = [
-                    { a1: b1.atomA, a2: b2.atomA, b1: b1.atomB, b2: b2.atomB },
-                    { a1: b1.atomA, a2: b2.atomB, b1: b1.atomB, b2: b2.atomA },
-                ];
-
-                for (const c of candidates) {
-                    const dist1 = c.a1.position.distanceTo(c.a2.position);
-                    const dist2 = c.b1.position.distanceTo(c.b2.position);
-                    const thr1  = (c.a1.radius + c.a2.radius) * BOND_OVERLAP_FACTOR;
-                    const thr2  = (c.b1.radius + c.b2.radius) * BOND_OVERLAP_FACTOR;
-
-                    if (dist1 >= thr1 || dist2 >= thr2) continue;
-                    if (!this._canBond(c.a1, c.a2)) continue;
-                    if (!this._canBond(c.b1, c.b2)) continue;
-
-                    // ¡Metátesis! Fade out bonds viejos, encolar nuevos
-                    b1.targetProgress = 0;
-                    b2.targetProgress = 0;
-                    this._pendingMetathesis = this._pendingMetathesis ?? [];
-                    this._pendingMetathesis.push({
-                        a1: c.a1, a2: c.a2, b1: c.b1, b2: c.b2,
-                        oldBond1: b1.id, oldBond2: b2.id,
-                    });
-                    console.log(`[World] ⚗️ Metátesis: ${b1.atomA.symbol}-${b1.atomB.symbol} + ${b2.atomA.symbol}-${b2.atomB.symbol} → ${c.a1.symbol}-${c.a2.symbol} + ${c.b1.symbol}-${c.b2.symbol}`);
-                    return; // una por frame
-                }
-            }
-        }
+    /** Lugares libres de `a` para unirse a `b`. S y P abren más con O y halógenos */
+    freeValence(a, b) {
+        let max = a.maxBonds;
+        if (/^(F|Cl|Br|I)$/.test(a.symbol)) max = 1;
+        else if (a.symbol === 'S') max = /^(O|F)$/.test(b.symbol) ? 6 : 2;
+        else if (a.symbol === 'P') max = /^(O|F|Cl)$/.test(b.symbol) ? 5 : 3;
+        return max - a.usedValence();
     }
 
     _detectBonds() {
@@ -933,6 +876,11 @@ export class World {
      *   7. Modo estricto — regla del octeto para univalentes
      */
     _canBond(a1, a2) {
+        return this.freeValence(a1, a2) > 0 && this.freeValence(a2, a1) > 0 && this.compatible(a1, a2);
+    }
+
+    /** ¿Existe químicamente este enlace? (sin contar lugares libres) */
+    compatible(a1, a2) {
         const sym1 = a1.symbol;
         const sym2 = a2.symbol;
 
@@ -947,33 +895,21 @@ export class World {
             if (other !== 'F') return false;
         }
 
-        // ── 3. Valencia saturada ──────────────────────────────────────────
-        if (!a1.canBond() || !a2.canBond()) return false;
-
-        // ── 4. Mismo elemento — solo para diatómicos conocidos ────────────
-        if (sym1 === sym2) {
-            const DIATOMIC = new Set(['H', 'O', 'N', 'F', 'Cl', 'Br', 'I']);
-            if (!DIATOMIC.has(sym1)) return false;
-            // Solo si ambos están sueltos (0 bonds) — evita O-O en agua rota
-            if (a1.bonds.size > 0 || a2.bonds.size > 0) return false;
-        }
-
-        // ── 5. Dos metales sueltos — no forman pares ─────────────────────
+        // ── 3. Dos metales sueltos — no forman pares ─────────────────────
         // Metales solo se enlazan en cristales (CrystalFactory), no por auto-bond
         const en1 = a1.electronegativity || 0;
         const en2 = a2.electronegativity || 0;
-        const isMetal1 = en1 > 0 && en1 < 1.8;
-        const isMetal2 = en2 > 0 && en2 < 1.8;
-        if (isMetal1 && isMetal2) return false;
+        const metal = a => /^(alkali|transition|post_transition|lanthanide|actinide)/.test(a.meta?.group ?? '');
+        if (metal(a1) && metal(a2)) return false;
 
-        // ── 6. ΔEN demasiado extremo sin sentido químico ──────────────────
+        // ── 4. ΔEN demasiado extremo sin sentido químico ──────────────────
         // ΔEN > 3.0 es muy raro (solo CsF ≈ 3.3). Rechazar outliers absurdos.
         if (en1 > 0 && en2 > 0) {
             const delta = Math.abs(en1 - en2);
             if (delta > 3.3) return false;
         }
 
-        // ── 7. Modo estricto (opcional) ───────────────────────────────────
+        // ── 5. Modo estricto (opcional) ───────────────────────────────────
         if (this.params.strictBonding) {
             const STRICT_MAX = { H: 1, F: 1, Cl: 1, Br: 1, I: 1 };
             const s1 = STRICT_MAX[sym1];

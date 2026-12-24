@@ -23,6 +23,10 @@ const T = {
     'F-N': [[136, 272]], 'Cl-N': [[175, 200]], 'Cl-O': [[170, 203]],
     'O-Si': [[163, 452]], 'Cl-Si': [[202, 381]], 'Cl-P': [[203, 326]],
     'Cl-Na': [[236, 410]], 'F-Na': [[193, 477]], 'Cl-K': [[267, 433]], 'F-Li': [[156, 577]],
+    'Na-O': [[195, 342]], 'K-O': [[220, 360]], 'H-Na': [[189, 186]],
+    'Mg-O': [[175, 363]], 'Ca-O': [[195, 402]], 'Al-O': [[170, 511]],
+    'Fe-O': [[162, 407]], 'Cu-O': [[172, 287]], 'O-Zn': [[170, 250]],
+    'Cl-Mg': [[220, 406]], 'Ca-Cl': [[244, 409]],
 };
 
 const EV = 1 / 96.485;   // kJ/mol → eV
@@ -34,5 +38,5 @@ export function bondData(a, b, order = 1) {
     if (row) { const [pm, kJ] = row[Math.min(order, row.length) - 1]; return { pm, eV: kJ * EV }; }
     const d = a.electronegativity && b.electronegativity ? a.electronegativity - b.electronegativity : 0;
     const f = [1, 0.87, 0.78][order - 1] ?? 1;
-    return { pm: (a.radius + b.radius) * f, eV: (Math.sqrt(own(a) * own(b)) + d * d) * [1, 1.8, 2.5][order - 1] };
+    return { pm: (a.radius + b.radius) * f, eV: (Math.sqrt(own(a) * own(b)) + d * d * (Math.abs(d) > 1.7 ? 0.5 : 1)) * [1, 1.8, 2.5][order - 1] };
 }

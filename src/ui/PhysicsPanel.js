@@ -620,15 +620,21 @@ function _initTemperatureTab() {
         }
     });
 
-    // 🔥 Disociación Térmica — Boltzmann P = exp(-De/kBT) por frame
-    _wireCheck('thermalDissociationToggle', checked => {
-        _world.setParams({ thermalDissociation: checked });
+    // ⚗️ Reacciones y su modo
+    _wireCheck('reactionsToggle', checked => {
+        _world.setParams({ reactionsEnabled: checked });
     });
-
-    // ⚗️ Metátesis — intercambio de bonds A-B + C-D → A-C + B-D
-    _wireCheck('metathesisToggle', checked => {
-        _world.setParams({ metathesisEnabled: checked });
-    });
+    const setMode = mode => {
+        _world.setParams({ reactionMode: mode });
+        document.getElementById('modeDidactic')?.classList.toggle('seg-btn--active', mode === 'didactic');
+        document.getElementById('modeRealistic')?.classList.toggle('seg-btn--active', mode === 'realistic');
+        const desc = document.getElementById('reactionModeDesc');
+        if (desc) { desc.dataset.i18n = `reactions.${mode}_desc`; desc.textContent = t(`reactions.${mode}_desc`); }
+        document.getElementById('hudMode')?.classList.toggle('hidden', mode !== 'didactic');
+    };
+    _wire('modeDidactic',  'click', () => setMode('didactic'));
+    _wire('modeRealistic', 'click', () => setMode('realistic'));
+    _world.reactions.onReaction = _showReaction;
 
     // Temperatura del suelo
     _wireSlider('floorTempSlider', 'floorTempValue', v => {
@@ -662,6 +668,32 @@ function _tickTemperature() {
     if (_uiTick++ % 6) return;          // ~10 veces por segundo basta para leer
     _updateTempReadouts();
     if (_tempColorEnabled) _updateAmbientColor(_world.engine.temperature);
+}
+
+// ── Letrero de reacciones ───────────────────────────────────────────────
+const _feed = [];
+function _showReaction({ before, after, dH }) {
+    const el = document.getElementById('reactionFeed');
+    if (!el) return;
+    const sum  = list => { const n = {}; for (const f of list) n[f] = (n[f] ?? 0) + 1; return Object.entries(n).map(([f, k]) => (k > 1 ? k : '') + f).join(' + '); };
+    const text = `${sum(before)} → ${sum(after)}`, heat = Math.round(Math.abs(dH));
+    const last = _feed[0];
+    if (last?.text === text) last.times++;
+    else _feed.unshift({ text, heat, out: dH < 0, times: 1 });
+    _feed.length = Math.min(_feed.length, 3);
+    el.replaceChildren(..._feed.map(r => {
+        const row = document.createElement('div');
+        row.className = 'reaction-row';
+        row.append(r.text + (r.times > 1 ? `  ×${r.times}` : ''));
+        const h = document.createElement('span');
+        h.className = r.out ? 'reaction-out' : 'reaction-in';
+        h.textContent = `${t(r.out ? 'reactions.releases' : 'reactions.absorbs')} ${r.heat} kJ/mol`;
+        row.append(h);
+        return row;
+    }));
+    el.classList.remove('hidden');
+    clearTimeout(_showReaction._t);
+    _showReaction._t = setTimeout(() => { el.classList.add('hidden'); _feed.length = 0; }, 12000);
 }
 
 function _updateTempReadouts() {
