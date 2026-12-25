@@ -315,7 +315,95 @@
     "loose": "Iones sueltos",
     "ready": "{n} aguas listas. Toca ▶"
   },
+  "knobs": {
+    "point_size": {
+      "name": "Punto",
+      "sz": "Tamaño",
+      "bAmp": "Cambio con el parpadeo",
+      "persp": "Tamaño según distancia"
+    },
+    "sphere_pulse": {
+      "name": "Pulso",
+      "freq": "Rapidez",
+      "amp": "Fuerza",
+      "pSize": "Tamaño base"
+    },
+    "blink": {
+      "name": "Parpadeo",
+      "fMul": "Frecuencia",
+      "speed": "Rapidez",
+      "amp": "Fuerza"
+    },
+    "turbulence": {
+      "name": "Turbulencia",
+      "freq": "Detalle",
+      "tMul": "Rapidez",
+      "amp": "Fuerza"
+    },
+    "disc_shape": {
+      "name": "Forma del punto",
+      "radius": "Radio",
+      "soft": "Borde suave",
+      "ring": "Hueco (anillo)"
+    },
+    "brightness": {
+      "name": "Brillo",
+      "bright": "Brillo",
+      "base": "Mínimo",
+      "vari": "Cambio con el parpadeo"
+    },
+    "color_grade": {
+      "name": "Color",
+      "r": "Rojo",
+      "g": "Verde",
+      "b": "Azul",
+      "gamma": "Gamma"
+    },
+    "fresnel_fake": {
+      "name": "Borde de luz",
+      "pow": "Qué tan delgado",
+      "rim": "Fuerza",
+      "r": "Rojo",
+      "g": "Verde",
+      "b": "Azul",
+      "core": "Centro"
+    },
+    "phase_color": {
+      "name": "Degradado",
+      "inner": "Un extremo",
+      "outer": "Otro extremo",
+      "pow": "Curva"
+    },
+    "glow": {
+      "name": "Halo",
+      "intensity": "Intensidad",
+      "falloff": "Caída",
+      "mix": "Mezcla"
+    },
+    "especular_metal": {
+      "name": "Reflejo de metal",
+      "shininess": "Pulido",
+      "reflectivity": "Reflejo",
+      "intensity": "Intensidad"
+    },
+    "alpha_curve": {
+      "name": "Transparencia",
+      "curve": "Curva",
+      "opacity": "Opacidad",
+      "floor": "Mínimo"
+    }
+  },
   "look": {
+    "shiny": "Brillante",
+    "battery": "🔋 gasta batería",
+    "sphere": "Esfera",
+    "clouds": "Nubes",
+    "knobs": "Perillas del shader",
+    "no_knobs": "Este shader está escrito a mano: no trae perillas.",
+    "layer_sphere": "Esfera",
+    "layer_core": "Nubes internas",
+    "layer_semi": "Nubes intermedias",
+    "layer_valence": "Nubes de valencia",
     "title": "Apariencia",
     "all_of": "Todos los {el}",
     "only_this": "Solo este átomo",

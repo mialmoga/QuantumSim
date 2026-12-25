@@ -46,6 +46,7 @@ import { OrbitalBuilder }  from './OrbitalBuilder.js';
 import { MaterialLibrary } from './MaterialLibrary.js';
 import { tunable, blinkAt } from './lookShader.js';
 import { atomColor }       from './palette.js';
+import { live }            from './Knobs.js';
 import { Looks, tune, orbitalTune, orbitalVisible, nucleusVisible } from '../data/Looks.js';
 import { POINT_ASPECT, setViewHeight, setRawPoints } from './pointScale.js';
 
@@ -74,7 +75,7 @@ const LOD_FADE_SPEED = 2.5; // velocidad de transición (factor/s)
 
 const BLOOM_RES = new THREE.Vector2(512, 512);
 
-function isMobileDevice() {
+export function isMobileDevice() {
     return /Android|iPhone|iPad|iPod|Mobile|webOS/i.test(navigator.userAgent)
         || navigator.maxTouchPoints > 1
         || window.innerWidth < 900;
@@ -576,7 +577,7 @@ export class QuantumRenderer {
     /** Parpadeo de un átomo del simulador (solo los que lo tengan) */
     blinkAtom(atom, t) {
         const look = Looks.of(atom), blink = tune(look, 'blink');
-        if (atom.sphereMesh && blink > 0) this._shine(atom.sphereMesh, blinkAt(t, blink, tune(look, 'speed')));
+        if (atom.sphereMesh && blink > 0) this._shine(atom.sphereMesh, blinkAt(t, blink, tune(look, 'speed', 'sphere')));
     }
 
     /**
@@ -636,13 +637,22 @@ export class QuantumRenderer {
         if (now === preset) return;
         // El mismo shader leído otra vez del archivo no hay que recompilarlo
         if (now && preset && now.compiled.frag === preset.compiled.frag && now.compiled.vert === preset.compiled.vert) { pts.userData.preset = preset; return; }
+        // Con las perillas abiertas, mover una solo cambia un uniform: no recompila
+        const knobs = preset && live(preset), key = knobs && knobs.vert + knobs.frag;
+        if (key && key === pts.userData.knobs) {
+            for (const [k, v] of Object.entries(knobs.values)) mat.uniforms[k].value = v;
+            pts.userData.preset = preset;
+            return;
+        }
+        pts.userData.knobs = key;
         const extra = {};
         for (const stage of preset?.pipeline ?? []) {
             if (stage.enabled === false) continue;
             for (const [k, v] of Object.entries(stage.params ?? {})) extra[`u_${stage.key}_${k}`] = { value: v };
         }
         let src = { vert: pts.userData.base.vert, frag: pts.userData.base.frag };
-        if (preset) { src = this._patchLodFade(preset.compiled.vert, preset.compiled.frag); src = tunable(src.vert, src.frag); }
+        if (knobs) for (const [k, v] of Object.entries(knobs.values)) extra[k] = { value: v };
+        if (preset) { const lab = knobs || preset.compiled; src = this._patchLodFade(lab.vert, lab.frag); src = tunable(src.vert, src.frag); }
         const next = new THREE.ShaderMaterial({
             uniforms: { ...mat.uniforms, uAspect: POINT_ASPECT, uLook: mat.uniforms.uLook ?? { value: new THREE.Vector3(1, 1, 1) }, ...extra },
             vertexShader: src.vert, fragmentShader: src.frag,
@@ -657,7 +667,7 @@ export class QuantumRenderer {
 
     _dressSphere(pts, look, color) {
         this._dress(pts, look?.materials?.sphere ?? null);
-        const u = pts.material.uniforms, g = p => tune(look, p);
+        const u = pts.material.uniforms, g = p => tune(look, p, 'sphere');
         u.uColor.value.set(color);
         u.uLook.value.set(g('size'), g('bright') / 5, g('speed'));
         pts.userData.look = g('bright') / 5;

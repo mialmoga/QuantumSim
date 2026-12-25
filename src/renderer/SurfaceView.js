@@ -348,7 +348,7 @@ export class SurfaceView {
             const s = _w.copy(rest[i]).applyQuaternion(quat);
             s.subVectors(_v.subVectors(atoms[i].position, _c), s);
             const look = Looks.of(atoms[i]);
-            u.uShift.value[i].set(s.x, s.y, s.z, look ? tune(look, 'bright') / 5 * blinkAt(this._time.value, tune(look, 'blink'), tune(look, 'speed')) : 1);
+            u.uShift.value[i].set(s.x, s.y, s.z, look ? tune(look, 'bright', 'sphere') / 5 * blinkAt(this._time.value, tune(look, 'blink'), tune(look, 'speed')) : 1);
             max = Math.max(max, s.length());
         }
         return max;

@@ -16,9 +16,13 @@
  */
 
 import * as THREE          from 'three';
+import { EffectComposer }  from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass }      from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OrbitalCache }    from '../../src/renderer/OrbitalCache.js';
 import { ElementLoader }   from '../../src/data/ElementLoader.js';
 import { makeUniforms, SHADER_INTERFACE } from './compiler.js';
+import { isMobileDevice }  from '../../src/renderer/QuantumRenderer.js';
 
 // ShaderLab vive un nivel más profundo que la raíz — ajustar ruta del cache
 OrbitalCache.setCacheBase('../src/orbital_cache');
@@ -32,6 +36,12 @@ export { SHADER_INTERFACE };
 // ── Límites de seguridad WebGL ────────────────────────────────
 const MAX_PTS_PER_ORBITAL  = 3000;
 const MAX_ORBITALS_PREVIEW = 6;
+
+// ── Lo mismo que hace el simulador (QuantumRenderer) ──────────
+const PHONE       = isMobileDevice();
+const SPHERE_PTS  = PHONE ? 4000 : 10000;
+const DPR         = Math.min(devicePixelRatio, 2);
+const SPHERE_SCALE = 3000 * DPR * 0.04 * Math.sqrt(4000 / SPHERE_PTS);
 
 // Colores por subcapa (l)
 const L_COLORS = {
@@ -91,12 +101,19 @@ export class Preview {
     const { canvas, container } = this;
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    this.renderer.setClearColor(0x07090f, 1);
+    this.renderer.setPixelRatio(DPR);
+    this.renderer.toneMapping         = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.1;
+    this.renderer.setClearColor(0x000508, 1);
 
     this.scene  = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(60, 1, 0.1, 10000);
+    this.scene.background = new THREE.Color(0x0a1628)   /* el de QSim */;
+    this.camera = new THREE.PerspectiveCamera(45, 1, 0.1, 10000)   /* la de QSim: con otra, los puntos se enciman distinto */;
     this.camera.position.set(0, 0, 260);
+    // El resplandor de QSim, con la misma fuerza
+    this.composer = new EffectComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 1.1 * (PHONE ? 0.04 : 0.03) * 2, 0.6, 0.75));
     this._t0 = performance.now(); // reemplaza THREE.Clock (deprecated)
 
     this.group = new THREE.Group();
@@ -114,7 +131,7 @@ export class Preview {
       this.group.rotation.set(rx, ry, 0);
     });
     canvas.addEventListener('wheel', e => {
-      this.camera.position.z = Math.max(60, Math.min(700, this.camera.position.z + e.deltaY * 0.3));
+      this.camera.position.z = Math.max(30, Math.min(2000, this.camera.position.z + e.deltaY * 0.3));
     }, { passive: true });
 
     // Touch — rotate con 1 dedo, pinch zoom con 2
@@ -147,7 +164,7 @@ export class Preview {
         const dy = touches[0].clientY - touches[1].clientY;
         const dist = Math.hypot(dx, dy);
         const scale = pinchDist0 / dist;
-        this.camera.position.z = Math.max(60, Math.min(700, camZ0 * scale));
+        this.camera.position.z = Math.max(30, Math.min(2000, camZ0 * scale));
       }
     }, { passive: false });
 
@@ -162,6 +179,7 @@ export class Preview {
     const rsz = () => {
       const w = container.clientWidth, h = container.clientHeight;
       this.renderer.setSize(w, h, false);
+      this.composer.setSize(w, h);
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
       // Actualizar uAspect en todos los materiales vivos
@@ -189,7 +207,7 @@ export class Preview {
       this.onFps?.(Math.round(this._fc / (t - this._ft)));
       this._fc = 0; this._ft = t;
     }
-    this.renderer.render(this.scene, this.camera);
+    this.composer.render();
   }
 
   // ── Limpieza ─────────────────────────────────────────────────
@@ -343,8 +361,8 @@ export class Preview {
   _fitCamera(rWU) {
     if (rWU <= 0) return;
     const fovRad = this.camera.fov * Math.PI / 180;
-    const dist   = (rWU / Math.tan(fovRad / 2)) * 1.8;
-    const clamped = Math.max(30, Math.min(700, dist));
+    const dist   = (rWU / Math.tan(fovRad / 2)) * 1.4 / Math.min(1, this.camera.aspect);   // que quepa también en vertical
+    const clamped = Math.max(30, Math.min(2000, dist));
     this.camera.position.set(0, 0, clamped);
     this.camera.updateProjectionMatrix();
   }
@@ -386,20 +404,14 @@ export class Preview {
     if (target === 'sphere') {
       this.onStatus?.('busy', `⟳ Esfera ${symbol}…`);
       try {
-        // Misma lógica que QuantumRenderer.loadElement — radio real del elemento
         await ElementLoader.init();
-        const orbMeta  = await OrbitalCache.loadMeta(symbol).catch(() => null);
         const elemData = await ElementLoader.load(symbol).catch(() => null);
-
-        // Prioridad: r_max_pm orbitales → vanderwaals → 180pm fallback
-        const rMaxOuter = orbMeta?.orbitals?.length
-          ? orbMeta.orbitals.reduce((mx, o) => Math.max(mx, o.r_max_pm ?? 0), 0) || 180
-          : (elemData?.atomic_structure?.vanderwaals_radius_pm ?? 180);
 
         if (seq !== this._seq) return stale;
         const pmScale = 1.0;
-        const geo     = this._sphereGeo(rMaxOuter, MAX_PTS_PER_ORBITAL);
-        this._fitCamera(rMaxOuter);
+        const radius  = Math.max(ElementLoader.radius(elemData) || 100, 1);      // el mismo que en QSim: de él depende cuánto se enciman los puntos
+        const geo     = this._sphereGeo(radius, SPHERE_PTS);
+        this._fitCamera(radius);
 
         // Color real del elemento (no azul hardcodeado)
         const indexMeta = ElementLoader.getMeta(symbol);
@@ -407,11 +419,12 @@ export class Preview {
         const color     = new THREE.Color(parseInt(String(rawColor).replace('0x',''), 16));
 
         const mat  = this._makeMat(color, vert, frag, { n: 2 }, pmScale);
+        mat.uniforms.uScale.value = SPHERE_SCALE;
         const mesh = new THREE.Points(geo, mat);
         this.group.add(mesh);
         this.meshes.push({ mesh, mat, subGeo: geo, owned: true, orbInfo: null });
-        this.onStatus?.('ok', `✓ ${symbol} esfera · r=${Math.round(rMaxOuter)}pm · ${MAX_PTS_PER_ORBITAL}pts`);
-        return { ok: true, loaded: 1, total: 1, pts: MAX_PTS_PER_ORBITAL };
+        this.onStatus?.('ok', `✓ ${symbol} esfera · r=${Math.round(radius)}pm · ${SPHERE_PTS}pts`);
+        return { ok: true, loaded: 1, total: 1, pts: SPHERE_PTS };
       } catch (err) {
         this.onStatus?.('err', '✗ ' + err.message);
         return { ok: false, loaded: 0, total: 0, pts: 0 };
@@ -472,6 +485,9 @@ export class Preview {
         const col  = (L_COLORS[lKey] ?? L_COLORS.s).clone();
         const mat  = this._makeMat(col, vert, frag, orb, pmScale);
 
+        // Con menos puntos que en QSim, cada uno crece para dar la misma luz
+        mat.uniforms.uScale.value *= Math.sqrt(geo.attributes.position.count / sub.attributes.position.count);
+
         const mesh = new THREE.Points(sub, mat);
         this.group.add(mesh);
         this.meshes.push({ mesh, mat, subGeo: sub, owned, orbInfo: orb });
@@ -503,6 +519,7 @@ export class Preview {
   dispose() {
     cancelAnimationFrame(this._animId);
     this.clearMeshes();
+    this.composer.dispose();
     this.renderer.dispose();
   }
 }

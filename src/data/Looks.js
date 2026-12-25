@@ -6,6 +6,7 @@
  *     version, element,
  *     color:     '#rrggbb' | null,                       color de la esfera y la superficie
  *     tuning:    { global:     { bright, size, speed, amp, edge, blink },
+ *                  sphere:     { bright, size, speed },            solo la esfera; si falta, usa global
  *                  perOrbital: { '3s_m+0': { bright, size, speed, color } } },
  *     layers:    { orbitals: { '3s_m+0': false }, layers: { nucleus: false } },
  *     materials: { sphere, core, semi, valence }         JSON de ShaderLab, tal cual
@@ -22,6 +23,7 @@
 const KEY = 'qsim_looks_v1';
 
 export const TUNE = { bright: 5, size: 1, speed: 1, amp: 0.25, edge: 0.15, blink: 0 };
+const SPLIT = ['bright', 'size', 'speed'];      // lo que la esfera puede tener distinto de las nubes
 export const LAYERS = ['sphere', 'core', 'semi', 'valence'];
 
 class _Looks {
@@ -109,7 +111,7 @@ class _Looks {
 // ── Leer y editar ───────────────────────────────────────────────────────────
 
 export const isEmpty = l => !l || !(l.color
-    || Object.keys(l.tuning?.global ?? {}).length || Object.keys(l.tuning?.perOrbital ?? {}).length
+    || Object.keys(l.tuning?.global ?? {}).length || Object.keys(l.tuning?.sphere ?? {}).length || Object.keys(l.tuning?.perOrbital ?? {}).length
     || Object.keys(l.layers?.orbitals ?? {}).length || Object.keys(l.layers?.layers ?? {}).length
     || LAYERS.some(k => l.materials?.[k]));
 
@@ -119,16 +121,22 @@ export function merge(a, b) {
         for (const [k, v] of Object.entries(y)) out[k] = { ...x[k], ...v };
         return out;
     };
+    // Lo que b dice en general manda sobre lo que a decía solo de la esfera
+    const sphere = { ...a.tuning?.sphere };
+    for (const k of Object.keys(b.tuning?.global ?? {})) delete sphere[k];
+    Object.assign(sphere, b.tuning?.sphere);
     return {
         ...a, ...b,
         color:     b.color ?? a.color ?? null,
-        tuning:    { global: { ...a.tuning?.global, ...b.tuning?.global }, perOrbital: deep(a.tuning?.perOrbital, b.tuning?.perOrbital) },
+        tuning:    { global: { ...a.tuning?.global, ...b.tuning?.global }, ...(Object.keys(sphere).length && { sphere }), perOrbital: deep(a.tuning?.perOrbital, b.tuning?.perOrbital) },
         layers:    { orbitals: { ...a.layers?.orbitals, ...b.layers?.orbitals }, layers: { ...a.layers?.layers, ...b.layers?.layers } },
         materials: Object.fromEntries(LAYERS.map(k => [k, b.materials?.[k] ?? a.materials?.[k] ?? null])),
     };
 }
 
-export const tune = (look, param) => look?.tuning?.global?.[param] ?? TUNE[param];
+/** @param {string} [part] — 'sphere': lo que vale para la esfera */
+export const tune = (look, param, part) =>
+    (part === 'sphere' ? look?.tuning?.sphere?.[param] : undefined) ?? look?.tuning?.global?.[param] ?? TUNE[param];
 
 export const orbitalVisible = (look, key, layer) =>
     look?.layers?.orbitals?.[key] ?? look?.layers?.layers?.[layer] ?? true;
@@ -142,7 +150,19 @@ export function orbitalTune(look, { orbKey, subshell, layer }) {
 }
 
 export const withColor   = (l, color) => merge({ ...l, color: null }, { color });
-export const withTune    = (l, param, v) => merge(l ?? {}, { tuning: { global: { [param]: v } } });
+/** @param {string} [part] — 'sphere' o 'clouds': mueve solo esa parte. Sin él, las dos */
+export function withTune(l, param, v, part) {
+    if (!part || !SPLIT.includes(param)) return merge(l ?? {}, { tuning: { global: { [param]: v } } });
+    if (part === 'sphere') return merge(l ?? {}, { tuning: { sphere: { [param]: v } } });
+    return merge(l ?? {}, { tuning: { global: { [param]: v }, sphere: { [param]: tune(l, param, 'sphere') } } });   // la esfera se queda como estaba
+}
+
+/**
+ * Esfera encendida: puntos grandes que se enciman y brillan. Pesa más en pantalla.
+ * @param {{bright, size}|null} shiny — de Knobs.shinyFor(); null la apaga
+ */
+export const withShiny = (l, shiny) => merge(l ?? {}, { tuning: { sphere: shiny ?? { bright: TUNE.bright, size: TUNE.size } } });
+export const isShiny   = (l, shiny) => !!shiny && Math.abs((l?.tuning?.sphere?.size ?? 0) - shiny.size) < 0.01;
 export const withOrbital = (l, key, param, v) => merge(l ?? {}, { tuning: { perOrbital: { [key]: { [param]: v } } } });
 export const withVisible = (l, keys, v) => merge(l ?? {}, { layers: { orbitals: Object.fromEntries(keys.map(k => [k, v])) } });
 export const withNucleus = (l, v) => merge(l ?? {}, { layers: { layers: { nucleus: v } } });
@@ -169,7 +189,7 @@ export function cleanLook(j) {
     const flags = o => Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) => typeof v === 'boolean'));
     const out = {
         color:  color(j.color) ?? null,
-        tuning: { global: nums(j.tuning?.global), perOrbital: {} },
+        tuning: { global: nums(j.tuning?.global), sphere: Object.fromEntries(Object.entries(nums(j.tuning?.sphere)).filter(([k]) => SPLIT.includes(k))), perOrbital: {} },
         layers: { orbitals: flags(j.layers?.orbitals), layers: flags(j.layers?.layers) },
         materials: Object.fromEntries(LAYERS.map(k => {
             const m = j.materials?.[k];

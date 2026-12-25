@@ -324,10 +324,19 @@
                 <button class="seg-btn" id="lookOne" data-i18n="look.only_this">Solo este átomo</button>
             </div>
             <div class="look-row"><span data-i18n="look.color">Color</span><input type="color" id="lookColor" class="look-color"></div>
+            <button id="lookShiny" class="btn btn--panel look-shiny" aria-pressed="false">✨ <span data-i18n="look.shiny">Brillante</span> <small data-i18n="look.battery">🔋 gasta batería</small></button>
+            <div class="seg-ctrl look-scope">
+                <button class="seg-btn seg-btn--active" id="lookSphere" data-i18n="look.sphere">Esfera</button>
+                <button class="seg-btn" id="lookClouds" data-i18n="look.clouds">Nubes</button>
+            </div>
             <div class="slider-row"><span data-i18n="quantum.brightness">Brillo</span><input type="range" id="lookBright" min="0" max="15" step="0.1"><span class="slider-val" id="lookBrightVal"></span></div>
             <div class="slider-row"><span data-i18n="quantum.pt_size_short">Tamaño pt</span><input type="range" id="lookSize" min="0.1" max="4" step="0.05"><span class="slider-val" id="lookSizeVal"></span></div>
             <div class="slider-row"><span data-i18n="look.blink">Parpadeo</span><input type="range" id="lookBlink" min="0" max="1" step="0.05"><span class="slider-val" id="lookBlinkVal"></span></div>
             <div class="slider-row"><span data-i18n="look.pace">Ritmo</span><input type="range" id="lookSpeed" min="0" max="4" step="0.05"><span class="slider-val" id="lookSpeedVal"></span></div>
+            <details id="lookKnobs" class="look-knobs">
+                <summary>🎛️ <span data-i18n="look.knobs">Perillas del shader</span></summary>
+                <div id="lookKnobList"></div>
+            </details>
             <div class="look-btns">
                 <button id="lookImport" class="btn btn--panel">📂 <span data-i18n="look.import">Cargar</span></button>
                 <button id="lookExport" class="btn btn--panel">💾 <span data-i18n="look.export">Archivo</span></button>

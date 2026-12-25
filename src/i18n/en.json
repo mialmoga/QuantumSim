@@ -315,7 +315,95 @@
     "loose": "Loose ions",
     "ready": "{n} waters ready. Tap ▶"
   },
+  "knobs": {
+    "point_size": {
+      "name": "Point",
+      "sz": "Size",
+      "bAmp": "Change with blink",
+      "persp": "Size by distance"
+    },
+    "sphere_pulse": {
+      "name": "Pulse",
+      "freq": "Speed",
+      "amp": "Strength",
+      "pSize": "Base size"
+    },
+    "blink": {
+      "name": "Blink",
+      "fMul": "Frequency",
+      "speed": "Speed",
+      "amp": "Strength"
+    },
+    "turbulence": {
+      "name": "Turbulence",
+      "freq": "Detail",
+      "tMul": "Speed",
+      "amp": "Strength"
+    },
+    "disc_shape": {
+      "name": "Point shape",
+      "radius": "Radius",
+      "soft": "Soft edge",
+      "ring": "Hole (ring)"
+    },
+    "brightness": {
+      "name": "Brightness",
+      "bright": "Brightness",
+      "base": "Minimum",
+      "vari": "Change with blink"
+    },
+    "color_grade": {
+      "name": "Color",
+      "r": "Red",
+      "g": "Green",
+      "b": "Blue",
+      "gamma": "Gamma"
+    },
+    "fresnel_fake": {
+      "name": "Rim light",
+      "pow": "Thinness",
+      "rim": "Strength",
+      "r": "Red",
+      "g": "Green",
+      "b": "Blue",
+      "core": "Center"
+    },
+    "phase_color": {
+      "name": "Gradient",
+      "inner": "One end",
+      "outer": "Other end",
+      "pow": "Curve"
+    },
+    "glow": {
+      "name": "Glow",
+      "intensity": "Intensity",
+      "falloff": "Falloff",
+      "mix": "Mix"
+    },
+    "especular_metal": {
+      "name": "Metal shine",
+      "shininess": "Polish",
+      "reflectivity": "Reflection",
+      "intensity": "Intensity"
+    },
+    "alpha_curve": {
+      "name": "Transparency",
+      "curve": "Curve",
+      "opacity": "Opacity",
+      "floor": "Minimum"
+    }
+  },
   "look": {
+    "shiny": "Shiny",
+    "battery": "🔋 uses more battery",
+    "sphere": "Sphere",
+    "clouds": "Clouds",
+    "knobs": "Shader knobs",
+    "no_knobs": "This shader was written by hand, so it has no knobs.",
+    "layer_sphere": "Sphere",
+    "layer_core": "Inner clouds",
+    "layer_semi": "Middle clouds",
+    "layer_valence": "Valence clouds",
     "title": "Appearance",
     "all_of": "All {el}",
     "only_this": "Only this atom",
