@@ -204,6 +204,7 @@ export class QuantumRenderer {
         const inside = this._liftNucleus();
         this._clearOrbitals();
         this._look   = null;             // la pone quien llama, con setLook()
+        this._tint   = null;
         this._charge = 0;
 
         // Resetear tuning per-orbital — no contaminar con valores de elemento anterior
@@ -582,9 +583,12 @@ export class QuantumRenderer {
      * Apariencia del elemento que este renderer está mostrando.
      * @param {Object|null} look   — ver src/data/Looks.js
      * @param {number}      charge — ion: +1 ya no tiene los electrones de su última capa
+     * @param {THREE.Color|null} color — el de su esfera de lejos (paleta CPK o aparente), para que no salte al acercarse
      */
-    setLook(look, charge = 0) {
-        if (this._look === look && this._charge === charge) return;
+    setLook(look, charge = 0, color = null) {
+        const tint = color?.getHex() ?? null;
+        if (this._look === look && this._charge === charge && this._tint === tint) return;
+        this._tint = tint;
         this._look = look;
         this._charge = charge;
         this._applyLook();
@@ -611,7 +615,7 @@ export class QuantumRenderer {
             pts.visible = orbitalVisible(look, ud.orbKey, ud.layer) && !this._gone(ud.orbKey);
         }
         if (this.nucleusGroup) this.nucleusGroup.visible = nucleusVisible(look);
-        this.sphereGroup?.children.forEach(p => { this._dressSphere(p, look, look?.color ?? p.userData.color ?? 0xaaaaaa); this._shine(p, 1); });
+        this.sphereGroup?.children.forEach(p => { this._dressSphere(p, look, this._tint ?? look?.color ?? p.userData.color ?? 0xaaaaaa); this._shine(p, 1); });
         this._applyFades();
         this._rebuildMaterialsList();
     }

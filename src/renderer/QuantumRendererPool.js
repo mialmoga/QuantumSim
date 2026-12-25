@@ -20,6 +20,7 @@
 
 import * as THREE from 'three';
 import { Looks }  from '../data/Looks.js';
+import { atomColor } from './palette.js';
 
 export const QUANTUM_RADIUS = 800;  // wu = pm — radio inicial, se ajusta por elemento
 
@@ -151,7 +152,7 @@ export class QuantumRendererPool {
             console.log(`[Pool] ${primary.symbol} r_sample=${this._rSamplePrimary.toFixed(0)}pm activeRadius=${this._activeRadius.toFixed(0)}wu`);
         }
 
-        qr.setLook(Looks.of(primary), primary.ionCharge);
+        qr.setLook(Looks.of(primary), primary.ionCharge, atomColor(primary, qr.cpk));
 
         // Posicionar grupos del primario
         if (qr.nucleusGroup) qr.nucleusGroup.position.copy(primary.position);
@@ -211,7 +212,7 @@ export class QuantumRendererPool {
                 this._loadedSym2 = sec.symbol;
                 console.log(`[Pool] QR2 → ${sec.symbol}`);
             }
-            this._qr2.setLook(Looks.of(sec), sec.ionCharge);
+            this._qr2.setLook(Looks.of(sec), sec.ionCharge, atomColor(sec, qr.cpk));
             if (this._qr2.nucleusGroup) this._qr2.nucleusGroup.position.copy(sec.position);
             if (this._qr2.sphereGroup)  this._qr2.sphereGroup.position.copy(sec.position);
             if (this._qr2.shellsGroup)  this._qr2.shellsGroup.position.copy(sec.position);
@@ -247,7 +248,7 @@ export class QuantumRendererPool {
                     this._loadedSym3 = ter.symbol;
                     console.log(`[Pool] QR3 → ${ter.symbol}`);
                 }
-                this._qr3.setLook(Looks.of(ter), ter.ionCharge);
+                this._qr3.setLook(Looks.of(ter), ter.ionCharge, atomColor(ter, qr.cpk));
                 if (this._qr3.nucleusGroup) this._qr3.nucleusGroup.position.copy(ter.position);
                 if (this._qr3.sphereGroup)  this._qr3.sphereGroup.position.copy(ter.position);
                 if (this._qr3.shellsGroup)  this._qr3.shellsGroup.position.copy(ter.position);
