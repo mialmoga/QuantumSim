@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { MoleculeFactory }  from '../structures/MoleculeFactory.js';
 import { CrystalFactory }   from '../structures/CrystalFactory.js';
-import { addWater, saltWater, setSlider } from '../structures/Stage.js';
+import { addWater, saltWater, dissolve, setSlider } from '../structures/Stage.js';
 import { SnowflakeFactory }  from '../structures/SnowflakeFactory.js';
 import { t, getLanguage }    from '../data/i18n.js';
 
@@ -66,6 +66,7 @@ function _buildMoleculeButtons() {
         btn.textContent = `${mol.icon} ${mol.formula}`;
         const molName   = getLanguage() === 'en' ? (mol.name_en ?? mol.name) : mol.name;
         btn.title       = molName;
+        btn.dataset.find = _plain(`${mol.name} ${mol.name_en} ${mol.formula}`);
         btn.style.cssText = 'font-size:11px;padding:8px;';
 
         btn.addEventListener('click', async () => {
@@ -79,7 +80,13 @@ function _buildMoleculeButtons() {
 
         container.appendChild(btn);
     }
+    const find = document.getElementById('moleculeFind');
+    const show = () => { const q = _plain(find.value.trim()); for (const b of container.children) b.hidden = !b.dataset.find.includes(q); };
+    if (find) { find.oninput = show; show(); }
 }
+
+/** 'Ácido H₂O' → 'acido h2o': para buscar sin acentos ni subíndices */
+const _plain = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 // ── Cristales ─────────────────────────────────────────────────────────
 
@@ -153,6 +160,8 @@ function _connectWater(clear) {
         document.getElementById('addPanel')?.classList.add('hidden');
     });
     run('saltWater', () => { clear(); setSlider('timeSpeedSlider', 3.7); /* 5 ps/s: a 100 fs/s tardaría media hora */ return saltWater(_world, _qr, _factory, _crystals, WATERS); });
+    for (const [id, mix] of [['acidWater', { HCl: 4 }], ['baseWater', { NaOH: 4 }], ['weakWater', { 'CH₃COOH': 3 }], ['acidBase', { HCl: 3, NaOH: 3 }]])
+        run(id, () => { clear(); setSlider('timeSpeedSlider', 3.7); return dissolve(_world, _qr, _factory, mix, WATERS); });
     run('addWater',  () => {
         if (_world.atoms.size > MAX_ATOMS) throw new Error(t('equation.too_many').replace('{x}', MAX_ATOMS));
         return addWater(_world, _qr, _factory, WATERS);

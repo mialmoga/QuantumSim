@@ -295,6 +295,20 @@
     "releases": "libera",
     "absorbs": "absorbe"
   },
+  "acid": {
+    "scene_acid": "Ácido en agua",
+    "scene_base": "Base en agua",
+    "scene_weak": "Vinagre en agua",
+    "scene_both": "Ácido + base",
+    "acid": "Ácido",
+    "base": "Básico",
+    "even": "Neutro",
+    "weak_acid": "Ácido débil",
+    "weak_base": "Base débil",
+    "marks": "Ver + y − en los iones",
+    "find": "Buscar molécula…",
+    "why": "Aquí se cuentan iones, no pH.\nEn agua pura hay 1 H₃O⁺ por cada 555 millones de moléculas: en esta cajita nunca verías uno. Con 1 solo entre 50 ya sería pH 0, como ácido de batería.\nDébil: casi no suelta (o casi no toma) H⁺."
+  },
   "solution": {
     "salt": "Sal en agua",
     "surround": "Rodear de agua",

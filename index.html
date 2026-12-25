@@ -476,13 +476,18 @@
     <div class="add-grid-2" style="margin-bottom:10px">
         <button class="btn btn--panel" id="saltWater">🧂 <span data-i18n="solution.salt">Sal en agua</span></button>
         <button class="btn btn--panel" id="addWater">💧 <span data-i18n="solution.surround">Rodear de agua</span></button>
+        <button class="btn btn--panel" id="acidWater">🍋 <span data-i18n="acid.scene_acid">Ácido en agua</span></button>
+        <button class="btn btn--panel" id="baseWater">🧼 <span data-i18n="acid.scene_base">Base en agua</span></button>
+        <button class="btn btn--panel" id="weakWater">🥗 <span data-i18n="acid.scene_weak">Vinagre en agua</span></button>
+        <button class="btn btn--panel" id="acidBase">⚖️ <span data-i18n="acid.scene_both">Ácido + base</span></button>
     </div>
     <div class="seg-ctrl seg-ctrl--3" class="mb-md">
         <button class="seg-btn seg-btn--active" id="showMolecules">⚗️ <span data-i18n="add.molecules">Moléculas</span></button>
         <button class="seg-btn" id="showCrystals">💎 <span data-i18n="add.crystals">Cristales</span></button>
         <button class="seg-btn" id="showSnowflake">❄️ <span data-i18n="add.snowflake">Copo</span></button>
     </div>
-    <div id="moleculesSection"><div id="moleculeButtons" class="add-grid"></div></div>
+    <div id="moleculesSection"><input type="search" id="moleculeFind" class="mol-find" data-i18n-placeholder="acid.find" placeholder="Buscar molécula…">
+        <div id="moleculeButtons" class="add-grid"></div></div>
     <div id="crystalsSection" class="hidden">
         <div class="add-grid-2">
             <button class="btn btn--panel" id="crystalNaCl">🧂 NaCl</button>
@@ -574,6 +579,11 @@
     <div class="temp-hud__row"><span class="temp-hud__label">🔥 Suelo</span><span class="temp-hud__value" id="hudFloorTemp">— K</span></div>
     <div class="temp-hud__row"><span class="temp-hud__label">❄️ Techo</span><span class="temp-hud__value" id="hudCeilingTemp">— K</span></div>
     <div class="temp-hud__row hidden" id="hudIons"><span class="temp-hud__label">🧂 <span data-i18n="solution.loose">Iones sueltos</span></span><span class="temp-hud__value" id="hudIonsValue">0</span></div>
+    <div class="temp-hud__acid hidden" id="hudAcid">
+        <button id="acidMore" aria-expanded="false"><span id="acidWord">—</span><span id="acidCount"></span><i>ⓘ</i></button>
+        <div id="acidWhy" class="hidden"><p data-i18n="acid.why">Aquí se cuentan iones, no pH.</p>
+            <label class="check-row"><input type="checkbox" id="acidMarks" checked><span data-i18n="acid.marks">Ver + y − en los iones</span></label></div>
+    </div>
     <div class="temp-hud__row" id="hudMode"><span class="temp-hud__label">🎓 <span data-i18n="reactions.hud">Barreras al 30%</span></span></div>
 </div>
 

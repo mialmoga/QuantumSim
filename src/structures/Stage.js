@@ -4,6 +4,7 @@
  *   setBox()     ajusta la caja y el techo con los controles de siempre
  *   frame()      encuadra la caja completa
  *   addWater()   rodea de agua lo que haya
+ *   dissolve()   unas moléculas de cada cosa en agua
  *   saltWater()  un cubito de sal de 8 iones en agua, listo para disolverse
  */
 
@@ -68,6 +69,19 @@ export async function addWater(world, qr, factory, count) {
     world.relax(400);
     frame(world, qr, L);
     return spots.length;
+}
+
+/** @param {Object<string, number>} mix — { 'HCl': 4 } */
+export async function dissolve(world, qr, factory, mix, count = 40) {
+    const list = factory.getList();
+    // Repartidos: los distintos quedan intercalados, en espiral y a tres alturas
+    const all = Object.entries(mix).flatMap(([f, n]) => Array.from({ length: n }, (_, i) => ({ m: list.find(m => m.formula === f), at: i / n })))
+        .sort((p, q) => p.at - q.at).map(o => o.m);
+    for (const [k, m] of all.entries()) {
+        const a = k * 2.4, r = 190 * Math.sqrt(k + 1);
+        await factory.create(m.index, new THREE.Vector3(r * Math.cos(a), 1500 + (k % 3 - 1) * 260, r * Math.sin(a)));
+    }
+    return addWater(world, qr, factory, count);
 }
 
 export async function saltWater(world, qr, factory, crystals, count = 40) {

@@ -753,8 +753,9 @@ export class World {
     ionize(bond) {
         const { atomA: a, atomB: b } = bond;
         this.removeBond(bond.id);
-        a.setIon(IONS[a.symbol].q);
-        b.setIon(IONS[b.symbol].q);
+        const q = IONS[a.symbol]?.q ?? -IONS[b.symbol].q;        // el metal cede; lo demás (Cl, OH) recibe
+        a.setIon(q);
+        b.setIon(-q);
         this.engine.dirty = this.engine.quiet = true;
         this._sizeOf = -1;
     }
@@ -798,8 +799,8 @@ export class World {
         if (a.charge) return 0;
         let max = a.maxBonds;
         if (/^(F|Cl|Br|I)$/.test(a.symbol)) max = 1;
-        else if (a.symbol === 'S') max = /^(O|F)$/.test(b.symbol) ? 6 : 2;
-        else if (a.symbol === 'P') max = /^(O|F|Cl)$/.test(b.symbol) ? 5 : 3;
+        else if (a.symbol === 'S') max = /^(O|F)$/.test(b.symbol) && ![...a.bonds].some(k => k.order > 1 && (k.atomA.symbol === 'C' || k.atomB.symbol === 'C')) ? 6 : 2;
+        else if (a.symbol === 'P') max = /^(O|F)$/.test(b.symbol) ? 5 : 3;
         return max - a.usedValence();
     }
 

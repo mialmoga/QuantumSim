@@ -37,6 +37,7 @@ import { LookPanel }                  from './src/ui/LookPanel.js';
 import { Looks, tune }                from './src/data/Looks.js';
 import { BondCloudView }              from './src/renderer/BondCloudView.js';
 import { SurfaceView }                from './src/renderer/SurfaceView.js';
+import { ChargeMarks }                from './src/renderer/ChargeMarks.js';
 import { GestureIntegration }         from './src/input/GestureIntegration.js';
 import * as THREE                     from 'three';
 
@@ -955,6 +956,8 @@ async function init() {
 
         _clouds = new BondCloudView({ scene: qr.scene, world, pool });
         const surfaces = new SurfaceView({ scene: qr.scene, world, camera: qr.camera });
+        const marks = new ChargeMarks({ scene: qr.scene, world });
+        document.getElementById('acidMarks')?.addEventListener('change', e => { marks.enabled = e.target.checked; });
         initRaycaster(qr, world, state, pool, joystick);
         initUI(world, state, joystick);
         PhysicsPanel.init(world, qr);
@@ -1234,6 +1237,7 @@ async function init() {
                 .filter(n => !surfaces.covers(n.atom));   // esos ya se ven como superficie
             pool.tick(nearby, elapsed, dt).catch(err => DevConsole.warn('Pool: ' + err.message));
             surfaces.tick(dt, _clouds.active);
+            marks.tick();
             for (const atom of blinkers) qr.blinkAtom(atom, elapsed);
             _clouds.tick(elapsed);
             DecayPanel.tick(dt);

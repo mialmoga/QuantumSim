@@ -198,8 +198,8 @@ export class SurfaceView {
                 const o = b.atomA === atoms[i] ? b.atomB : b.atomA;
                 if (!seen.has(o.id)) { seen.add(o.id); atoms.push(o); }
             }
-            if (!ok || (atoms.length < 2 && !start.charge) || atoms.length > MAX_ATOMS
-                || atoms.some(a => !a.sphereMesh) || (!start.charge && atoms.every(a => a.frozen))) continue;
+            if (!ok || (atoms.length < 2 && !start.ionCharge) || atoms.length > MAX_ATOMS
+                || atoms.some(a => !a.sphereMesh) || (!start.ionCharge && atoms.every(a => a.frozen))) continue;
 
             atoms.sort((a, b) => a.id - b.id);
             const at  = new Map(atoms.map((a, i) => [a, i]));
@@ -217,7 +217,7 @@ export class SurfaceView {
         for (const m of old.values()) this._drop(m);
         // Con algo disuelto, el agua se vuelve transparente para poder verlo
         const waters = this._mols.filter(m => m.water).length;
-        this._solute = this._mols.some(m => m.atoms[0].charge) || (waters >= 20 && waters < this._mols.length);
+        this._solute = this._mols.some(m => m.atoms.some(a => a.charge)) || (waters >= 20 && waters < this._mols.length);
     }
 
     // ── Malla ─────────────────────────────────────────────────────────────
@@ -226,7 +226,7 @@ export class SurfaceView {
         this._center(mol.atoms);
         const rest = mol.atoms.map(a => a.position.clone().sub(_c));
         const spec = mol.atoms.map((a, i) => ({ x: rest[i].x, y: rest[i].y, z: rest[i].z,
-            r: a.charge ? a.radius : a.elementData?.atomic_structure?.vanderwaals_radius_pm ?? a.radius * 1.7 }));
+            r: a.ionCharge ? a.radius : a.elementData?.atomic_structure?.vanderwaals_radius_pm ?? a.radius * 1.7 }));
         const s = bakeSurface(spec);
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(s.positions, 3));

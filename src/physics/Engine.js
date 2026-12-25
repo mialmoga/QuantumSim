@@ -121,6 +121,9 @@ export class Engine {
         this._pairs      = new Float64Array(0);
         this._nPairs     = 0;
         this._heat       = 0;          // eV por repartir (reacciones); negativo = deuda
+        this.owed        = false;      // el próximo cambio es un protón que saltó: la energía se cobra siempre
+        this._debt       = 0;          // eV que esos saltos deben
+        this._goal       = null;       // { T, until } — a dónde lleva una reacción cuyo calor es de tabla
         this._bans       = [];         // pares recién separados, no se buscan por un rato
     }
 
@@ -134,6 +137,8 @@ export class Engine {
      */
     step(atoms, bonds, total, env) {
         if (!atoms.size) return total;
+        if (this._goal && (env.bathT !== null || this._goal.until < this.time)) this._goal = null;
+        if (this._goal) env = { ...env, bathT: this._goal.T };
         const old = this.list, changed = this.dirty;
         this._load(atoms, bonds, env);
         const n     = Math.min(MAX_STEPS, Math.max(1, Math.ceil(total / this._dtSlow)));
@@ -145,8 +150,11 @@ export class Engine {
         const same = changed && old && old.length === this.list.length && old.every((a, i) => a === this.list[i]);
         if (same) this._settle(env);
         if (this.quiet) this.quiet = false;                       // un par iónico se separó: no es calor de reacción
-        else if (same)
-            this._heat += this.potential - (this._uFast + this._uSlow);
+        else if (same && this.potential !== undefined) {       // en el primer paso no hay con qué comparar
+            const dU = this.potential - (this._uFast + this._uSlow);
+            if (this.owed) this._debt += dU; else this._heat += dU;
+        }
+        this.owed = false;
         for (let s = 0; s < n; s++) this._advance(dt, inner, env);
         this.time += dt * n;
         for (const { b } of this.bonds) if (b._snap) { b._snap = false; b._breakBond(); this.dirty = true; }
@@ -168,7 +176,8 @@ export class Engine {
         this.time = time;
         this.temperature = temperature;
         this._warm = temperature > 0;
-        this.pressure = this._push = this._pushTime = this._heat = 0;
+        this.pressure = this._push = this._pushTime = this._heat = this._debt = 0;
+        this._goal = null;
         this._bans = [];
         this._x0   = null;
         this.quiet = this.dirty = true;
@@ -251,10 +260,24 @@ export class Engine {
         this._heat -= (0.5 * mu * (goal * goal - u * u) / ACC);
     }
 
+    /**
+     * Calor de una reacción entre iones, tomado de tabla (eV, positivo = se libera).
+     * Las fuerzas del motor no saben cuánto cuesta quitar un protón, así que durante unos
+     * ps la mezcla se lleva a la temperatura que le toca con ese calor. Con baño no hace falta.
+     */
+    tableHeat(eV) {
+        const T = (this._goal?.T ?? this.temperature) + eV / (3 * (this._n || 1) * KB);
+        this._goal = { T: Math.max(20, T), until: this.time + 4000 };
+    }
+
     /** Con baño, el ambiente absorbe el calor. Aislado, acelera a todos los átomos */
     _shareHeat(env) {
+        if (env.bathT !== null) {
+            if (this._goal) this._goal.T = Math.max(20, this._goal.T + this._heat / (3 * this._n * KB));
+            this._heat = 0;
+        }
+        this._heat += this._debt; this._debt = 0;
         if (!this._heat) return;
-        if (env.bathT !== null) { this._heat = 0; return; }
         const { v, w, _n: n } = this;
         let K = 0;
         for (let i = 0, k = 0; i < n; i++, k += 3) if (w[i]) K += 0.5 / w[i] * (v[k] ** 2 + v[k + 1] ** 2 + v[k + 2] ** 2);
@@ -264,6 +287,7 @@ export class Engine {
         for (let k = 0; k < n * 3; k++) v[k] *= c;
         this._heat -= E;
         if (Math.abs(this._heat) < 1e-6) this._heat = 0;
+        if (env.bathT !== null) { this._debt = this._heat; this._heat = 0; }
     }
 
     // ── Entrada y salida ──────────────────────────────────────────────────
@@ -362,7 +386,7 @@ export class Engine {
                     if (old) old.K += K;
                     else { const s = { i, k, d: memo.get(id), K, b1, b2 }; tied.set(pair, s); this.springs.push(s); }
                 } else {
-                    let ideal = idealAngle(list[c], L.length, doubles);
+                    let ideal = list[c].charge > 0 && L.length === 3 ? 111 : idealAngle(list[c], L.length, doubles);   // H₃O⁺
                     if (b1.designed && b2.designed) {             // molécula de la biblioteca: su geometría
                         const memo = (list[c]._angleRef ??= new Map()), id = b1.id + '_' + b2.id;
                         if (!memo.has(id)) memo.set(id, angleDeg(list[i].position, list[c].position, list[k].position));
@@ -408,7 +432,7 @@ export class Engine {
                 this._ep[o] = A.polar || B.polar ? 0 : Math.sqrt(p.e * q.e);
                 this._so[o] = SOFT_ION;
             }
-            const core = (h, o) => !h.polar ? 0 : o.a.charge ? (CORE_ION[o.a.symbol] ?? 0) : hetero(o) ? CORE_O : 0;
+            const core = (h, o) => !h.polar ? 0 : o.a.charge && CORE_ION[o.a.symbol] ? CORE_ION[o.a.symbol] : hetero(o) ? CORE_O : 0;
             this._co[o] = Math.max(core(A, B), core(B, A));
             if (A.open && B.open && env.autoBond && env.canPair(A.a, B.a)) {
                 // Todavía pueden enlazarse: se atraen como lo haría ese enlace

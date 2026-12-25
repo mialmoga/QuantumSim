@@ -918,6 +918,24 @@ button { font-family: inherit; cursor: pointer; }
 .temp-hud__value { font-family: var(--font-mono); font-size: 12px; color: #ff9933; font-weight: 600; min-width: 52px; text-align: right; }
 .temp-hud__phase { font-size: 10px; color: var(--text-dim); }
 .temp-hud__divider { height: 1px; background: rgba(255,140,0,0.15); margin: 3px 0; }
+.temp-hud__acid { border-top: 1px solid rgba(255,140,0,0.15); margin-top: 3px; padding-top: 3px; max-width: 230px; }
+.temp-hud__acid button {
+    pointer-events: auto; display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 0;
+    background: none; border: 0; color: var(--text); font: inherit; cursor: pointer; text-align: left;
+}
+.temp-hud__acid i { margin-left: auto; font-style: normal; color: var(--text-dim); }
+#acidWord { font-weight: 700; }
+#acidCount { font-family: var(--font-mono); }
+#hudAcid[data-is="acid"] #acidWord { color: #ff8a5c; }
+#hudAcid[data-is="base"] #acidWord { color: #6cc4ff; }
+#hudAcid[data-is="even"] #acidWord { color: #7ddc8a; }
+#acidWhy { pointer-events: auto; line-height: 1.45; color: var(--text); white-space: pre-line; }
+#acidWhy p { margin: 2px 0 6px; }
+.mol-find {
+    width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 9px 10px; font-size: 16px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: var(--text);
+}
+#moleculeButtons [hidden] { display: none; }
 
 /* Loading modal — estilos en css/loader.css */
 

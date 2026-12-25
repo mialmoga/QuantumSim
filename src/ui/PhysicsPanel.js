@@ -17,6 +17,7 @@
 
 import * as THREE from 'three';
 import { t } from '../data/i18n.js';
+import { acidity, basicity } from '../physics/Acids.js';
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -620,6 +621,10 @@ function _initTemperatureTab() {
     _wire('modeDidactic',  'click', () => setMode('didactic'));
     _wire('modeRealistic', 'click', () => setMode('realistic'));
     _world.reactions.onReaction = _showReaction;
+    document.getElementById('acidMore')?.addEventListener('click', e => {
+        const shut = document.getElementById('acidWhy').classList.toggle('hidden');
+        e.currentTarget.setAttribute('aria-expanded', String(!shut));
+    });
 
     // Temperatura del suelo
     _wireSlider('floorTempSlider', 'floorTempValue', v => {
@@ -649,7 +654,7 @@ function _initTemperatureTab() {
 
 // La física del calor está en Engine.js; aquí solo se muestra.
 const TOGETHER = 360;                 // pm: más cerca que esto, dos iones siguen pegados
-function* _ions() { for (const a of _world.atoms.values()) if (a.charge) yield a; }
+function* _ions() { for (const a of _world.atoms.values()) if (a.ionCharge) yield a; }
 let _uiTick = 0;
 function _tickTemperature() {
     if (_uiTick++ % 6) return;          // ~10 veces por segundo basta para leer
@@ -684,6 +689,32 @@ function _showReaction({ before, after, dH }) {
     _showReaction._t = setTimeout(() => { el.classList.add('hidden'); _feed.length = 0; }, 12000);
 }
 
+// ── Medidor de ácido y base ─────────────────────────────────────────────
+
+let _acidSeen = false;
+/** Cuenta H₃O⁺ y OH⁻. Un número de pH engañaría: ver el texto acid.why */
+function _updateAcid() {
+    const row = document.getElementById('hudAcid');
+    if (!row) return;
+    let h = 0, oh = 0, water = 0, weakAcid = 0, weakBase = 0;
+    for (const a of _world.atoms.values()) {
+        const give = acidity(a), take = basicity(a);
+        if (give === -1.7) h++;                                       // H₃O⁺
+        else if (give === 15.7) water++;
+        else if (give !== null && give < 9) { weakAcid++; }
+        if (take === 15.7) oh++;                                      // OH⁻
+        else if (take === 9.25) weakBase++;
+    }
+    if (!_world.atoms.size) _acidSeen = false;
+    if (h || oh || ((weakAcid || weakBase) && water > 9)) _acidSeen = true;
+    row.classList.toggle('hidden', !_acidSeen);
+    if (!_acidSeen) return;
+    const is = h > oh ? 'acid' : oh > h ? 'base' : weakAcid > weakBase ? 'weak_acid' : weakBase > weakAcid ? 'weak_base' : 'even';
+    row.dataset.is = is.replace('weak_', '');
+    document.getElementById('acidWord').textContent  = t('acid.' + is);
+    document.getElementById('acidCount').textContent = `H₃O⁺ ${h} · OH⁻ ${oh}`;
+}
+
 function _updateTempReadouts() {
     const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
     const { temperature: T, pressure: P, time } = _world.engine;
@@ -693,6 +724,7 @@ function _updateTempReadouts() {
     const ions = [..._ions()], row = document.getElementById('hudIons');
     row?.classList.toggle('hidden', !ions.length);
     if (ions.length) set('hudIonsValue', `${ions.filter(i => !ions.some(j => j.charge * i.charge < 0 && i.position.distanceTo(j.position) < TOGETHER)).length} / ${ions.length}`);
+    _updateAcid();
     set('hudCeilingTemp',   _wall.ceiling.on ? `${_wall.ceiling.T} K` : '—');
     set('pressureValue',    P > 0 ? `${P >= 100 ? P.toFixed(0) : P.toFixed(1)} atm` : '—');
     const asked = _world.params.fsPerSecond, got = _world.timeRate;

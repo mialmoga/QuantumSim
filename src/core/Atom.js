@@ -104,7 +104,7 @@ export class Atom {
         this.maxBonds          = 1;
         this.look              = opts.look ?? null;  // apariencia propia (src/data/Looks.js)
         this.isotope           = opts.isotope ?? null;   // 'Th-234'; null = el más común
-        this.charge            = opts.charge ?? 0;   // ion: ±1, sin enlaces
+        this.charge            = opts.charge ?? 0;   // Na⁺, Cl⁻ sueltos; O de H₃O⁺ y OH⁻
 
         this.frozen      = opts.frozen ?? false;
         this.selected    = false;
@@ -159,14 +159,18 @@ export class Atom {
         if (frozen) { this.velocity.set(0, 0, 0); this.force.set(0, 0, 0); }
     }
 
-    /** Átomo → ion: toma su radio iónico y deja de formar enlaces */
+    /** ¿Ion suelto (Na⁺, Cl⁻)? Los que tienen enlaces (H₃O⁺, OH⁻) se ven como cualquier molécula */
+    get ionCharge() { return this.charge && IONS[this.symbol] ? this.charge : 0; }
+
+    /** Cambia la carga. Un ion suelto toma su radio iónico; ninguno forma enlaces por su cuenta */
     setIon(charge) {
         const before = this.radius;
         this.charge = charge;
-        this.radius = IONS[this.symbol]?.radius ?? before;
+        this.radius = (charge && IONS[this.symbol]?.radius) || this._calcRadius();
         this.mesh?.scale.multiplyScalar(this.radius / before);
         this.sphereMesh?.scale.multiplyScalar(this.radius / before);
         this._pelitos = [];
+        this._plain = !charge;                 // volvió a ser neutro: ya sin sensores, cuenta su valencia
         this.setCageVisible(false);
     }
 
@@ -533,6 +537,7 @@ export class Atom {
 
     /** ¿Tiene pelitos libres? (puede formar más bonds) */
     hasFreePelitos() {
+        if (this._plain) return this.canBond();
         return this._pelitos?.some(p => !p.occupied) ?? false;
     }
 

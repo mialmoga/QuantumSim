@@ -710,57 +710,297 @@
     "formula": "C₆H₁₂O₆",
     "icon": "🍬",
     "atoms": [
-        {"element": "O", "position": [208.3, -271.1, 33.9]},
-        {"element": "C", "position": [176.7, -139.4, 79.4]},
-        {"element": "C", "position": [95.5, -63.9, -27.1]},
-        {"element": "O", "position": [-28.8, -131.7, -56.3]},
-        {"element": "C", "position": [-142.7, -80.4, 11.1]},
-        {"element": "O", "position": [-124.8, -91.1, 151.2]},
-        {"element": "C", "position": [-170.5, 66.0, -30.3]},
-        {"element": "O", "position": [-257.3, 72.8, -145.1]},
-        {"element": "C", "position": [-41.0, 140.2, -66.2]},
-        {"element": "O", "position": [-53.8, 280.8, -39.2]},
-        {"element": "C", "position": [76.9, 83.8, 12.2]},
-        {"element": "O", "position": [195.1, 159.1, -16.9]},
-        {"element": "H", "position": [264.0, -312.0, 102.3]},
-        {"element": "H", "position": [120.7, -149.7, 172.8]},
-        {"element": "H", "position": [270.8, -87.4, 100.1]},
-        {"element": "H", "position": [153.0, -69.4, -120.5]},
-        {"element": "H", "position": [-228.5, -142.5, -16.8]},
-        {"element": "H", "position": [-138.2, -185.5, 171.1]},
-        {"element": "H", "position": [-223.4, 118.0, 50.4]},
-        {"element": "H", "position": [-220.8, 12.7, -212.7]},
-        {"element": "H", "position": [-20.2, 133.4, -173.8]},
-        {"element": "H", "position": [-135.8, 309.4, -84.0]},
-        {"element": "H", "position": [58.9, 95.1, 119.8]},
-        {"element": "H", "position": [166.2, 252.7, -15.3]}
-      ],
+      {
+        "element": "O",
+        "position": [
+          208.3,
+          -271.1,
+          33.9
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          176.7,
+          -139.4,
+          79.4
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          95.5,
+          -63.9,
+          -27.1
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -28.8,
+          -131.7,
+          -56.3
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -142.7,
+          -80.4,
+          11.1
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -124.8,
+          -91.1,
+          151.2
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -170.5,
+          66.0,
+          -30.3
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -257.3,
+          72.8,
+          -145.1
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -41.0,
+          140.2,
+          -66.2
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -53.8,
+          280.8,
+          -39.2
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          76.9,
+          83.8,
+          12.2
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          195.1,
+          159.1,
+          -16.9
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          264.0,
+          -312.0,
+          102.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          120.7,
+          -149.7,
+          172.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          270.8,
+          -87.4,
+          100.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          153.0,
+          -69.4,
+          -120.5
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -228.5,
+          -142.5,
+          -16.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -138.2,
+          -185.5,
+          171.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -223.4,
+          118.0,
+          50.4
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -220.8,
+          12.7,
+          -212.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -20.2,
+          133.4,
+          -173.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -135.8,
+          309.4,
+          -84.0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          58.9,
+          95.1,
+          119.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          166.2,
+          252.7,
+          -15.3
+        ]
+      }
+    ],
     "bonds": [
-        {"from": 0, "to": 1},
-        {"from": 1, "to": 2},
-        {"from": 2, "to": 3},
-        {"from": 3, "to": 4},
-        {"from": 4, "to": 5},
-        {"from": 4, "to": 6},
-        {"from": 6, "to": 7},
-        {"from": 6, "to": 8},
-        {"from": 8, "to": 9},
-        {"from": 8, "to": 10},
-        {"from": 10, "to": 11},
-        {"from": 10, "to": 2},
-        {"from": 0, "to": 12},
-        {"from": 1, "to": 13},
-        {"from": 1, "to": 14},
-        {"from": 2, "to": 15},
-        {"from": 4, "to": 16},
-        {"from": 5, "to": 17},
-        {"from": 6, "to": 18},
-        {"from": 7, "to": 19},
-        {"from": 8, "to": 20},
-        {"from": 9, "to": 21},
-        {"from": 10, "to": 22},
-        {"from": 11, "to": 23}
-      ]
+      {
+        "from": 0,
+        "to": 1
+      },
+      {
+        "from": 1,
+        "to": 2
+      },
+      {
+        "from": 2,
+        "to": 3
+      },
+      {
+        "from": 3,
+        "to": 4
+      },
+      {
+        "from": 4,
+        "to": 5
+      },
+      {
+        "from": 4,
+        "to": 6
+      },
+      {
+        "from": 6,
+        "to": 7
+      },
+      {
+        "from": 6,
+        "to": 8
+      },
+      {
+        "from": 8,
+        "to": 9
+      },
+      {
+        "from": 8,
+        "to": 10
+      },
+      {
+        "from": 10,
+        "to": 11
+      },
+      {
+        "from": 10,
+        "to": 2
+      },
+      {
+        "from": 0,
+        "to": 12
+      },
+      {
+        "from": 1,
+        "to": 13
+      },
+      {
+        "from": 1,
+        "to": 14
+      },
+      {
+        "from": 2,
+        "to": 15
+      },
+      {
+        "from": 4,
+        "to": 16
+      },
+      {
+        "from": 5,
+        "to": 17
+      },
+      {
+        "from": 6,
+        "to": 18
+      },
+      {
+        "from": 7,
+        "to": 19
+      },
+      {
+        "from": 8,
+        "to": 20
+      },
+      {
+        "from": 9,
+        "to": 21
+      },
+      {
+        "from": 10,
+        "to": 22
+      },
+      {
+        "from": 11,
+        "to": 23
+      }
+    ]
   },
   {
     "name": "Cafeína",
@@ -768,58 +1008,305 @@
     "formula": "C₈H₁₀N₄O₂",
     "icon": "☕",
     "atoms": [
-        {"element": "C", "position": [318.5, -98.1, 4.4]},
-        {"element": "N", "position": [215.9, 3.0, 6.3]},
-        {"element": "C", "position": [235.8, 138.4, 13.3]},
-        {"element": "N", "position": [121.6, 204.4, 13.2]},
-        {"element": "C", "position": [26.4, 107.3, 5.8]},
-        {"element": "C", "position": [80.9, -17.4, 1.5]},
-        {"element": "C", "position": [3.3, -136.2, -6.4]},
-        {"element": "O", "position": [53.5, -248.1, -10.3]},
-        {"element": "N", "position": [-134.1, -110.9, -9.1]},
-        {"element": "C", "position": [-224.3, -224.1, -17.0]},
-        {"element": "C", "position": [-194.5, 16.6, -4.7]},
-        {"element": "O", "position": [-317.3, 28.8, -7.6]},
-        {"element": "N", "position": [-109.6, 127.1, 2.9]},
-        {"element": "C", "position": [-163.6, 261.7, 7.8]},
-        {"element": "H", "position": [309.8, -154.8, -88.7]},
-        {"element": "H", "position": [304.7, -163.3, 91.0]},
-        {"element": "H", "position": [416.7, -50.4, 9.4]},
-        {"element": "H", "position": [334.2, 183.2, 18.2]},
-        {"element": "H", "position": [-285.6, -214.5, -107.2]},
-        {"element": "H", "position": [-171.6, -319.8, -20.1]},
-        {"element": "H", "position": [-290.6, -223.0, 70.1]},
-        {"element": "H", "position": [-131.2, 309.9, 100.6]},
-        {"element": "H", "position": [-272.9, 261.9, 4.7]},
-        {"element": "H", "position": [-126.1, 318.4, -78.0]}
-      ],
+      {
+        "element": "C",
+        "position": [
+          318.5,
+          -98.1,
+          4.4
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          215.9,
+          3.0,
+          6.3
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          235.8,
+          138.4,
+          13.3
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          121.6,
+          204.4,
+          13.2
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          26.4,
+          107.3,
+          5.8
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          80.9,
+          -17.4,
+          1.5
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          3.3,
+          -136.2,
+          -6.4
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          53.5,
+          -248.1,
+          -10.3
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          -134.1,
+          -110.9,
+          -9.1
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -224.3,
+          -224.1,
+          -17.0
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -194.5,
+          16.6,
+          -4.7
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -317.3,
+          28.8,
+          -7.6
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          -109.6,
+          127.1,
+          2.9
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -163.6,
+          261.7,
+          7.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          309.8,
+          -154.8,
+          -88.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          304.7,
+          -163.3,
+          91.0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          416.7,
+          -50.4,
+          9.4
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          334.2,
+          183.2,
+          18.2
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -285.6,
+          -214.5,
+          -107.2
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -171.6,
+          -319.8,
+          -20.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -290.6,
+          -223.0,
+          70.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -131.2,
+          309.9,
+          100.6
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -272.9,
+          261.9,
+          4.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -126.1,
+          318.4,
+          -78.0
+        ]
+      }
+    ],
     "bonds": [
-        {"from": 0, "to": 1},
-        {"from": 1, "to": 2},
-        {"from": 2, "to": 3, "order": 2},
-        {"from": 3, "to": 4},
-        {"from": 4, "to": 5, "order": 2},
-        {"from": 5, "to": 6},
-        {"from": 6, "to": 7, "order": 2},
-        {"from": 6, "to": 8},
-        {"from": 8, "to": 9},
-        {"from": 8, "to": 10},
-        {"from": 10, "to": 11, "order": 2},
-        {"from": 10, "to": 12},
-        {"from": 12, "to": 13},
-        {"from": 5, "to": 1},
-        {"from": 12, "to": 4},
-        {"from": 0, "to": 14},
-        {"from": 0, "to": 15},
-        {"from": 0, "to": 16},
-        {"from": 2, "to": 17},
-        {"from": 9, "to": 18},
-        {"from": 9, "to": 19},
-        {"from": 9, "to": 20},
-        {"from": 13, "to": 21},
-        {"from": 13, "to": 22},
-        {"from": 13, "to": 23}
-      ]
+      {
+        "from": 0,
+        "to": 1
+      },
+      {
+        "from": 1,
+        "to": 2
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "order": 2
+      },
+      {
+        "from": 3,
+        "to": 4
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "order": 2
+      },
+      {
+        "from": 5,
+        "to": 6
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "order": 2
+      },
+      {
+        "from": 6,
+        "to": 8
+      },
+      {
+        "from": 8,
+        "to": 9
+      },
+      {
+        "from": 8,
+        "to": 10
+      },
+      {
+        "from": 10,
+        "to": 11,
+        "order": 2
+      },
+      {
+        "from": 10,
+        "to": 12
+      },
+      {
+        "from": 12,
+        "to": 13
+      },
+      {
+        "from": 5,
+        "to": 1
+      },
+      {
+        "from": 12,
+        "to": 4
+      },
+      {
+        "from": 0,
+        "to": 14
+      },
+      {
+        "from": 0,
+        "to": 15
+      },
+      {
+        "from": 0,
+        "to": 16
+      },
+      {
+        "from": 2,
+        "to": 17
+      },
+      {
+        "from": 9,
+        "to": 18
+      },
+      {
+        "from": 9,
+        "to": 19
+      },
+      {
+        "from": 9,
+        "to": 20
+      },
+      {
+        "from": 13,
+        "to": 21
+      },
+      {
+        "from": 13,
+        "to": 22
+      },
+      {
+        "from": 13,
+        "to": 23
+      }
+    ]
   },
   {
     "name": "Ácido Sulfúrico",
@@ -923,51 +1410,266 @@
     "formula": "C₉H₈O₄",
     "icon": "💊",
     "atoms": [
-        {"element": "C", "position": [340.4, 55.4, -4.1]},
-        {"element": "C", "position": [204.4, 13.9, 43.5]},
-        {"element": "O", "position": [168.9, 14.4, 160.7]},
-        {"element": "O", "position": [128.8, -26.6, -65.9]},
-        {"element": "C", "position": [-2.8, -58.5, -31.5]},
-        {"element": "C", "position": [-32.8, -194.2, -16.3]},
-        {"element": "C", "position": [-162.9, -233.0, 15.2]},
-        {"element": "C", "position": [-262.6, -136.7, 30.3]},
-        {"element": "C", "position": [-232.7, -1.1, 13.2]},
-        {"element": "C", "position": [-102.2, 39.7, -18.7]},
-        {"element": "C", "position": [-70.3, 183.3, -39.9]},
-        {"element": "O", "position": [36.1, 230.5, -75.5]},
-        {"element": "O", "position": [-175.6, 263.7, -15.5]},
-        {"element": "H", "position": [392.4, -30.5, -47.0]},
-        {"element": "H", "position": [398.4, 93.0, 80.7]},
-        {"element": "H", "position": [331.1, 135.6, -77.7]},
-        {"element": "H", "position": [44.9, -269.2, -28.1]},
-        {"element": "H", "position": [-186.6, -338.4, 28.2]},
-        {"element": "H", "position": [-364.1, -167.0, 55.1]},
-        {"element": "H", "position": [-312.4, 71.9, 24.7]},
-        {"element": "H", "position": [-140.4, 353.8, -31.5]}
-      ],
+      {
+        "element": "C",
+        "position": [
+          340.4,
+          55.4,
+          -4.1
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          204.4,
+          13.9,
+          43.5
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          168.9,
+          14.4,
+          160.7
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          128.8,
+          -26.6,
+          -65.9
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -2.8,
+          -58.5,
+          -31.5
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -32.8,
+          -194.2,
+          -16.3
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -162.9,
+          -233.0,
+          15.2
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -262.6,
+          -136.7,
+          30.3
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -232.7,
+          -1.1,
+          13.2
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -102.2,
+          39.7,
+          -18.7
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -70.3,
+          183.3,
+          -39.9
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          36.1,
+          230.5,
+          -75.5
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -175.6,
+          263.7,
+          -15.5
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          392.4,
+          -30.5,
+          -47.0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          398.4,
+          93.0,
+          80.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          331.1,
+          135.6,
+          -77.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          44.9,
+          -269.2,
+          -28.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -186.6,
+          -338.4,
+          28.2
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -364.1,
+          -167.0,
+          55.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -312.4,
+          71.9,
+          24.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -140.4,
+          353.8,
+          -31.5
+        ]
+      }
+    ],
     "bonds": [
-        {"from": 0, "to": 1},
-        {"from": 1, "to": 2, "order": 2},
-        {"from": 1, "to": 3},
-        {"from": 3, "to": 4},
-        {"from": 4, "to": 5, "order": 2},
-        {"from": 5, "to": 6},
-        {"from": 6, "to": 7, "order": 2},
-        {"from": 7, "to": 8},
-        {"from": 8, "to": 9, "order": 2},
-        {"from": 9, "to": 10},
-        {"from": 10, "to": 11, "order": 2},
-        {"from": 10, "to": 12},
-        {"from": 9, "to": 4},
-        {"from": 0, "to": 13},
-        {"from": 0, "to": 14},
-        {"from": 0, "to": 15},
-        {"from": 5, "to": 16},
-        {"from": 6, "to": 17},
-        {"from": 7, "to": 18},
-        {"from": 8, "to": 19},
-        {"from": 12, "to": 20}
-      ]
+      {
+        "from": 0,
+        "to": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 2
+      },
+      {
+        "from": 1,
+        "to": 3
+      },
+      {
+        "from": 3,
+        "to": 4
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "order": 2
+      },
+      {
+        "from": 5,
+        "to": 6
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "order": 2
+      },
+      {
+        "from": 7,
+        "to": 8
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "order": 2
+      },
+      {
+        "from": 9,
+        "to": 10
+      },
+      {
+        "from": 10,
+        "to": 11,
+        "order": 2
+      },
+      {
+        "from": 10,
+        "to": 12
+      },
+      {
+        "from": 9,
+        "to": 4
+      },
+      {
+        "from": 0,
+        "to": 13
+      },
+      {
+        "from": 0,
+        "to": 14
+      },
+      {
+        "from": 0,
+        "to": 15
+      },
+      {
+        "from": 5,
+        "to": 16
+      },
+      {
+        "from": 6,
+        "to": 17
+      },
+      {
+        "from": 7,
+        "to": 18
+      },
+      {
+        "from": 8,
+        "to": 19
+      },
+      {
+        "from": 12,
+        "to": 20
+      }
+    ]
   },
   {
     "name": "Dopamina",
@@ -1272,40 +1974,197 @@
     "icon": "🧬",
     "description": "Base nitrogenada púrica del ADN/ARN — componente fundamental del ATP",
     "atoms": [
-        {"element": "N", "position": [-159.1, 203.6, -1.6]},
-        {"element": "C", "position": [-112.0, 73.0, -6.2]},
-        {"element": "N", "position": [-200.5, -26.1, -32.1]},
-        {"element": "C", "position": [-155.0, -153.4, -36.0]},
-        {"element": "N", "position": [-28.8, -198.0, -18.6]},
-        {"element": "C", "position": [54.3, -95.6, 5.0]},
-        {"element": "N", "position": [188.8, -102.1, 26.7]},
-        {"element": "C", "position": [233.9, 25.9, 45.2]},
-        {"element": "N", "position": [136.4, 114.1, 36.8]},
-        {"element": "C", "position": [23.0, 39.0, 12.6]},
-        {"element": "H", "position": [-86.7, 273.0, -16.3]},
-        {"element": "H", "position": [-246.0, 214.6, -52.0]},
-        {"element": "H", "position": [-229.9, -229.5, -55.9]},
-        {"element": "H", "position": [243.6, -186.7, 28.1]},
-        {"element": "H", "position": [338.1, 48.2, 64.1]}
-      ],
+      {
+        "element": "N",
+        "position": [
+          -159.1,
+          203.6,
+          -1.6
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -112.0,
+          73.0,
+          -6.2
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          -200.5,
+          -26.1,
+          -32.1
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -155.0,
+          -153.4,
+          -36.0
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          -28.8,
+          -198.0,
+          -18.6
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          54.3,
+          -95.6,
+          5.0
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          188.8,
+          -102.1,
+          26.7
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          233.9,
+          25.9,
+          45.2
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          136.4,
+          114.1,
+          36.8
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          23.0,
+          39.0,
+          12.6
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -86.7,
+          273.0,
+          -16.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -246.0,
+          214.6,
+          -52.0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -229.9,
+          -229.5,
+          -55.9
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          243.6,
+          -186.7,
+          28.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          338.1,
+          48.2,
+          64.1
+        ]
+      }
+    ],
     "bonds": [
-        {"from": 0, "to": 1},
-        {"from": 1, "to": 2},
-        {"from": 2, "to": 3, "order": 2},
-        {"from": 3, "to": 4},
-        {"from": 4, "to": 5, "order": 2},
-        {"from": 5, "to": 6},
-        {"from": 6, "to": 7},
-        {"from": 7, "to": 8, "order": 2},
-        {"from": 8, "to": 9},
-        {"from": 9, "to": 1, "order": 2},
-        {"from": 9, "to": 5},
-        {"from": 0, "to": 10},
-        {"from": 0, "to": 11},
-        {"from": 3, "to": 12},
-        {"from": 6, "to": 13},
-        {"from": 7, "to": 14}
-      ]
+      {
+        "from": 0,
+        "to": 1
+      },
+      {
+        "from": 1,
+        "to": 2
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "order": 2
+      },
+      {
+        "from": 3,
+        "to": 4
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "order": 2
+      },
+      {
+        "from": 5,
+        "to": 6
+      },
+      {
+        "from": 6,
+        "to": 7
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "order": 2
+      },
+      {
+        "from": 8,
+        "to": 9
+      },
+      {
+        "from": 9,
+        "to": 1,
+        "order": 2
+      },
+      {
+        "from": 9,
+        "to": 5
+      },
+      {
+        "from": 0,
+        "to": 10
+      },
+      {
+        "from": 0,
+        "to": 11
+      },
+      {
+        "from": 3,
+        "to": 12
+      },
+      {
+        "from": 6,
+        "to": 13
+      },
+      {
+        "from": 7,
+        "to": 14
+      }
+    ]
   },
   {
     "name": "Nitrógeno",
@@ -2140,6 +2999,3230 @@
         "from": 1,
         "to": 5,
         "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Ácido Yodhídrico",
+    "name_en": "Hydrogen Iodide",
+    "formula": "HI",
+    "icon": "🟪",
+    "atoms": [
+      {
+        "element": "H",
+        "position": [
+          -80.5,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "I",
+        "position": [
+          80.5,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Bromo",
+    "name_en": "Bromine",
+    "formula": "Br₂",
+    "icon": "🟤",
+    "atoms": [
+      {
+        "element": "Br",
+        "position": [
+          -114.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "Br",
+        "position": [
+          114.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Yodo",
+    "name_en": "Iodine",
+    "formula": "I₂",
+    "icon": "🟣",
+    "atoms": [
+      {
+        "element": "I",
+        "position": [
+          -133.5,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "I",
+        "position": [
+          133.5,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Cloruro de Litio",
+    "name_en": "Lithium Chloride",
+    "formula": "LiCl",
+    "icon": "🧂",
+    "atoms": [
+      {
+        "element": "Li",
+        "position": [
+          -101.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          101.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Fluoruro de Litio",
+    "name_en": "Lithium Fluoride",
+    "formula": "LiF",
+    "icon": "🧂",
+    "atoms": [
+      {
+        "element": "Li",
+        "position": [
+          -78.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "F",
+        "position": [
+          78.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Fluoruro de Sodio",
+    "name_en": "Sodium Fluoride",
+    "formula": "NaF",
+    "icon": "🪥",
+    "atoms": [
+      {
+        "element": "Na",
+        "position": [
+          -96.5,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "F",
+        "position": [
+          96.5,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Bromuro de Sodio",
+    "name_en": "Sodium Bromide",
+    "formula": "NaBr",
+    "icon": "🧂",
+    "atoms": [
+      {
+        "element": "Na",
+        "position": [
+          -125.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "Br",
+        "position": [
+          125.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Bromuro de Potasio",
+    "name_en": "Potassium Bromide",
+    "formula": "KBr",
+    "icon": "🧂",
+    "atoms": [
+      {
+        "element": "K",
+        "position": [
+          -141.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "Br",
+        "position": [
+          141.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Yoduro de Potasio",
+    "name_en": "Potassium Iodide",
+    "formula": "KI",
+    "icon": "🧂",
+    "atoms": [
+      {
+        "element": "K",
+        "position": [
+          -152.5,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "I",
+        "position": [
+          152.5,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Ácido Nítrico",
+    "name_en": "Nitric Acid",
+    "formula": "HNO₃",
+    "icon": "🧪",
+    "atoms": [
+      {
+        "element": "O",
+        "position": [
+          -51.6,
+          97.3,
+          -60.3
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          -39.8,
+          -11.8,
+          -5.5
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -118.8,
+          -102.9,
+          15.4
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          88.5,
+          -34.1,
+          40.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          121.7,
+          51.5,
+          9.7
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 2
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 2
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Ácido Fosfórico",
+    "name_en": "Phosphoric Acid",
+    "formula": "H₃PO₄",
+    "icon": "🥤",
+    "atoms": [
+      {
+        "element": "O",
+        "position": [
+          57.6,
+          -3.4,
+          138.7
+        ]
+      },
+      {
+        "element": "P",
+        "position": [
+          17.6,
+          -0.5,
+          -15.1
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          130.1,
+          -3.9,
+          -111.6
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -86.4,
+          -120.3,
+          -25.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -77.1,
+          126.9,
+          -22.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          116.2,
+          71.1,
+          161.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -42.1,
+          -206.3,
+          -13.6
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -115.9,
+          136.4,
+          -111.6
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 2
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 6,
+        "order": 1
+      },
+      {
+        "from": 4,
+        "to": 7,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Ácido Carbónico",
+    "name_en": "Carbonic Acid",
+    "formula": "H₂CO₃",
+    "icon": "🫧",
+    "atoms": [
+      {
+        "element": "O",
+        "position": [
+          111.6,
+          -63.2,
+          4.5
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -0.3,
+          9.2,
+          -0.8
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -4.2,
+          130.0,
+          -11.7
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -107.2,
+          -70.0,
+          7.5
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          183.3,
+          2.7,
+          -2.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -183.1,
+          -8.7,
+          2.8
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 2
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Bicarbonato de Sodio",
+    "name_en": "Baking Soda",
+    "formula": "NaHCO₃",
+    "icon": "🥄",
+    "atoms": [
+      {
+        "element": "O",
+        "position": [
+          128.4,
+          -76.8,
+          5.5
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          16.6,
+          -4.5,
+          0.2
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          12.7,
+          116.3,
+          -10.6
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -90.3,
+          -83.6,
+          8.5
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          200.2,
+          -10.9,
+          -1.2
+        ]
+      },
+      {
+        "element": "Na",
+        "position": [
+          -267.6,
+          59.4,
+          -2.4
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 2
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Hidróxido de Litio",
+    "name_en": "Lithium Hydroxide",
+    "formula": "LiOH",
+    "icon": "🔋",
+    "atoms": [
+      {
+        "element": "O",
+        "position": [
+          -15.3,
+          52.8,
+          0.0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -92.8,
+          -5.4,
+          0.0
+        ]
+      },
+      {
+        "element": "Li",
+        "position": [
+          108.1,
+          -47.4,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Etano",
+    "name_en": "Ethane",
+    "formula": "C₂H₆",
+    "icon": "🔥",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -74.9,
+          10.4,
+          -1.3
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          74.9,
+          -10.4,
+          1.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -121.7,
+          -56.4,
+          -74.2
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -98.8,
+          113.6,
+          -28.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -118.3,
+          -10.0,
+          97.0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          98.8,
+          -113.6,
+          28.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          121.7,
+          56.4,
+          74.2
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          118.3,
+          10.0,
+          -97.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 6,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 7,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Propano",
+    "name_en": "Propane",
+    "formula": "C₃H₈",
+    "icon": "🔥",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          112.6,
+          51.7,
+          -31.8
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          13.1,
+          -60.3,
+          -5.9
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -122.5,
+          -6.2,
+          36.2
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          209.3,
+          10.3,
+          -62.0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          77.4,
+          117.7,
+          -111.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          128.0,
+          112.0,
+          58.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          52.0,
+          -126.3,
+          72.4
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          1.7,
+          -120.6,
+          -96.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -192.2,
+          -88.6,
+          54.2
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -114.4,
+          52.3,
+          128.4
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -165.0,
+          58.0,
+          -41.5
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 6,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 7,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 8,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 9,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 10,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Butano",
+    "name_en": "Butane",
+    "formula": "C₄H₁₀",
+    "icon": "🔥",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          186.5,
+          -37.1,
+          36.1
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          43.7,
+          8.0,
+          62.1
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -43.7,
+          -8.0,
+          -62.1
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -186.5,
+          37.1,
+          -36.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          232.3,
+          21.9,
+          -44.0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          247.2,
+          -24.7,
+          126.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          189.6,
+          -142.6,
+          7.2
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          44.3,
+          113.0,
+          93.9
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          2.0,
+          -50.6,
+          144.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -44.3,
+          -113.0,
+          -93.9
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -2.0,
+          50.6,
+          -144.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -189.6,
+          142.6,
+          -7.2
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -247.2,
+          24.7,
+          -126.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -232.3,
+          -21.9,
+          44.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 6,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 7,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 8,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 9,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 10,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 11,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 12,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 13,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Propeno",
+    "name_en": "Propene",
+    "formula": "C₃H₆",
+    "icon": "⛽",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -111.3,
+          10.1,
+          -20.2
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          18.9,
+          -3.5,
+          51.7
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          137.9,
+          -11.2,
+          -9.2
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -176.4,
+          -74.5,
+          4.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -161.5,
+          102.2,
+          10.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -98.5,
+          12.9,
+          -128.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          14.6,
+          -7.1,
+          160.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          147.0,
+          -8.0,
+          -117.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          229.3,
+          -21.0,
+          48.6
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 6,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 7,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 8,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Formaldehído",
+    "name_en": "Formaldehyde",
+    "formula": "CH₂O",
+    "icon": "🧴",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -1.2,
+          0.2,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          119.3,
+          -21.8,
+          -0.4
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -75.8,
+          -80.9,
+          0.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -42.3,
+          102.4,
+          0.3
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Ácido Fórmico",
+    "name_en": "Formic Acid",
+    "formula": "HCOOH",
+    "icon": "🐜",
+    "atoms": [
+      {
+        "element": "O",
+        "position": [
+          79.2,
+          -58.2,
+          -5.2
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -42.2,
+          -1.5,
+          1.7
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -56.4,
+          119.3,
+          6.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          141.4,
+          17.5,
+          -5.4
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -122.0,
+          -77.1,
+          2.7
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 4,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Acetona",
+    "name_en": "Acetone",
+    "formula": "C₃H₆O",
+    "icon": "💅",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -126.3,
+          -11.0,
+          -25.0
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -4.0,
+          0.1,
+          62.0
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          128.5,
+          11.0,
+          -8.5
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -12.0,
+          0.2,
+          184.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -119.2,
+          -100.8,
+          -86.9
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -134.5,
+          77.8,
+          -88.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -215.6,
+          -18.3,
+          37.6
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          208.9,
+          18.4,
+          65.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          144.8,
+          -78.0,
+          -69.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          129.4,
+          100.6,
+          -71.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 6,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 7,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 8,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 9,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Glicerina",
+    "name_en": "Glycerol",
+    "formula": "C₃H₈O₃",
+    "icon": "🧼",
+    "atoms": [
+      {
+        "element": "O",
+        "position": [
+          162.9,
+          -62.9,
+          -140.4
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          137.8,
+          -0.8,
+          -15.2
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -6.6,
+          48.8,
+          -3.5
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -23.4,
+          124.6,
+          117.3
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -106.9,
+          -66.8,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -238.9,
+          -14.9,
+          16.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          129.7,
+          -154.3,
+          -136.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          163.0,
+          -70.3,
+          65.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          206.6,
+          84.0,
+          -5.6
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -31.8,
+          114.8,
+          -87.4
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          30.4,
+          205.3,
+          107.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -104.6,
+          -125.3,
+          -92.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -87.3,
+          -133.4,
+          84.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -230.9,
+          51.3,
+          88.4
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 6,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 7,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 8,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 9,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 10,
+        "order": 1
+      },
+      {
+        "from": 4,
+        "to": 11,
+        "order": 1
+      },
+      {
+        "from": 4,
+        "to": 12,
+        "order": 1
+      },
+      {
+        "from": 5,
+        "to": 13,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Tolueno",
+    "name_en": "Toluene",
+    "formula": "C₇H₈",
+    "icon": "🎨",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -221.9,
+          -9.9,
+          -0.3
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -72.1,
+          -2.8,
+          2.4
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          4.1,
+          -119.1,
+          19.1
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          143.5,
+          -113.0,
+          18.4
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          208.0,
+          9.2,
+          -0.0
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          133.0,
+          125.3,
+          -18.3
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -6.5,
+          119.2,
+          -17.6
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -266.1,
+          83.2,
+          36.9
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -258.3,
+          -90.9,
+          63.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -256.7,
+          -27.2,
+          -102.6
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -44.8,
+          -215.3,
+          32.9
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          201.9,
+          -203.6,
+          32.0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          316.5,
+          13.9,
+          -0.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          183.1,
+          220.5,
+          -33.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -63.7,
+          210.5,
+          -32.7
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 2
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "order": 2
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "order": 2
+      },
+      {
+        "from": 6,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 7,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 8,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 9,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 10,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 11,
+        "order": 1
+      },
+      {
+        "from": 4,
+        "to": 12,
+        "order": 1
+      },
+      {
+        "from": 5,
+        "to": 13,
+        "order": 1
+      },
+      {
+        "from": 6,
+        "to": 14,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Urea",
+    "name_en": "Urea",
+    "formula": "CO(NH₂)₂",
+    "icon": "🌱",
+    "atoms": [
+      {
+        "element": "N",
+        "position": [
+          91.5,
+          -21.9,
+          67.3
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          10.3,
+          42.6,
+          -19.2
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          -103.0,
+          -25.7,
+          -45.9
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          36.7,
+          151.2,
+          -68.0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          95.6,
+          -122.2,
+          56.2
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          182.0,
+          22.5,
+          76.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -169.6,
+          28.5,
+          -99.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -143.4,
+          -74.9,
+          32.5
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 6,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 7,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Glicina",
+    "name_en": "Glycine",
+    "formula": "C₂H₅NO₂",
+    "icon": "🧬",
+    "atoms": [
+      {
+        "element": "N",
+        "position": [
+          -62.9,
+          0.3,
+          -133.3
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -48.0,
+          -62.0,
+          -0.7
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          74.0,
+          -8.1,
+          72.8
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          142.8,
+          -69.4,
+          153.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          98.1,
+          122.7,
+          48.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -157.6,
+          -15.2,
+          -167.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -51.9,
+          101.4,
+          -121.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -136.2,
+          -41.5,
+          60.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -36.6,
+          -170.0,
+          -13.4
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          178.3,
+          141.6,
+          101.3
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "order": 2
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 6,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 7,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 8,
+        "order": 1
+      },
+      {
+        "from": 4,
+        "to": 9,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Ácido Láctico",
+    "name_en": "Lactic Acid",
+    "formula": "C₃H₆O₃",
+    "icon": "🥛",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -45.3,
+          102.7,
+          107.3
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -49.1,
+          -18.5,
+          15.9
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -134.5,
+          11.8,
+          -94.3
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          91.7,
+          -56.9,
+          -29.8
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          195.6,
+          -48.6,
+          33.5
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          91.4,
+          -109.2,
+          -154.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -3.3,
+          189.5,
+          55.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -146.5,
+          130.4,
+          138.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          15.2,
+          83.8,
+          196.5
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -91.6,
+          -104.7,
+          68.5
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -109.6,
+          -51.1,
+          -164.9
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          186.0,
+          -129.1,
+          -171.9
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "order": 2
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 6,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 7,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 8,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 9,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 10,
+        "order": 1
+      },
+      {
+        "from": 5,
+        "to": 11,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Ácido Cítrico",
+    "name_en": "Citric Acid",
+    "formula": "C₆H₈O₇",
+    "icon": "🍋",
+    "atoms": [
+      {
+        "element": "O",
+        "position": [
+          -242.3,
+          -197.5,
+          -64.1
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -179.0,
+          -117.8,
+          23.5
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -172.5,
+          -146.9,
+          141.9
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -125.9,
+          7.4,
+          -39.1
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          -8.2,
+          67.3,
+          40.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -58.4,
+          118.3,
+          165.6
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          108.3,
+          -27.6,
+          73.0
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          175.5,
+          -85.8,
+          -48.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          128.2,
+          -97.5,
+          -159.7
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          298.7,
+          -132.5,
+          -20.3
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          46.6,
+          188.2,
+          -38.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          163.5,
+          210.0,
+          -66.4
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -48.3,
+          277.4,
+          -73.4
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -274.9,
+          -273.4,
+          -11.4
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -210.0,
+          77.8,
+          -41.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -97.5,
+          -13.3,
+          -142.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -98.3,
+          43.2,
+          214.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          76.0,
+          -110.1,
+          137.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          183.7,
+          27.7,
+          130.6
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          332.7,
+          -165.5,
+          -106.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          2.0,
+          350.5,
+          -114.9
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 2
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 4,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 4,
+        "to": 6,
+        "order": 1
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "order": 1
+      },
+      {
+        "from": 7,
+        "to": 8,
+        "order": 2
+      },
+      {
+        "from": 7,
+        "to": 9,
+        "order": 1
+      },
+      {
+        "from": 4,
+        "to": 10,
+        "order": 1
+      },
+      {
+        "from": 10,
+        "to": 11,
+        "order": 2
+      },
+      {
+        "from": 10,
+        "to": 12,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 13,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 14,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 15,
+        "order": 1
+      },
+      {
+        "from": 5,
+        "to": 16,
+        "order": 1
+      },
+      {
+        "from": 6,
+        "to": 17,
+        "order": 1
+      },
+      {
+        "from": 6,
+        "to": 18,
+        "order": 1
+      },
+      {
+        "from": 9,
+        "to": 19,
+        "order": 1
+      },
+      {
+        "from": 12,
+        "to": 20,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Clorometano",
+    "name_en": "Chloromethane",
+    "formula": "CH₃Cl",
+    "icon": "❄️",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -13.9,
+          -0.7,
+          -0.4
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          162.5,
+          8.7,
+          4.2
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -44.1,
+          -64.9,
+          -83.4
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -49.9,
+          -42.6,
+          93.9
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -54.7,
+          99.6,
+          -14.3
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Cloroformo",
+    "name_en": "Chloroform",
+    "formula": "CHCl₃",
+    "icon": "😴",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -0.5,
+          -0.4,
+          11.6
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          -64.6,
+          155.8,
+          -42.4
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          168.9,
+          -18.4,
+          -37.1
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          -98.3,
+          -133.4,
+          -52.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -5.5,
+          -3.7,
+          120.7
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Tetracloruro de Carbono",
+    "name_en": "Carbon Tetrachloride",
+    "formula": "CCl₄",
+    "icon": "🧯",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -0.0,
+          0.0,
+          -0.0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          -116.4,
+          122.5,
+          -56.3
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          27.6,
+          -119.5,
+          -129.2
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          -65.2,
+          -82.2,
+          144.0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          154.1,
+          79.2,
+          41.5
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Ácido Cianhídrico",
+    "name_en": "Hydrogen Cyanide",
+    "formula": "HCN",
+    "icon": "☠️",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -3.2,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          112.8,
+          1.7,
+          0.0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -109.7,
+          -1.6,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 3
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Hidracina",
+    "name_en": "Hydrazine",
+    "formula": "N₂H₄",
+    "icon": "🚀",
+    "atoms": [
+      {
+        "element": "N",
+        "position": [
+          -69.9,
+          -13.7,
+          26.3
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          70.8,
+          14.3,
+          23.2
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -125.0,
+          71.7,
+          39.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -104.2,
+          -57.5,
+          -59.7
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          126.5,
+          -70.8,
+          36.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          101.9,
+          55.9,
+          -65.1
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 5,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Fosfina",
+    "name_en": "Phosphine",
+    "formula": "PH₃",
+    "icon": "👻",
+    "atoms": [
+      {
+        "element": "P",
+        "position": [
+          3.9,
+          -1.3,
+          56.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -48.9,
+          110.4,
+          -12.8
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          117.6,
+          -13.1,
+          -27.3
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -72.6,
+          -96.0,
+          -16.1
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Tricloruro de Fósforo",
+    "name_en": "Phosphorus Trichloride",
+    "formula": "PCl₃",
+    "icon": "⚗️",
+    "atoms": [
+      {
+        "element": "Cl",
+        "position": [
+          -138.1,
+          -120.3,
+          -25.7
+        ]
+      },
+      {
+        "element": "P",
+        "position": [
+          -2.0,
+          2.3,
+          77.0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          -33.4,
+          179.1,
+          -32.0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          173.5,
+          -61.0,
+          -19.3
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 3,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Silano",
+    "name_en": "Silane",
+    "formula": "SiH₄",
+    "icon": "💻",
+    "atoms": [
+      {
+        "element": "Si",
+        "position": [
+          0.0,
+          -0.0,
+          -0.0
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -17.0,
+          122.7,
+          -81.9
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -74.6,
+          14.8,
+          127.5
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          144.2,
+          -20.5,
+          29.1
+        ]
+      },
+      {
+        "element": "H",
+        "position": [
+          -52.6,
+          -117.0,
+          -74.8
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Disulfuro de Carbono",
+    "name_en": "Carbon Disulfide",
+    "formula": "CS₂",
+    "icon": "🧅",
+    "atoms": [
+      {
+        "element": "S",
+        "position": [
+          -179.6,
+          8.6,
+          0.0
+        ]
+      },
+      {
+        "element": "C",
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "S",
+        "position": [
+          179.6,
+          -8.6,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 2
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 2
+      }
+    ]
+  },
+  {
+    "name": "Ozono",
+    "name_en": "Ozone",
+    "formula": "O₃",
+    "icon": "🌍",
+    "atoms": [
+      {
+        "element": "O",
+        "position": [
+          0.0,
+          44.5,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          108.6,
+          -22.3,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -108.6,
+          -22.3,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 2
+      }
+    ]
+  },
+  {
+    "name": "Óxido Nitroso",
+    "name_en": "Nitrous Oxide",
+    "formula": "N₂O",
+    "icon": "🎈",
+    "atoms": [
+      {
+        "element": "N",
+        "position": [
+          -1.9,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          -114.7,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          116.5,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 3
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 2
       }
     ]
   }
