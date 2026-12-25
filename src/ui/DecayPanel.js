@@ -68,7 +68,7 @@ export const DecayPanel = {
     },
 
     /** Lo que decidió el maestro, visto desde un alumno */
-    watch(atom, mode) { SoundEngine.tick(); return _view.play(atom, mode); },
+    watch(atom, mode) { SoundEngine.geiger(); return _view.play(atom, mode); },
 
     tick(dt) {
         _view?.tick(dt);
@@ -109,7 +109,7 @@ async function _go(all) {
 /** Se ve, y luego el átomo es otro. @returns {Promise<Atom|null>} */
 async function _decay(atom, step, look) {
     const { world, tell } = _ctx, inside = _view.inside(atom);
-    SoundEngine.tick();
+    SoundEngine.geiger();
     tell({ id: atom.id, mode: step.decay_mode, wait: inside });
     // El elemento nuevo se va cargando mientras se ve la animación
     await _view.play(atom, step.decay_mode);

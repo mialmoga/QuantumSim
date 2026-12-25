@@ -256,7 +256,7 @@ export const SoundEngine = {
     },
 
     /** Un "clic" de contador Geiger */
-    tick() {
+    geiger() {
         if (_muted) return;
         const was = _enabled;
         if (!_ctx) this.enable();
