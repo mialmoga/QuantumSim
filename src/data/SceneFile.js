@@ -51,6 +51,7 @@ export function captureScene({ world, qr }, bare = false) {
             if (a.velocity.lengthSq() > 0) out.v = xyz(a.velocity, 6);
             if (a._warm) out.warm = 1;
             if (a.charge) out.q = a.charge;
+            if (a.isotope) out.iso = a.isotope;
             if (world.held.get(a) ?? a.frozen) out.frozen = 1;
             if (a.look)   out.look = a.look;
             const angles = rest(a._angleRef), lattice = rest(a._latticeRef);
@@ -107,7 +108,7 @@ export async function restoreScene({ world, qr, clear }, scene, { keepView = fal
         const atoms = [];
         for (const s of scene.atoms) {
             const a = await world.addAtom(s.el, { x: s.p[0], y: s.p[1], z: s.p[2] },
-                { frozen: !!s.frozen, charge: s.q ?? 0, look: s.look ?? null });
+                { frozen: !!s.frozen, charge: s.q ?? 0, look: s.look ?? null, isotope: s.iso ?? null });
             if (s.v) a.velocity.set(...s.v);
             a._warm = !!s.warm;
             atoms.push(a);
@@ -198,6 +199,7 @@ function _cleanScene(s) {
         atoms: s.atoms.map(a => {
             if (!ElementLoader.getMeta(a.el)) throw new Error('elemento');
             return { el: a.el, p: v3(a.p), v: a.v && v3(a.v), warm: a.warm ? 1 : 0, q: Math.sign(num(a.q)), frozen: a.frozen ? 1 : 0,
+                iso: /^[A-Z][a-z]?-\d{1,3}m?$/.test(a.iso ?? '') && a.iso.split('-')[0] === a.el ? a.iso : undefined,
                 look: cleanLook(a.look), angles: refs(a.angles), lattice: refs(a.lattice) };
         }),
         bonds: s.bonds.filter(b => b.a !== b.b && b.a >= 0 && b.b >= 0 && b.a < n && b.b < n && Number.isInteger(b.a) && Number.isInteger(b.b)).map(b => ({

@@ -129,7 +129,7 @@ float computeSignedField(vec3 p) {
         if (d < 0.0001) continue;
         float wave = cos(omega * 12.0 * d - uTime * omega * 3.14159)
                    * exp(-d2 * uConfinement);
-        float sign = uNucleons[s].w > 0.5 ? 1.0 : -1.0;
+        float sign = uNucleons[s].w * 2.0 - 1.0;   // a medias mientras un neutrón se vuelve protón
         field += wave * sign;
     }
     return field;

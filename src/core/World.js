@@ -263,6 +263,40 @@ export class World {
     }
 
     /**
+     * Un átomo se vuelve de otro elemento (decaimiento). El nuevo se prepara aparte y
+     * se cambian de golpe: nunca hay dos en el mismo lugar.
+     * @returns {Promise<Atom|null>} el nuevo, con `was` = id del anterior
+     */
+    async transmute(old, symbol, isotope, look = null) {
+        const atom = new Atom(symbol, old.position, { isotope, look, frozen: old.frozen });
+        await atom.init();
+        if (this.qr) atom.sphereMesh = await this.qr.createAtomSphere(atom);
+        if (!this.atoms.has(old.id)) {                    // lo borraron mientras tanto
+            if (atom.sphereMesh) this.scene.remove(atom.sphereMesh);
+            atom.dispose();
+            return null;
+        }
+        const seen = old.sphereMesh?.visible ?? true, frozen = this.held.get(old) ?? old.frozen;
+        atom.was = old.id;
+        atom.position.copy(old.position);
+        atom.velocity.copy(old.velocity);
+        atom.frozen = frozen;
+        this.removeAtom(old.id);
+        this.atoms.set(atom.id, atom);
+        this.scene.add(atom.mesh);
+        atom.syncMesh();
+        if (atom.sphereMesh) { atom.sphereMesh.position.copy(atom.position); atom.sphereMesh.visible = seen; }
+        if (atom._cagePts) {
+            atom._cagePts.position.copy(atom.position);
+            this.scene.add(atom._cagePts);
+            atom.setCageVisible(false);
+        }
+        this._onAtomAdded?.(atom);
+        this._onAtomBecame?.(old, atom);
+        return atom;
+    }
+
+    /**
      * Elimina un átomo y todos sus bonds del mundo.
      * @param {number} atomId
      */

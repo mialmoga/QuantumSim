@@ -198,8 +198,10 @@ export class QuantumRenderer {
 
     // ── API pública — Elemento ────────────────────────────────────────────────
 
-    async loadElement(symbol) {
+    /** @param {string} symbol @param {number} [A] — número de masa, si no es el isótopo más común */
+    async loadElement(symbol, A) {
         this.currentSymbol = symbol;
+        const inside = this._liftNucleus();
         this._clearOrbitals();
         this._look   = null;             // la pone quien llama, con setLook()
         this._charge = 0;
@@ -213,7 +215,8 @@ export class QuantumRenderer {
         this._meta = meta;
 
         // Núcleo
-        await this._nucleusBuilder.build(meta, this.nucleusGroup, symbol);
+        await this._nucleusBuilder.build(meta, this.nucleusGroup, symbol, A);
+        if (inside) this._landNucleus(inside);
         this._byLayer.set('nucleus', this.nucleusGroup.children.filter(c => c.isPoints));
 
         // Cargar metadata de orbitales primero — necesitamos r_max_outer para la esfera
@@ -264,6 +267,34 @@ export class QuantumRenderer {
         this._applyLook();
         this._updateInfoUI(symbol, meta, orbMeta);
         return orbMeta;
+    }
+
+    /** Se cambia de elemento estando dentro del núcleo: conserva lo que se está viendo */
+    _liftNucleus() {
+        const b = this._nucleusBuilder, mesh = b?._volMesh, same = this.transmuting;
+        this.transmuting = false;
+        if (!same || !mesh || this._nuclearFade < 0.5) return null;
+        const kept = {
+            volume: { mesh, uniforms: b._volUniforms, nucleons: b._allNucleonVec4 }, dark: this._darkshellMesh,
+            nuclearFade: this._nuclearFade, darkFade: this._darkshellFade,
+        };
+        // A la escena, en el mismo lugar, mientras carga el elemento nuevo
+        for (const m of [mesh, kept.dark]) if (m) { m.position.copy(this.nucleusGroup.position); this.scene.add(m); }
+        this._darkshellMesh = null;
+        return kept;
+    }
+
+    _landNucleus({ volume, dark, nuclearFade, darkFade }) {
+        for (const m of [volume.mesh, dark]) m?.position.set(0, 0, 0);
+        this._nucleusBuilder.adoptVolume(volume, this.nucleusGroup);
+        if (dark) { this._darkshellMesh = dark; this.nucleusGroup.add(dark); }
+        this._nuclearVolBuilt = true;
+        this._nuclearFade = nuclearFade;
+        this._darkshellFade = darkFade;
+        this._lodFade = 0;
+        this._orbitFade = 1;
+        this._lodState = 'nuclear';
+        this._applyNuclearFades();
     }
 
     async loadAtom(atom) { return this.loadElement(atom.symbol); }
@@ -395,7 +426,7 @@ export class QuantumRenderer {
 
         // Actualizar cámara en el volumen y darkshell cada frame
         if (this._nuclearFade > 0.01) {
-            this._nucleusBuilder.updateVolumetric(this.camera);
+            this._nucleusBuilder.updateVolumetric(this.camera, dt);
             if (this._darkshellMesh?.material?.uniforms?.uCameraPos) {
                 this._darkshellMesh.material.uniforms.uCameraPos.value.copy(this.camera.position);
             }

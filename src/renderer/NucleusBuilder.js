@@ -43,6 +43,12 @@ const COMMON_A = [
     205, 208, 209,
 ];
 
+/** Número de masa del isótopo más común de un elemento (JSON completo) */
+export function commonMass(meta) {
+    const z = meta?.identity?.number ?? 1;
+    return COMMON_A[z - 1] ?? Math.round(meta?.physical_properties?.mass ?? z * 2);
+}
+
 // Cache del JSON — cargado lazy
 let _deformData = null;
 
@@ -446,15 +452,16 @@ export class NucleusBuilder {
      *
      * @param {Object} meta — datos del elemento (ElementLoader)
      * @param {THREE.Group} group — grupo existente a reutilizar
+     * @param {string} [symbol]
+     * @param {number} [A] — número de masa, si no es el isótopo más común
      * @returns {THREE.Group}
      */
-    async build(meta, group, symbol) {
+    async build(meta, group, symbol, A = commonMass(meta)) {
         this._clear(group);
 
         const identity = meta.identity ?? {};
         const z        = identity.number ?? 1;
-        const mass     = COMMON_A[z - 1] ?? Math.round(meta.physical_properties?.mass ?? z * 2);
-        const nCount   = Math.max(0, mass - z);
+        const nCount   = Math.max(0, A - z);
 
         // Cargar datos de deformación
         const deformMap = await _loadDeformData();
@@ -554,6 +561,47 @@ export class NucleusBuilder {
         return mesh;
     }
 
+    /**
+     * Se queda con el volumen de otro constructor (su núcleo acaba de cambiar de elemento)
+     * y mueve los nucleones de donde estaban a sus lugares nuevos. Así no parpadea ni se
+     * vuelve a compilar el shader.
+     * @param {{mesh, uniforms, nucleons: THREE.Vector4[]}} old
+     */
+    adoptVolume(old, parent) {
+        this._volMesh = old.mesh;
+        this._volUniforms = old.uniforms;
+        this._materialsRef.push(old.mesh.material);
+        parent.add(old.mesh);
+        old.uniforms.uNuclearScale.value.copy(this._deformToScale(this._lastDeformType));
+        old.uniforms.uNucleonCount.value = Math.min(64, this._fillNucleons(old.uniforms.uNucleons.value));
+
+        // Cada lugar nuevo lo toma el nucleón libre más cercano de la misma clase
+        const free = old.nucleons.map(v => v.clone());
+        this._morph = { t: 0, from: [], to: this._allNucleonVec4.map(v => v.clone()) };
+        for (const v of this._allNucleonVec4) {
+            let best = -1, d = Infinity;
+            free.forEach((f, i) => {
+                const k = (f.x - v.x) ** 2 + (f.y - v.y) ** 2 + (f.z - v.z) ** 2 + (Math.abs(f.w - v.w) > 0.5 ? 100 : 0);
+                if (k < d) { d = k; best = i; }
+            });
+            const f = best < 0 ? v.clone() : free.splice(best, 1)[0];
+            this._morph.from.push(f);
+            v.set(f.x, f.y, f.z, v.w);
+        }
+    }
+
+    _tickMorph(dt) {
+        const m = this._morph;
+        m.t = Math.min(1, m.t + dt / 1.4);
+        const k = m.t * m.t * (3 - 2 * m.t);
+        this._allNucleonVec4.forEach((v, i) => {
+            v.x = m.from[i].x + (m.to[i].x - m.from[i].x) * k;
+            v.y = m.from[i].y + (m.to[i].y - m.from[i].y) * k;
+            v.z = m.from[i].z + (m.to[i].z - m.from[i].z) * k;
+        });
+        if (m.t === 1) this._morph = null;
+    }
+
     /** Pasa los nucleones al shader (64 lugares). @returns {number} total */
     _fillNucleons(slots) {
         this._allNucleonVec4 = [
@@ -572,6 +620,7 @@ export class NucleusBuilder {
         _packing = mode;                       // los próximos átomos nacen igual
         if (this._packing === mode || !this._lastR) return;
         this._packing = mode;
+        this._morph = null;
         [this._protonPos, this._neutronPos] = nucleonPositions(mode, this._lastZ, this._lastN, this._lastR, this._lastDeformType);
         [this._protonPos, this._neutronPos].forEach((list, k) => {
             const attr = this._dots?.[k]?.geometry?.attributes.position;
@@ -595,8 +644,10 @@ export class NucleusBuilder {
      * Los traseros se quedan como dots.
      * @param {THREE.Camera} camera
      */
-    updateVolumetric(camera) {
+    updateVolumetric(camera, dt = 1 / 60) {
         if (!this._volUniforms || !this._volMesh || !camera) return;
+
+        if (this._morph) this._tickMorph(dt);
 
         // Gota líquida: late alargándose y achatándose sin cambiar de volumen
         const beat = this._packing === 'drop' && this._lastZ + this._lastN > 1
@@ -620,7 +671,8 @@ export class NucleusBuilder {
         // Positivo = cara a la cámara, negativo = detrás
         const scored = all.map((v, i) => ({
             vec: v,
-            dot: v.x * camDir.x + v.y * camDir.y + v.z * camDir.z,
+            // hot: los que están decayendo se ven siempre (src/renderer/DecayView.js)
+            dot: v.x * camDir.x + v.y * camDir.y + v.z * camDir.z + (this.hot?.has(v) ? 100 : 0),
             idx: i
         }));
 

@@ -138,9 +138,10 @@ export class QuantumRendererPool {
         this._primary = primary;
 
         // Cargar elemento primario si cambió
-        if (this._loadedSym !== primary.symbol) {
-            await qr.loadElement(primary.symbol);
-            this._loadedSym = primary.symbol;
+        const kind = primary.isotope ?? primary.symbol;
+        if (this._loadedSym !== kind) {
+            await qr.loadElement(primary.symbol, primary.isotope ? massOf(primary.isotope) : undefined);
+            this._loadedSym = kind;
 
             const orbMeta = qr._orbMeta;
             this._rSamplePrimary = orbMeta
@@ -310,6 +311,14 @@ export class QuantumRendererPool {
         qr.update(elapsed, dt);
     }
 
+    /** Un átomo se volvió otro (decaimiento): se olvida el viejo sin apagar lo que se ve */
+    onAtomBecame(old) {
+        this._active.delete(old.id);
+        if (this._primary === old) this._primary = null;
+        if (this._secondary === old) this._secondary = null;
+        if (this._tertiary === old) this._tertiary = null;
+    }
+
     /**
      * Llamar desde app.js cuando se borra un átomo.
      */
@@ -350,6 +359,8 @@ export class QuantumRendererPool {
         this._qr3?.dispose?.();
     }
 }
+
+const massOf = isotope => parseInt(isotope.split('-')[1], 10);
 
 // ── Helpers privados ──────────────────────────────────────────────────────────
 

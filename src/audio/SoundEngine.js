@@ -255,6 +255,23 @@ export const SoundEngine = {
         this._burst({ mass: 16 }, { mass: 1 }, 0.5);
     },
 
+    /** Un "clic" de contador Geiger */
+    tick() {
+        if (_muted) return;
+        const was = _enabled;
+        if (!_ctx) this.enable();
+        _enabled = was;
+        if (!_ctx) return;
+        _ctx.resume?.().catch(() => {});
+        const n = Math.floor(_ctx.sampleRate * 0.012), buf = _ctx.createBuffer(1, n, _ctx.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / n * 7);
+        const s = _ctx.createBufferSource(), g = _ctx.createGain();
+        s.buffer = buf;
+        g.gain.value = 0.5;
+        s.connect(g).connect(_master);
+        s.start();
+    },
+
     _burst(atomA, atomB, volume) {
         const now = _ctx.currentTime;
         const fA = pitchFromMass(atomA.mass || 1);

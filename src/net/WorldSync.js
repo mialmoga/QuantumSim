@@ -133,13 +133,20 @@ export class TeacherSync {
 
     // ── Cambios ───────────────────────────────────────────────────────────
 
-    _atomRow(a) { return [a.id, a.symbol, a.charge || 0, a.frozen ? 1 : 0, ...xyz(a.position), a.look ?? 0]; }
+    _atomRow(a) { return [a.id, a.symbol, a.charge || 0, a.frozen ? 1 : 0, ...xyz(a.position), a.look ?? 0, a.isotope ?? 0]; }
     _bondRow(b) { return [b.id, b.atomA.id, b.atomB.id, b.type, b.order, r1(b.equilibriumLength), b.lattice ? 1 : 0]; }
     _alive()    { return [...this.world.bonds.values()].filter(b => !b.broken && b.targetProgress > 0); }
 
     _changes() {
         const { atoms } = this.world, m = {};
         const put = (k, row) => (m[k] ??= []).push(row);
+        // Un átomo que decayó va como uno solo que cambia, no como uno que se borra y otro que nace
+        for (const a of atoms.values()) if (a.was !== undefined && !this._atoms.has(a.id) && this._atoms.has(a.was) && !atoms.has(a.was)) {
+            put('became', [a.was, this._atomRow(a)]);
+            this._order[this._order.findIndex(o => o.id === a.was)] = a;
+            this._atoms.delete(a.was);
+            this._atoms.set(a.id, { q: a.charge, fr: a.frozen, look: a.look });
+        }
         for (const id of this._atoms.keys()) if (!atoms.has(id)) { put('rm', id); this._atoms.delete(id); }
         if (m.rm) this._order = this._order.filter(a => this._atoms.has(a.id));
         for (const a of atoms.values()) {
@@ -243,10 +250,11 @@ export class StudentSync {
 
     /**
      * @param {{world, qr, room, clear}} o
-     * Avisos: onLesson(lesson), onClass(clase), onState() cuando cambia el pizarrón o `solo`
+     * Avisos: onLesson(lesson), onClass(clase), onState() cuando cambia el pizarrón o `solo`,
+     * onDecay(átomo, modo) → promesa: ya se vio
      */
-    constructor({ world, qr, room, clear, onLesson, onClass, onState }) {
-        Object.assign(this, { world, qr, room, clear, onLesson, onClass, onState });
+    constructor({ world, qr, room, clear, onLesson, onClass, onState, onDecay }) {
+        Object.assign(this, { world, qr, room, clear, onLesson, onClass, onState, onDecay });
         this.board   = null;           // { id, name } de quien está en el pizarrón
         this.solo    = false;          // probando por su cuenta
         this._hands  = [new HandView(qr.scene), new HandView(qr.scene, 0xa8ffcf)];
@@ -345,6 +353,15 @@ export class StudentSync {
 
     _read({ kind, data }) {
         if (kind === 'reaction') { if (!this.solo) this.world.reactions.onReaction?.(data); return; }
+        if (kind === 'decay') {
+            const a = !this.solo && this._atoms.get(data?.id);
+            // Los cambios esperan a que termine de verse
+            if (a && (data.mode === 'alpha' || data.mode === 'beta_minus')) {
+                const seen = this.onDecay?.(a, data.mode);
+                if (seen && data.wait) this._queue = this._queue.then(() => seen);
+            }
+            return;
+        }
         if (kind !== 'big') return;
         const { k, id, i, n, s } = data;
         if (!this._parts.has(id)) this._parts.set(id, []);
@@ -385,10 +402,18 @@ export class StudentSync {
         if (m.all || (m.add?.length ?? 0) > 3) world._onBondCreated = null;   // escena nueva, no enlaces nuevos
         try {
             for (const id of m.cut ?? []) { this._bonds.get(id)?.forceBreak(); this._bonds.delete(id); }
+            await Promise.all((m.became ?? []).map(async ([was, [id, el, , , , , , look, iso]]) => {
+                const old = this._atoms.get(was), a = old && await world.transmute(old, el, iso || null, look || null);
+                if (!a) return;
+                a._tid = id;
+                this._atoms.delete(was);
+                this._atoms.set(id, a);
+                this._order[this._order.indexOf(old)] = a;
+            }));
             for (const id of m.rm ?? []) this._drop(id);
             if (m.rm) this._order = this._order.filter(a => world.atoms.has(a.id));
-            for (const [id, el, q, fr, x, y, z, look] of m.add ?? []) {
-                const a = await world.addAtom(el, { x, y, z }, { frozen: !!fr, charge: q, look: look || null });
+            for (const [id, el, q, fr, x, y, z, look, iso] of m.add ?? []) {
+                const a = await world.addAtom(el, { x, y, z }, { frozen: !!fr, charge: q, look: look || null, isotope: iso || null });
                 a.setCageVisible?.(false);
                 a._tid = id;
                 this._atoms.set(id, a);

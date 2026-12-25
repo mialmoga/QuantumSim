@@ -6,6 +6,7 @@
  * La red vive en src/net/Room.js y el mundo compartido en src/net/WorldSync.js.
  */
 
+import { DecayPanel } from './DecayPanel.js';
 import { Room }                       from '../net/Room.js';
 import { QrCamera, drawQR }           from '../net/QrCamera.js';
 import { TeacherSync, StudentSync, sendBig } from '../net/WorldSync.js';
@@ -21,6 +22,9 @@ let _ctx = null, _room = null, _sync = null, _cam = null, _facing = 'user', _rea
 let _before = null, _waiting = null, _lesson = null, _timer = null, _classRev = -1, _lock = null;
 
 export const RoomPanel = {
+
+    /** El maestro hizo decaer un átomo: que los alumnos también lo vean */
+    decay(data) { if (_room?.teacher) _room.broadcast('decay', data); },
 
     /** @param {{world, qr, clear, classes, gesture}} ctx — classes: ClassPanel */
     init(ctx) {
@@ -179,7 +183,7 @@ function _listen(room) {
         if (!_sync) {
             _ctx.classes.close();
             _before = _ctx.world.atoms.size ? captureScene(_ctx) : null;
-            _sync = new StudentSync({ ..._ctx, room, onLesson: l => { _lesson = l; _state(); }, onClass: _keepClass,
+            _sync = new StudentSync({ ..._ctx, room, onLesson: l => { _lesson = l; _state(); }, onClass: _keepClass, onDecay: (a, mode) => DecayPanel.watch(a, mode),
                 onState: () => { if (!_sync.atBoard && _ctx.gesture.isActive) $('gestureBtn').click(); _state(); } });
         }
         _state();

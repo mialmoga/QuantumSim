@@ -853,6 +853,32 @@
     </div>
 </div>
 
+<!-- ⏳ Decaimiento radiactivo — src/ui/DecayPanel.js -->
+<div id="decayPanel" class="decay hidden">
+    <div class="dk-head">
+        <b id="decayName"></b><span id="decayStep"></span>
+        <button type="button" class="nt-close" id="decayClose">✕</button>
+    </div>
+    <p id="decaySaid"></p>
+    <p id="decayWait"></p>
+    <div id="decayChain"></div>
+    <div id="decayOne">
+        <div class="btn-row">
+            <button type="button" class="btn dk-main" id="decayGo" data-i18n="decay.go">Decaer</button>
+            <button type="button" class="btn" id="decayAll">Cadena completa</button>
+        </div>
+        <div class="btn-row">
+            <button type="button" class="btn" id="decayIn" data-i18n="decay.dive">Entrar al núcleo</button>
+            <button type="button" class="btn" id="decayMany"><span data-i18n="decay.many">Experimento: 100 átomos</span><small data-i18n="decay.many_warn">Vacía la escena</small></button>
+        </div>
+    </div>
+    <div id="decayTest" hidden>
+        <p id="decayLeft"></p>
+        <canvas id="decayCurve" width="640" height="170"></canvas>
+        <div class="btn-row"><button type="button" class="btn dk-main" id="decayRun"></button></div>
+    </div>
+</div>
+
 <script>
 (function() {
     const LS_KEY = 'qcs_nuclear_tuner';
@@ -894,7 +920,7 @@
     const $id = id => document.getElementById(id);
     let shown = '';
     function describe(info) {
-        const sig = packing.value + info?.symbol + $id('ntMagic').textContent;
+        const sig = packing.value + info?.symbol + (info ? info.Z + info.N : '') + $id('ntMagic').textContent;
         if (sig === shown) return;
         shown = sig;
         document.querySelectorAll('.nt-notes [data-for]').forEach(p => { p.hidden = p.dataset.for !== packing.value; });

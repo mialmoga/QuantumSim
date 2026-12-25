@@ -30,6 +30,7 @@ import { AddPanel }                   from './src/ui/AddPanel.js';
 import { EquationPanel }              from './src/ui/EquationPanel.js';
 import { SoundEngine }                from './src/audio/SoundEngine.js';
 import { ClassPanel }                 from './src/ui/ClassPanel.js';
+import { DecayPanel }                 from './src/ui/DecayPanel.js';
 import { RoomPanel }                  from './src/ui/RoomPanel.js';
 import { Smooth }                     from './src/ui/Smooth.js';
 import { LookPanel }                  from './src/ui/LookPanel.js';
@@ -306,6 +307,18 @@ function initRaycaster(qr, world, state, pool, joystick) {
         hideToolPanel();
     }
 
+    /** El átomo elegido decayó: la selección pasa al nuevo, sin mover la cámara */
+    state._became = (old, atom) => {
+        pool.onAtomBecame(old);
+        if (_boxes.has(old.id)) { removeBox(old.id); addBox(atom); }
+        if (state.selection.delete(old.id)) { state.selection.add(atom.id); atom.selected = true; }
+        if (state.focusedAtom !== old) return;
+        state.focusedAtom = atom;
+        if (joystick?._atom === old) joystick.setAtom(atom);
+        showQuantumPanel(atom);
+        showToolPanel(state, world);
+    };
+
     state._clearSel       = clearSel;
     state._selectAtom     = selectAtom;
     state._deleteSelected = deleteSelected;
@@ -570,12 +583,21 @@ function showToolPanel(state, world) {
     panel.appendChild(btnMulti);
     panel.appendChild(btnDel);
 
+    // ⏳ Decaimiento — átomos de la cadena del uranio
+    if (count === 1 && DecayPanel.knows(state.focusedAtom)) {
+        const btnDecay = mkBtn('⏳', t('decay.open'), 'tool-decay');
+        btnDecay.addEventListener('click', () => DecayPanel.toggle(state.focusedAtom));
+        panel.appendChild(btnDecay);
+    }
+    DecayPanel.follow(state.focusedAtom);
+
     // ☢ Nuclear Tuner — solo visible en LOD nuclear
     if (_mainQR?._lodState === 'nuclear') {
         const btnNuclear = mkBtn('☢', 'Nuclear Tuner', 'tool-nuclear');
         btnNuclear.style.cssText += 'color:#0ff;';
         btnNuclear.addEventListener('click', () => {
             const p = document.getElementById('nuclear-tuner-panel');
+            DecayPanel.close();
             if (p) p.classList.toggle('hidden');
         });
         panel.appendChild(btnNuclear);
@@ -1046,18 +1068,22 @@ async function init() {
         } });
         RoomPanel.init({ world, qr, clear: clearAll, classes: ClassPanel, gesture });
         gesture.onHand = (points, atom) => RoomPanel.hand(points, atom);
+        const lowEls = ['nuclear-tuner-panel', 'decayPanel'].map(id => document.getElementById(id));
         Smooth.init(qr, () => RoomPanel.meeting || !world.atoms.size || pool._busy
-            || !document.getElementById('nuclear-tuner-panel').classList.contains('hidden'));
+            || lowEls.some(el => !el.classList.contains('hidden')));
+        world._onAtomBecame = (old, atom) => { qr.transmuting = pool.primaryAtom === old; state._became(old, atom); };
+        DecayPanel.init({ world, qr, pool, clear: clearAll, tell: d => RoomPanel.decay(d) })
+            .catch(err => DevConsole.warn('DecayPanel: ' + err.message));
         // Con el panel abierto, la vista se centra en lo que queda libre de pantalla
         const lookEl = document.getElementById('panel-right');
-        const tunerEl = document.getElementById('nuclear-tuner-panel');
         const recenter = () => {
             const w = window.innerWidth, h = window.innerHeight, x = lookEl.classList.contains('hidden') ? 0 : lookEl.offsetWidth / 2;
-            const y = w <= 600 && !tunerEl.classList.contains('hidden') ? (h - tunerEl.getBoundingClientRect().top) / 2 - 24 : 0;
+            const low = lowEls.find(el => !el.classList.contains('hidden'));
+            const y = w <= 600 && low ? (h - low.getBoundingClientRect().top) / 2 - 24 : 0;
             x || y ? qr.camera.setViewOffset(w, h, x, y, w, h) : qr.camera.clearViewOffset();
         };
-        for (const el of [lookEl, tunerEl]) new MutationObserver(recenter).observe(el, { attributes: true, attributeFilter: ['class'] });
-        new ResizeObserver(recenter).observe(tunerEl);
+        for (const el of [lookEl, ...lowEls]) new MutationObserver(recenter).observe(el, { attributes: true, attributeFilter: ['class'] });
+        for (const el of lowEls) new ResizeObserver(recenter).observe(el);
         window.addEventListener('resize', recenter);
         let blinkers = [];                       // átomos que parpadean: casi siempre ninguno
         const restyle = symbol => {
@@ -1210,6 +1236,7 @@ async function init() {
             surfaces.tick(dt, _clouds.active);
             for (const atom of blinkers) qr.blinkAtom(atom, elapsed);
             _clouds.tick(elapsed);
+            DecayPanel.tick(dt);
 
             // ── Sonido atómico — LOD sonoro con mismos nearby ────────────
             SoundEngine.tick(nearby);

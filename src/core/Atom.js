@@ -103,6 +103,7 @@ export class Atom {
         this.electronegativity = 0;
         this.maxBonds          = 1;
         this.look              = opts.look ?? null;  // apariencia propia (src/data/Looks.js)
+        this.isotope           = opts.isotope ?? null;   // 'Th-234'; null = el más común
         this.charge            = opts.charge ?? 0;   // ion: ±1, sin enlaces
 
         this.frozen      = opts.frozen ?? false;
