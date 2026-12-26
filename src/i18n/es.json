@@ -322,6 +322,15 @@
     "why": "El catalizador no se gasta ni cambia el calor que sale: solo baja la montaña que hay que subir. El * marca lo que está pegado al metal.\nLos pasos y las barreras son medidas. Con ellas tardaría de microsegundos a horas, así que el reloj de la reacción va acelerado, igual con placa que sin ella."
   },
   "rx": {
+    "scene_cell": "Pila",
+    "anode": "Zinc · ánodo (−)",
+    "cathode": "Cobre · cátodo (+)",
+    "bridge_on": "Con puente",
+    "bridge_off": "Sin puente",
+    "charges": "Carga de cada vaso",
+    "spent": "Agotada: ya no queda Cu²⁺",
+    "stuck": "Detenida: la carga se acumuló",
+    "why_cell": "El zinc suelta electrones y el cobre los quiere más, pero están en vasos distintos: los electrones solo pueden ir por el cable. Eso es la corriente.\nCada 2 que pasan dejan el vaso del zinc en +2 y el del cobre en −2. El puente salino lo empareja: baja Cl⁻ de un lado y K⁺ del otro. Quítalo y pasa a lo mucho un par más antes de detenerse.\nSimplificado: el cable y el foco son dibujo, los iones del puente bajan en cuanto hacen falta, y todo va muchísimo más rápido que en la vida real. 1.10 V es el valor de tabla, no se mide aquí.",
     "scene_nail": "Clavo de cobre",
     "scene_tree": "Árbol de plata",
     "scene_acid": "Zinc en ácido",

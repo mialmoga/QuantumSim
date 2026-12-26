@@ -4,6 +4,7 @@
  *   clavo   Fe → Fe²⁺ + 2e⁻      Cu²⁺ + 2e⁻ → Cu
  *   árbol   Cu → Cu²⁺ + 2e⁻      Ag⁺ + e⁻ → Ag
  *   ácido   Zn → Zn²⁺ + 2e⁻      2H₃O⁺ + 2e⁻ → H₂ + 2H₂O
+ *   pila    Zn → Zn²⁺ + 2e⁻ en un vaso, Cu²⁺ + 2e⁻ → Cu en el otro (Cell.js)
  *   óxido   Fe → Fe²⁺ + 2e⁻      O₂ + 2H₂O + 4e⁻ → 4OH⁻      y luego Fe²⁺ → Fe³⁺ + e⁻
  *
  * De libro: quién le quita electrones a quién (potenciales estándar) y los pasos.
@@ -16,6 +17,7 @@
 
 import { bondData } from './BondData.js';
 import { Looks }    from '../data/Looks.js';
+import { Cell, CELL } from './Cell.js';
 
 const NU    = 0.1, EASY = 0.12;                    // 1/fs, eV
 const TOUCH = 150, HOP = 240;                      // pm de más sobre la suma de radios; un electrón alcanza a cruzar un agua
@@ -29,6 +31,7 @@ export const PAIRS = {
     tree: { metals: ['Cu', 'Au'], takes: 'Ag', red: 'Ag⁺ + e⁻ → Ag',               mix: { 'AgNO₃': 6, 'H₂O': 32 } },
     acid: { metals: ['Zn', 'Cu'], takes: 'H',  red: '2H₃O⁺ + 2e⁻ → H₂ + 2H₂O',     mix: { HCl: 6, 'H₂O': 34 } },
     rust: { metals: ['Fe', 'Au'], takes: 'O2', red: 'O₂ + 2H₂O + 4e⁻ → 4OH⁻',      mix: { 'O₂': 4, 'H₂O': 34 } },
+    cell: { metals: ['Zn'],       takes: 'Cu', red: 'Cu²⁺ + 2e⁻ → Cu',             mix: {} },
 };
 
 /** Red de cada metal: capas cuadradas alternadas (fcc y bcc por su cara 100) o hexagonales */
@@ -42,6 +45,11 @@ export function site(metal, floor, i, j, k) {
     const s = k & 1 ? 0.25 : -0.25;
     return { x: (i - m + s) * d, y, z: (j - m + s) * d };
 }
+/** Lo mismo en un vaso de la pila: pieza más chica y centrada en él */
+export function cellSite(metal, floor, i, j, k) {
+    const { d, hex } = NET[metal], m = (SIDE - 1) / 2 - (CELL.side - 1) / 2, p = site(metal, floor, i + m, j + m, k);
+    return { x: p.x + (metal === 'Zn' ? -1 : 1) * CELL.cx + (hex ? -0.25 * d : 0), y: p.y, z: p.z };
+}
 export const width = metal => SIDE * NET[metal].d;
 export const slabLook = metal => ({ color: LOOK[metal], tuning: { global: { bright: metal === 'Fe' ? 0.5 : 0.6 } } });
 
@@ -54,7 +62,7 @@ const E     = n => Array(n).fill('e⁻');
 
 export class Redox {
 
-    constructor(world) { this.world = world; this.slab = []; this._base = null; }
+    constructor(world) { this.world = world; this.slab = []; this._base = null; this.cell = new Cell(world); }
 
     get active() { return !!PAIRS[this.world.params.recipe]; }
 
@@ -79,13 +87,14 @@ export class Redox {
     }
 
     _isO2(a) { if (a.symbol !== 'O' || a.charge || a.bonds.size !== 1) return false; const m = mates(a)[0]; return m?.symbol === 'O' && m.bonds.size === 1; }
-    _touches(a, more = TOUCH) { return this.slab.some(m => m.position.distanceTo(a.position) < m.radius + a.radius + more); }
+    _touches(a, more = TOUCH) { return this.slab.some(m => (!this.cell.active || m.symbol === 'Cu') && m.position.distanceTo(a.position) < m.radius + a.radius + more); }
 
     /** @returns {Array<{before, after, dH, e}>|null} e: por dónde va cada electrón, [x,y,z, x,y,z] */
     update(fs, kT) {
         if (!this.active) return null;
         this._look();
         if (!this.slab.length) return null;
+        if (this.cell.active) this.cell.update(fs);
         const w = this.world, p = 1 - Math.exp(-NU * fs * Math.exp(-EASY / kT));
         for (const a of w.atoms.values()) {
             if (a.slab || Math.random() > p) continue;
@@ -153,6 +162,7 @@ export class Redox {
 
     /** Cu²⁺ o Ag⁺ recibe sus electrones y se acomoda en la red */
     _plate(ion) {
+        if (this.cell.active && !this.cell.flows) return null;
         const n = ion.charge, spot = this._spot(ion), give = spot && this._take(n, VOLT[ion.symbol], ion);
         if (!give) return null;
         const before = [sign(ion.symbol, n), ...E(n)], { path, out } = this._pay(give, ion);
@@ -166,10 +176,10 @@ export class Redox {
 
     /** Lugar vacío de la red, pegado al metal, más cercano al ion */
     _spot(ion) {
-        const floor = this.world.params.floorY, base = this._base, { d } = NET[base];
+        const floor = this.world.params.floorY, cell = this.cell.active, base = cell ? 'Cu' : this._base, { d } = NET[base], side = cell ? CELL.side : SIDE;
         let best = null, least = 520;
-        for (let k = 0; k < LAYERS[base] + 4; k++) for (let i = 0; i < SIDE; i++) for (let j = 0; j < SIDE; j++) {
-            const s = site(base, floor, i, j, k), far = Math.hypot(s.x - ion.position.x, s.y - ion.position.y, s.z - ion.position.z);
+        for (let k = 0; k < LAYERS[base] + 4; k++) for (let i = 0; i < side; i++) for (let j = 0; j < side; j++) {
+            const s = (cell ? cellSite : site)(base, floor, i, j, k), far = Math.hypot(s.x - ion.position.x, s.y - ion.position.y, s.z - ion.position.z);
             if (far >= least) continue;
             let touch = 0, busy = false;
             for (const m of this.slab) {
@@ -252,12 +262,22 @@ export class Redox {
         // Un alumno no recibe el nombre de la escena: se reconoce por el metal y lo que nada
         const id = pair ? this.world.params.recipe : first && this._guess(first.symbol);
         if (!id || !first) return null;
-        const p = PAIRS[id];
-        return { id, pair: p, metal: first.symbol, volts: VOLT[p.takes] - VOLT[first.symbol], ox: GIVES[first.symbol] ? `${first.symbol} → ${sign(first.symbol, GIVES[first.symbol])} + ${GIVES[first.symbol] > 1 ? GIVES[first.symbol] : ''}e⁻` : null };
+        const p = PAIRS[id], q = id === 'cell' ? this.cell.charges() : null;
+        return { id, charges: q, bridge: q && this.bridged, stuck: !!q && !(q[1] > -2 && q[0] < 2),
+            spent: !!q && ![...this.world.atoms.values()].some(a => a.symbol === 'Cu' && a.charge > 0), pair: p, metal: first.symbol, volts: VOLT[p.takes] - VOLT[first.symbol], ox: GIVES[first.symbol] ? `${first.symbol} → ${sign(first.symbol, GIVES[first.symbol])} + ${GIVES[first.symbol] > 1 ? GIVES[first.symbol] : ''}e⁻` : null };
+    }
+
+    /** Un alumno lo sabe por dónde están los iones del puente */
+    get bridged() {
+        if (!this.world.mirror) return this.world.params.bridge;
+        const ions = this.cell.stock();
+        return !ions.length || Math.min(...ions.map(a => a.position.y)) < this.world.params.floorY + CELL.height + 700;
     }
 
     _guess(metal) {
         let has = new Set();
+        const solid = new Set([...this.world.atoms.values()].filter(a => a.frozen && NET[a.symbol] && !a.bonds.size && !a.charge).map(a => a.symbol));
+        if (solid.has('Zn') && solid.has('Cu')) return 'cell';
         for (const a of this.world.atoms.values()) if (a.symbol !== metal) has.add(a.symbol);
         if (!has.has('O') || !has.has('H')) return null;
         return Object.keys(PAIRS).find(k => PAIRS[k].metals.includes(metal) && has.has({ nail: 'S', tree: 'N', acid: 'Cl', rust: 'O' }[k])) ?? null;

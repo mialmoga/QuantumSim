@@ -17,7 +17,8 @@
  *   const atoms = await cf.generateNaCl(3);  // 3×3×3
  */
 
-import { SIDE, LAYERS, site, width, slabLook } from '../physics/Redox.js';
+import { SIDE, LAYERS, site, width, slabLook, cellSite } from '../physics/Redox.js';
+import { CELL } from '../physics/Cell.js';
 import * as THREE from 'three';
 
 export class CrystalFactory {
@@ -169,6 +170,14 @@ export class CrystalFactory {
             top = Math.max(top, p.y + a.radius);
         }
         return { side: width(metal), top };
+    }
+
+    /** Las dos piezas de la pila: zinc en un vaso, cobre en el otro */
+    async generateCell() {
+        for (const metal of ['Zn', 'Cu']) for (let k = 0; k < CELL.layers; k++) for (let i = 0; i < CELL.side; i++) for (let j = 0; j < CELL.side; j++) {
+            const a = await this._world.addAtom(metal, cellSite(metal, this._world.params.floorY, i, j, k), { frozen: true, look: slabLook(metal) });
+            a.slab = true;
+        }
     }
 
     // ═══════════════════════════════════════════════════════════════════════

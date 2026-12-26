@@ -133,6 +133,7 @@ export async function restoreScene({ world, qr, clear }, scene, { keepView = fal
         world._onBondCreated  = sound;
     }
 
+    world.params.recipe = '';                          // una escena vieja no lo trae
     // Lo que un botón pudo dejar entre dos marcas del slider
     for (const [k, v] of Object.entries(scene.params ?? {})) if (typeof v === typeof world.params[k]) world.params[k] = v;
     for (const [k, v] of Object.entries(scene.thermal ?? {})) if (k in world.thermal) world.thermal[k] = v;

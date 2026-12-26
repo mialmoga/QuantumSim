@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { RECIPES } from '../physics/Catalyst.js';
 import { PAIRS }   from '../physics/Redox.js';
+import { CELL }    from '../physics/Cell.js';
 
 const WATER_A3 = 30;       // Å³ por molécula de agua líquida
 const ROOM     = 1.35;     // aire de más para que se puedan mover
@@ -126,4 +127,43 @@ async function over(world, qr, factory, mix, side, top, room) {
 export async function saltWater(world, qr, factory, crystals, count = 40) {
     await crystals.generateNaCl(2);
     return addWater(world, qr, factory, count);
+}
+
+/** La pila: dos vasos con su metal y su sal ya disuelta, y el puente cargado de K⁺ y Cl⁻ */
+export async function battery(world, qr, factory, crystals) {
+    const list = factory.getList(), find = f => list.find(m => m.formula === f), floor = world.params.floorY, top = floor + 513;
+    await crystals.generateCell();
+    for (const side of [-1, 1]) {
+        const salts = side < 0 ? CELL.salts.left : CELL.salts.right, total = salts + CELL.waters, spots = [];
+        for (let gap = 400, tries = 0; spots.length < total && gap > 200; tries++) {
+            if (tries > 4000) { tries = 0; gap -= 12; }
+            const p = new THREE.Vector3(side * (CELL.split + 190 + Math.random() * (CELL.half - CELL.split - 380)), top + 180 + Math.random() * (CELL.height - 513 - 340) * (spots.length < salts ? 0.45 : 1), (Math.random() * 2 - 1) * (CELL.depth - 170));
+            if (spots.every(q => q.distanceTo(p) > (Math.min(spots.length, 1) && spots.indexOf(q) < salts ? gap + 60 : gap))) spots.push(p);
+        }
+        for (const [k, p] of spots.entries()) {
+            const { atoms } = await factory.create(find(k < salts ? 'CuSO₄' : 'H₂O').index, p), q = new THREE.Quaternion().random();
+            for (const a of atoms) a.position.sub(p).applyQuaternion(q).add(p);
+            if (k >= salts) continue;
+            const cu = atoms.find(a => a.symbol === 'Cu');
+            for (const a of atoms) if (cu.position.y > p.y) a.position.y = 2 * p.y - a.position.y;      // el Cu²⁺, del lado del metal
+            world.ionize(cu);
+            if (side > 0) continue;
+            const at = cu.position.clone();                      // la biblioteca no tiene ZnSO₄: es el mismo con otro metal
+            world.removeAtom(cu.id);
+            await world.addAtom('Zn', at, { charge: 2 });
+        }
+    }
+    const ions = [];
+    for (let k = 0; k < CELL.stock * 2; k++) ions.push(await world.addAtom(k % 2 ? 'K' : 'Cl', { x: k, y: floor + CELL.height + 300, z: 0 }, { frozen: true, charge: k % 2 ? 1 : -1 }));
+    world.params.bridge = true;
+    world.reactions.redox.cell.place(ions).forEach((p, k) => ions[k].position.set(...p));
+    setBox(world, CELL.half * 2, CELL.height);
+    world.relax(300);
+    frame(world, qr, CELL.half * 2, CELL.height + 1150);
+    if (qr.camera.aspect < 1) {                                  // parado sobra alto: más arriba, libre del joystick
+        qr.controls.target.y -= 480;
+        qr.camera.position.y -= 480;
+        qr.controls.update();
+    }
+    return CELL.waters * 2;
 }

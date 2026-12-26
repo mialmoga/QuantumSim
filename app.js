@@ -42,6 +42,7 @@ import { ElectronView }               from './src/renderer/ElectronView.js';
 import { MetalView }                  from './src/renderer/MetalView.js';
 import { HBondView }                  from './src/renderer/HBondView.js';
 import { IonView, ionicPair }         from './src/renderer/IonView.js';
+import { CellView }                   from './src/renderer/CellView.js';
 import { initHudPanel }               from './src/ui/HudPanel.js';
 import { GestureIntegration }         from './src/input/GestureIntegration.js';
 import * as THREE                     from 'three';
@@ -973,7 +974,8 @@ async function init() {
         const ions = new IonView({ scene: qr.scene, world });
         const hbondBox = document.getElementById('hbondsToggle');
         if (hbondBox) { hbondBox.checked = hbonds.enabled; hbondBox.addEventListener('change', () => hbonds.setEnabled(hbondBox.checked)); }
-        document.addEventListener('electrons', e => electrons.add(e.detail));
+        const cellView = new CellView({ scene: qr.scene, world });
+        document.addEventListener('electrons', e => electrons.add(e.detail.map(p => cellView.route(p))));
         const grains = world.reactions.grains;
         let grainsAt = 0;
         initRaycaster(qr, world, state, pool, joystick);
@@ -982,6 +984,7 @@ async function init() {
         const clearAll = () => {
             _clouds.close();
             state._clearSel();
+            if (world.params.recipe === 'cell') { world.params.recipe = ''; document.getElementById('modeDidactic')?.click(); }
             for (const id of [...world.atoms.keys()]) { pool.onAtomRemoved(id); world.removeAtom(id); }
         };
         AddPanel.init(world, qr, clearAll).catch(err => DevConsole.warn('AddPanel: ' + err.message));
@@ -1264,6 +1267,7 @@ async function init() {
             surfaces.tick(dt, _clouds.active);
             metals.tick(dt, qr.renderer.domElement.height, _clouds.active);
             ions.tick(dt, _clouds.active);
+            cellView.tick(dt, !cellView.group || world.reactions.redox.bridged);
             hbonds.tick(dt, qr.renderer.domElement.height, _clouds.active);
             marks.tick(dt, world._running || (!!world.mirror && document.body.dataset.mode === 'sim'));
             electrons.tick(dt, qr.renderer.domElement.height);

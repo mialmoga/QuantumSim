@@ -752,11 +752,13 @@ export class Engine {
             if (floor   && (d = floor.y + r[i] - x[k + 1]) > 0)   U += this._wall(i, d, 0, 1, 0, floor.T, floor.e);
             if (ceiling && (d = x[k + 1] - ceiling.y + r[i]) > 0) U += this._wall(i, d, 0, -1, 0, ceiling.T, ceiling.e);
             if (box) {
-                const L = box.half - r[i];
+                const L = box.half - r[i], Z = (box.depth || box.half) - r[i];
                 if ((d = -L - x[k]) > 0)          U += this._wall(i, d, 1, 0, 0, null, box.e);
                 else if ((d = x[k] - L) > 0)      U += this._wall(i, d, -1, 0, 0, null, box.e);
-                if ((d = -L - x[k + 2]) > 0)      U += this._wall(i, d, 0, 0, 1, null, box.e);
-                else if ((d = x[k + 2] - L) > 0)  U += this._wall(i, d, 0, 0, -1, null, box.e);
+                if ((d = -Z - x[k + 2]) > 0)      U += this._wall(i, d, 0, 0, 1, null, box.e);
+                else if ((d = x[k + 2] - Z) > 0)  U += this._wall(i, d, 0, 0, -1, null, box.e);
+                // Un muro a la mitad: dos vasos (Cell.js)
+                if (box.split && (d = box.split + r[i] - Math.abs(x[k])) > 0) U += this._wall(i, d, x[k] < 0 ? -1 : 1, 0, 0, null, box.e);
             }
             if (sphere) {
                 const dx = x[k], dy = x[k + 1] - sphere.y, dz = x[k + 2], R = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;

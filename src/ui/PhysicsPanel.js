@@ -20,6 +20,7 @@ import { t } from '../data/i18n.js';
 import { tickCatalystCard } from './CatalystCard.js';
 import { tickRedoxCard, countElectrons } from './RedoxCard.js';
 import { hudSays } from './HudPanel.js';
+import { CELL }    from '../physics/Cell.js';
 import { acidity, basicity } from '../physics/Acids.js';
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -136,6 +137,8 @@ export const PhysicsPanel = {
 
         // ── Stats del header ────────────────────────────────────────────
         _updateStats();
+        const q = _world.params, key = `${q.boxEnabled}|${q.boxHalf}|${q.floorY}|${q.ceilingY}|${q.recipe === 'cell'}`;
+        if (key !== _boxKey) { _boxKey = key; _drawBox(); }
 
         // ── Sistema de temperatura ──────────────────────────────────────
         if (_world._running || _world.mirror) _tickTemperature();
@@ -395,12 +398,12 @@ function _initGeometryTab() {
 
 
 // ── Aristas de la caja ──────────────────────────────────────────────────
-let _boxLines = null;
+let _boxLines = null, _boxKey = '';
 function _drawBox() {
     const q = _world.params;
     if (_boxLines) { _scene.remove(_boxLines); _boxLines.geometry.dispose(); _boxLines.material.dispose(); _boxLines = null; }
     if (!q.boxEnabled || !_scene) return;
-    const h = q.ceilingY - q.floorY, box = new THREE.BoxGeometry(q.boxHalf * 2, h, q.boxHalf * 2);
+    const h = q.ceilingY - q.floorY, box = new THREE.BoxGeometry(q.boxHalf * 2, h, (q.recipe === 'cell' ? CELL.depth : q.boxHalf) * 2);
     _boxLines = new THREE.LineSegments(new THREE.EdgesGeometry(box),
         new THREE.LineBasicMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.45 }));
     box.dispose();

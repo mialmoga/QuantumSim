@@ -28,6 +28,7 @@ import { isPlateMetal, shyWith } from '../physics/Catalyst.js';
 import * as THREE from 'three';
 import { Atom } from './Atom.js';
 import { Bond } from './Bond.js';
+import { CELL } from '../physics/Cell.js';
 import { ElementLoader } from '../data/ElementLoader.js';
 import { Engine, IONS }  from '../physics/Engine.js';
 import { bondData }      from '../physics/BondData.js';
@@ -166,6 +167,7 @@ export class World {
             autoBond:         true,       // detección automática de bonds
             reactionsEnabled: true,       // ⚗️ reacciones (src/physics/Reactions.js)
             recipe:           '',         // escena de catalizador en curso (Catalyst.js)
+            bridge:           true,       // puente salino de la pila (Cell.js)
             reactionMode:     'didactic', // 'didactic' baja las barreras a 30% | 'realistic'
             pauliStrength:    500.0,      // repulsión de contacto; 500 = real
             gravityMultiplier: DEFAULT_GRAVITY_MULTIPLIER,
@@ -608,7 +610,7 @@ export class World {
             drag:          p.damping < 1 ? -Math.log(p.damping) * 60 / 100 : 0,
             floor:         p.floorEnabled   ? { y: p.floorY,   T: h.floor,   e: p.restitution }        : null,
             ceiling:       p.ceilingEnabled ? { y: p.ceilingY, T: h.ceiling, e: p.ceilingRestitution } : null,
-            box:           p.boxEnabled     ? { half: p.boxHalf, e: 1 }                                : null,
+            box:           p.boxEnabled     ? { half: p.boxHalf, e: 1, depth: p.recipe === 'cell' ? CELL.depth : 0, split: p.recipe === 'cell' ? CELL.split : 0 }                                : null,
             sphere:        p.sphereEnabled  ? { y: p.sphereCenterY, R: p.sphereRadius, T: h.sphere, e: p.sphereRestitution } : null,
             wet:           this.reactions.redox.active,                 // metal en agua: aquí el agua no se parte en radicales
             autoBond:      p.autoBond,
@@ -626,7 +628,8 @@ export class World {
         if (p.sphereEnabled) env.wallArea = 4 * Math.PI * Math.max(p.sphereRadius - s, 1) ** 2;
         else if (p.boxEnabled && p.floorEnabled && p.ceilingEnabled) {
             const L = Math.max(2 * (p.boxHalf - s), 1), H = Math.max(p.ceilingY - p.floorY - 2 * s, 1);
-            env.wallArea = 2 * L * L + 4 * L * H;
+            const D = env.box.depth ? Math.max(2 * (env.box.depth - s), 1) : L;
+            env.wallArea = 2 * L * D + 2 * (L + D) * H;
         }
         return env;
     }

@@ -17,7 +17,7 @@ import { initRedoxCard } from './RedoxCard.js';
 import * as THREE from 'three';
 import { MoleculeFactory }  from '../structures/MoleculeFactory.js';
 import { CrystalFactory }   from '../structures/CrystalFactory.js';
-import { addWater, saltWater, dissolve, catalysis, redox, setSlider } from '../structures/Stage.js';
+import { addWater, saltWater, dissolve, catalysis, redox, battery, setSlider } from '../structures/Stage.js';
 import { SnowflakeFactory }  from '../structures/SnowflakeFactory.js';
 import { t, getLanguage }    from '../data/i18n.js';
 
@@ -188,9 +188,9 @@ function _connectWater(clear) {
         _world.params.recipe = id;
         setSlider('timeSpeedSlider', 3.7);
         document.getElementById('modeRealistic')?.click();
-        return redox(_world, _qr, _factory, _crystals, id, metal);
+        return id === 'cell' ? battery(_world, _qr, _factory, _crystals) : redox(_world, _qr, _factory, _crystals, id, metal);
     };
-    for (const [btn, id] of [['rxNail', 'nail'], ['rxTree', 'tree'], ['rxAcid', 'acid'], ['rxRust', 'rust']]) run(btn, () => electro(id, PAIRS[id].metals[0]));
+    for (const [btn, id] of [['rxNail', 'nail'], ['rxTree', 'tree'], ['rxAcid', 'acid'], ['rxRust', 'rust'], ['rxCell', 'cell']]) run(btn, () => electro(id, PAIRS[id].metals[0]));
     initRedoxCard(_world, async (id, metal) => {
         await go(document.getElementById(`rxMetal${PAIRS[id].metals.indexOf(metal)}`), () => electro(id, metal));
         document.getElementById('modeSim')?.click();

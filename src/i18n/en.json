@@ -322,6 +322,15 @@
     "why": "The catalyst is not used up and does not change the heat released: it only lowers the hill to climb. The * marks what is stuck to the metal.\nThe steps and barriers are measured values. With them it would take from microseconds to hours, so the reaction clock is sped up, equally with and without the plate."
   },
   "rx": {
+    "scene_cell": "Battery",
+    "anode": "Zinc · anode (−)",
+    "cathode": "Copper · cathode (+)",
+    "bridge_on": "With bridge",
+    "bridge_off": "No bridge",
+    "charges": "Charge in each glass",
+    "spent": "Spent: no Cu²⁺ left",
+    "stuck": "Stopped: charge built up",
+    "why_cell": "Zinc gives up electrons and copper wants them more, but they sit in separate glasses: electrons can only travel through the wire. That is the current.\nEvery 2 that pass leave the zinc glass at +2 and the copper glass at −2. The salt bridge evens it out: Cl⁻ drops into one side and K⁺ into the other. Take it away and at most one more pair passes before it stops.\nSimplified: the wire and the bulb are drawings, the bridge ions drop as soon as they are needed, and everything runs far faster than in real life. 1.10 V is the textbook value, not measured here.",
     "scene_nail": "Copper nail",
     "scene_tree": "Silver tree",
     "scene_acid": "Zinc in acid",
