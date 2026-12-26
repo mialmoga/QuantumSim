@@ -880,7 +880,7 @@ export class QuantumRenderer {
         // Al seleccionar un átomo app.js mueve el target al átomo
         this.controls.screenSpacePanning = false;
         this.controls.minDistance  = 5;    // permite inmersión nuclear
-        this.controls.maxDistance  = 8000;
+        this.controls.maxDistance  = 14000;            // que quepa un copo grande con el teléfono parado
     }
 
     _buildBloom() {

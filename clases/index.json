@@ -10,5 +10,17 @@
   "file": "agua-y-puentes.qsim",
   "title": "El agua y sus puentes",
   "scenes": 5
+ },
+ {
+  "id": "copoagota01",
+  "file": "copo-a-gota.qsim",
+  "title": "Del copo a la gota",
+  "scenes": 5
+ },
+ {
+  "id": "disolversal01",
+  "file": "sal-en-agua.qsim",
+  "title": "Disolver sal",
+  "scenes": 5
  }
 ]

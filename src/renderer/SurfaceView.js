@@ -243,7 +243,8 @@ export class SurfaceView {
         this._solid = this._mols.some(m => m.solid);                // y si ya hay un sólido, que se vea él
         const waters = this._mols.filter(m => m.water).length;
         this._wet = waters >= WET;
-        this._solute = this._mols.some(m => m.atoms.some(a => a.charge)) || (waters >= 20 && waters < this._mols.length);
+        this._solute = this._mols.some(m => m.atoms.some(a => a.charge)) || (waters >= 20 && waters < this._mols.length)
+            || (waters > 0 && [...this._world.bonds.values()].some(b => b.type === 'metallic'));      // un metal sumergido también se tiene que ver
     }
 
     // ── Malla ─────────────────────────────────────────────────────────────
