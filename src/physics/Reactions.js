@@ -24,6 +24,8 @@
 import { bondData } from './BondData.js';
 import { IONS }     from './Engine.js';
 import { Acids, watersNear } from './Acids.js';
+import { Grains }   from './Grains.js';
+import { ANIONS, solidOf, saltName, inSalt } from './Solubility.js';
 
 export const DIDACTIC_BARRIER = 0.3;
 
@@ -38,7 +40,7 @@ const eV  = (a, b, order) => bondData(a, b, order).eV;
 const ionic = b => Math.abs((b.atomA.electronegativity || 0) - (b.atomB.electronegativity || 0)) > 1.7;
 const other = (b, a) => b.atomA === a ? b.atomB : b.atomA;
 const usable = b => !b.lattice && b.type !== 'vdw' && b.targetProgress > 0 && !b.broken && (b.ageFs ?? 999) > 60
-    && !b.atomA.charge && !b.atomB.charge;              // los iones con enlaces (H₃O⁺, OH⁻) son de Acids.js
+    && !b.atomA.charge && !b.atomB.charge && !inSalt(b);              // los iones con enlaces (H₃O⁺, OH⁻) son de Acids.js
 
 /** Un enlace nuevo no puede nacer más estirado de lo que aguanta */
 const REACH = 190;                                       // pm sobre su longitud normal
@@ -49,6 +51,7 @@ export class Reactions {
     constructor(world) {
         this.world = world;
         this.acids = new Acids(world, nameOf);
+        this.grains = new Grains(world);
         this.onReaction = null;      // ({ before, after, dH }) — kJ/mol, negativo = libera
     }
 
@@ -56,6 +59,7 @@ export class Reactions {
     update(fs) {
         this._raiseOrders();
         this._dissolve();
+        for (const r of this.grains.scan()) this.onReaction?.(r);
         const p = this.world.params, T = this.world.engine.temperature;
         if (!p.reactionsEnabled || T < 20 || !(fs > 0)) return;
         // Con baño, su temperatura; la medida brinca mucho con pocos átomos
@@ -97,21 +101,25 @@ export class Reactions {
      * Una sal ya formada (Na–Cl) se vuelve Na⁺ y Cl⁻ cuando 3 aguas rodean al metal.
      * De ahí en adelante manda la física: el agua los separa o se reencuentran.
      * Igual con las bases (Na–OH → Na⁺ + OH⁻) y las sales de ácidos con oxígeno.
+     * Las que la tabla de solubilidad da por insolubles se quedan enteras.
      */
     _dissolve() {
         const w = this.world;
-        for (const b of w.bonds.values()) {
-            const { atomA: A, atomB: B } = b, p = IONS[A.symbol], q = IONS[B.symbol];
-            const metal = p?.q > 0 ? A : q?.q > 0 ? B : null;
-            if (!metal || b.lattice || b.broken || b.targetProgress <= 0 || metal.bonds.size > 1 || metal.charge) continue;
-            const salt = metal === A ? B : A;
-            if (salt.charge || !(IONS[salt.symbol]?.q < 0 ? salt.bonds.size === 1 : salt.symbol === 'O' && salt.usedValence() === 2)) continue;
+        for (const metal of w.atoms.values()) {
+            const q = IONS[metal.symbol]?.q;
+            if (!(q > 0) || metal.charge || metal.bonds.size !== q) continue;
+            const ties = [...metal.bonds], ends = ties.map(b => other(b, metal));
+            if (ties.some(b => b.lattice || b.broken || b.targetProgress <= 0 || b.type === 'vdw' || b.order > 1)) continue;
+            if (ends.some(x => x.charge || !(IONS[x.symbol]?.q < 0 ? x.bonds.size === 1 : x.symbol === 'O' && x.usedValence() === 2))) continue;
             if (watersNear(w, metal.position, 370) < 3) continue;
-            const name = nameOf(w.getMoleculeAtoms(metal));
-            w.ionize(b);
+            const all = w.getMoleculeAtoms(metal), name = nameOf(all);
+            if (INSOLUBLE.has(name)) continue;
+            w.ionize(metal);
             const dH = DISSOLVING[name] ?? null;
             w.engine.tableHeat(-(dH ?? 0) / 96.485);
-            this.onReaction?.({ before: [name], after: [nameOf([metal]), nameOf(w.getMoleculeAtoms(salt))], dH });
+            const after = [], seen = new Set();
+            for (const a of all) if (!seen.has(a)) { const g = w.getMoleculeAtoms(a); g.forEach(x => seen.add(x)); after.push(nameOf(g)); }
+            this.onReaction?.({ before: [name], after, dH });
             return;
         }
     }
@@ -245,14 +253,18 @@ const toSub = k => String(k).replace(/\d/g, d => SUB[d]);
 /** ['H','O','H'] → 'H₂O', en el orden que se usa en clase: H₂SO₄, NaOH, NH₃, CH₄ */
 /** ΔH de disolver en agua, kJ/mol (medido) */
 const DISSOLVING = { NaOH: -44.5, KOH: -57.6, LiOH: -23.6, NaCl: 3.9, KCl: 17.2, LiCl: -37.0, NaBr: -0.6, KBr: 19.9,
-    KI: 20.3, NaF: 0.9, NaI: -7.5, LiF: 4.7, KF: -17.7, 'NaHCO₃': 18.7 };
+    KI: 20.3, NaF: 0.9, NaI: -7.5, LiF: 4.7, KF: -17.7, 'NaHCO₃': 18.7,
+    'AgNO₃': 22.6, 'NaNO₃': 20.5, 'KNO₃': 34.9, 'Pb(NO₃)₂': 37.7, 'CaCl₂': -81.3, 'BaCl₂': -13.4, 'MgCl₂': -160, 'FeCl₃': -151,
+    'CuSO₄': -73.1, 'Na₂SO₄': -2.4, 'MgSO₄': -91.2, 'Na₂CO₃': -26.7 };
+const INSOLUBLE = new Set(Object.keys(IONS).filter(m => IONS[m].q > 0).flatMap(m =>
+    Object.keys(ANIONS).filter(x => solidOf(m, x)).map(x => saltName(m, IONS[m].q, x))));
 
 /** Molécula o ion → 'H₃O⁺', 'SO₄²⁻' */
 export function nameOf(atoms) {
     const q = atoms.reduce((s, a) => s + (a.charge || 0), 0), n = Math.abs(q);
     return formula(atoms.map(a => a.symbol)) + (q ? (n > 1 ? '⁰¹²³⁴⁵⁶⁷⁸⁹'[n] : '') + (q > 0 ? '⁺' : '⁻') : '');
 }
-const RANK = ['Cs','K','Na','Li','Ca','Mg','Al','Fe','Zn','Cu','Si','H','P','S','C','N','I','Br','Cl','O','F'];
+const RANK = ['Cs','K','Na','Li','Ba','Ca','Mg','Al','Fe','Zn','Pb','Cu','Ag','Si','H','P','S','C','N','I','Br','Cl','O','F'];
 export function formula(symbols) {
     const n = {};
     for (const s of symbols) n[s] = (n[s] ?? 0) + 1;
@@ -261,6 +273,13 @@ export function formula(symbols) {
         if (n[c]) return c + (n[c] > 1 ? toSub(n[c]) : '') + 'H' + (n.H > 1 ? toSub(n.H) : '');
     }
     if (n.O === 1 && n.H === 1 && symbols.length === 2) return 'OH';
+    // Sales de un metal con un ion de varios átomos: Pb(NO₃)₂, CaCO₃, Cu(OH)₂
+    const metal = Object.keys(n).filter(s => IONS[s]?.q > 0);
+    if (metal.length === 1) for (const [x, atoms] of [['NO₃', { N: 1, O: 3 }], ['OH', { O: 1, H: 1 }], ['CO₃', { C: 1, O: 3 }]]) {
+        const M = metal[0], k = n[Object.keys(atoms)[0]] / Object.values(atoms)[0];
+        if (Object.keys(n).length === 1 + Object.keys(atoms).length && Object.entries(atoms).every(([s, c]) => n[s] === c * k)
+            && n[M] * IONS[M].q === k * ANIONS[x].q) return saltName(M, IONS[M].q, x);
+    }
     // Bicarbonato y carbónico se escriben con el H adelante, no como orgánicos
     if (n.C === 1 && n.O === 3 && Object.keys(n).every(s => 'HCO'.includes(s) || s === 'Na' || s === 'K')) {
         const M = n.Na ? 'Na' : n.K ? 'K' : null, k = c => c > 1 ? toSub(c) : '';

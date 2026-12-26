@@ -957,7 +957,10 @@ async function init() {
         _clouds = new BondCloudView({ scene: qr.scene, world, pool });
         const surfaces = new SurfaceView({ scene: qr.scene, world, camera: qr.camera });
         const marks = new ChargeMarks({ scene: qr.scene, world });
-        document.getElementById('acidMarks')?.addEventListener('change', e => { marks.enabled = e.target.checked; });
+        const markBoxes = ['acidMarks', 'solidMarks'].map(id => document.getElementById(id)).filter(Boolean);
+        for (const box of markBoxes) box.addEventListener('change', () => { marks.enabled = box.checked; for (const b of markBoxes) b.checked = box.checked; });
+        const grains = world.reactions.grains;
+        let grainsAt = 0;
         initRaycaster(qr, world, state, pool, joystick);
         initUI(world, state, joystick);
         PhysicsPanel.init(world, qr);
@@ -1238,6 +1241,9 @@ async function init() {
             pool.tick(nearby, elapsed, dt).catch(err => DevConsole.warn('Pool: ' + err.message));
             surfaces.tick(dt, _clouds.active);
             marks.tick();
+            // En pausa, o si mueve otro (alumno en un salón), nadie más revisa qué se hizo sólido
+            if (!world._running && performance.now() - grainsAt > 400) { grainsAt = performance.now(); grains.scan(true); }
+            if (grains.changed.size) { for (const a of grains.changed) if (world.atoms.has(a.id)) qr.styleAtomSphere(a); grains.changed.clear(); }
             for (const atom of blinkers) qr.blinkAtom(atom, elapsed);
             _clouds.tick(elapsed);
             DecayPanel.tick(dt);

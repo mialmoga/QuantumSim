@@ -295,6 +295,15 @@
     "releases": "releases",
     "absorbs": "absorbs"
   },
+  "solid": {
+    "scene_ag": "White solid",
+    "scene_pb": "Golden rain",
+    "scene_cu": "Blue solid",
+    "scene_ca": "Limescale",
+    "ionic": "Ionic equation",
+    "spectators": "Spectator ions",
+    "why": "Which ones turn solid comes from the solubility table, just like in class; how they meet and grow is physics.\nThe color is that of the real solid: it comes from a huge number of atoms together, not from one. And it sinks faster than in real life."
+  },
   "acid": {
     "scene_acid": "Acid in water",
     "scene_base": "Base in water",

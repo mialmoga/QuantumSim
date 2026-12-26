@@ -157,12 +157,12 @@ export class SurfaceView {
             mol.fade = goal ? Math.min(1, mol.fade + dt * 2.5) : Math.max(0, mol.fade - dt * 2.5);
             if (mol.mesh) {
                 mol.mesh.visible = mol.fade > 0;
-                const mat = mol.mesh.material, clear = !!(solute && mol.water);
+                const mat = mol.mesh.material, veil = this._solid && !mol.solid ? (mol.water ? 0.09 : 0.3) : solute && mol.water ? 0.22 : 1, clear = veil < 1;
                 mat.uniforms.uFade.value = mol.fade;
                 if (mat.transparent !== clear) {
                     mat.transparent = clear; mat.depthWrite = !clear; mat.needsUpdate = true;
-                    mat.uniforms.uSolid.value = clear ? 0.22 : 1;
                 }
+                mat.uniforms.uSolid.value = veil;
                 // Con el tiempo acelerado puede dar varias vueltas entre cuadros: realinear antes de rehacer
                 if (mol.fade > 0 && this._pose(mol, 2) > MAX_WARP && this._align(mol) > MAX_WARP && !baked) { this._rebake(mol); baked = true; }
             }
@@ -176,9 +176,9 @@ export class SurfaceView {
         let sig = this._world.atoms.size + '|';
         let sum = 0, n = 0;
         for (const b of this._world.bonds.values()) if (b.isActive()) { sum += (b.id + 1) * 31 % 9973; n++; }
-        let ids = 0, frozen = 0;
-        for (const a of this._world.atoms.values()) { ids += a.id; if (a.frozen) frozen++; }
-        sig += `${ids}|${frozen}|${n}|${sum}|${Looks.rev}`;
+        let ids = 0, frozen = 0, solid = 0;
+        for (const a of this._world.atoms.values()) { ids += a.id; if (a.frozen) frozen++; if (a.solid) solid += a.id; }
+        sig += `${ids}|${frozen}|${solid}|${n}|${sum}|${Looks.rev}`;
         if (sig === this._sig) return;
         this._sig = sig;
 
@@ -205,17 +205,19 @@ export class SurfaceView {
             const at  = new Map(atoms.map((a, i) => [a, i]));
             const key = atoms.map(a => a.symbol).join('') + ':'
                 + [...bonds].map(b => [at.get(b.atomA), at.get(b.atomB)].sort((x, y) => x - y).join('-')).sort().join(',')
-                + atoms.map((a, i) => { const l = Looks.of(a), m = l?.materials?.sphere; return l?.color || m ? `|${i}${l.color ?? ''}${m ? m.created + m.name : ''}` : ''; }).join('');
+                + atoms.map((a, i) => { const l = Looks.of(a), m = l?.materials?.sphere, tint = l?.color ?? a.solid ?? ''; return tint || m ? `|${i}${tint}${m ? m.created + m.name : ''}` : ''; }).join('');
             const id  = key + '#' + atoms[0].id;
             const mol = old.get(id) ?? { key, atoms, bonds: [], mesh: null, fade: 0, on: false, quat: new THREE.Quaternion() };
             old.delete(id);
             mol.bonds = [...bonds];
             mol.water = key.startsWith('HHO:') || key.startsWith('OHH:') || key.startsWith('HOH:');
+            mol.solid = atoms.some(a => a.solid);
             this._mols.push(mol);
             for (const a of atoms) this._byAtom.set(a.id, mol);
         }
         for (const m of old.values()) this._drop(m);
         // Con algo disuelto, el agua se vuelve transparente para poder verlo
+        this._solid = this._mols.some(m => m.solid);                // y si ya hay un sólido, que se vea él
         const waters = this._mols.filter(m => m.water).length;
         this._solute = this._mols.some(m => m.atoms.some(a => a.charge)) || (waters >= 20 && waters < this._mols.length);
     }

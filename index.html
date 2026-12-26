@@ -489,6 +489,10 @@
         <button class="btn btn--panel" id="baseWater">🧼 <span data-i18n="acid.scene_base">Base en agua</span></button>
         <button class="btn btn--panel" id="weakWater">🥗 <span data-i18n="acid.scene_weak">Vinagre en agua</span></button>
         <button class="btn btn--panel" id="acidBase">⚖️ <span data-i18n="acid.scene_both">Ácido + base</span></button>
+        <button class="btn btn--panel" id="solidAgCl">📷 <span data-i18n="solid.scene_ag">Sólido blanco</span> <small>AgCl</small></button>
+        <button class="btn btn--panel" id="solidPbI2">🌟 <span data-i18n="solid.scene_pb">Lluvia de oro</span> <small>PbI₂</small></button>
+        <button class="btn btn--panel" id="solidCuOH">💙 <span data-i18n="solid.scene_cu">Sólido azul</span> <small>Cu(OH)₂</small></button>
+        <button class="btn btn--panel" id="solidCaCO3">🚿 <span data-i18n="solid.scene_ca">Sarro</span> <small>CaCO₃</small></button>
     </div>
     <div class="seg-ctrl seg-ctrl--3" class="mb-md">
         <button class="seg-btn seg-btn--active" id="showMolecules">⚗️ <span data-i18n="add.molecules">Moléculas</span></button>
@@ -592,6 +596,11 @@
         <button id="acidMore" aria-expanded="false"><span id="acidWord">—</span><span id="acidCount"></span><i>ⓘ</i></button>
         <div id="acidWhy" class="hidden"><p data-i18n="acid.why">Aquí se cuentan iones, no pH.</p>
             <label class="check-row"><input type="checkbox" id="acidMarks" checked><span data-i18n="acid.marks">Ver + y − en los iones</span></label></div>
+    </div>
+    <div class="temp-hud__acid hidden" id="hudSolid">
+        <button id="solidMore" aria-expanded="false"><span id="solidList"></span><i>ⓘ</i></button>
+        <div id="solidWhy" class="hidden temp-hud__why"><p id="solidIonic"></p><p id="solidFree"></p><p data-i18n="solid.why">La tabla de solubilidad dice cuáles se hacen sólido.</p>
+            <label class="check-row"><input type="checkbox" id="solidMarks" checked><span data-i18n="acid.marks">Ver + y − en los iones</span></label></div>
     </div>
     <div class="temp-hud__row" id="hudMode"><span class="temp-hud__label">🎓 <span data-i18n="reactions.hud">Barreras al 30%</span></span></div>
 </div>

@@ -295,6 +295,15 @@
     "releases": "libera",
     "absorbs": "absorbe"
   },
+  "solid": {
+    "scene_ag": "Sólido blanco",
+    "scene_pb": "Lluvia de oro",
+    "scene_cu": "Sólido azul",
+    "scene_ca": "Sarro",
+    "ionic": "Ecuación iónica",
+    "spectators": "Iones espectadores",
+    "why": "Cuáles se hacen sólido lo dice la tabla de solubilidad, igual que en clase; cómo se encuentran y crecen es física.\nEl color es el del sólido real: sale de muchísimos átomos juntos, no de uno. Y cae más rápido que de verdad."
+  },
   "acid": {
     "scene_acid": "Ácido en agua",
     "scene_base": "Base en agua",

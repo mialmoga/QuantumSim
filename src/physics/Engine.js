@@ -27,6 +27,8 @@
  * No depende de Three.js: usa los objetos Atom/Bond solo por sus campos.
  */
 
+import { ANIONS, anionOf, solidOf } from './Solubility.js';
+
 export const KB  = 8.617333e-5;      // eV/K
 export const ACC = 96.4853;          // (pm/fs²) por (eV/pm)/u
 const COULOMB    = 1439.964;         // eV·pm
@@ -58,11 +60,24 @@ export const IONS = {
     Li: { q: 1, radius: 76, r: 102.5, e: 0.0279 * KCAL }, Na: { q: 1, radius: 102, r: 136.9, e: 0.0874 * KCAL }, K: { q: 1, radius: 138, r: 170.5, e: 0.1937 * KCAL },
     F: { q: -1, radius: 133, r: 230.3, e: 0.0034 * KCAL }, Cl: { q: -1, radius: 181, r: 251.3, e: 0.0356 * KCAL },
     Br: { q: -1, radius: 196, r: 260.8, e: 0.0587 * KCAL }, I: { q: -1, radius: 220, r: 286.0, e: 0.0537 * KCAL },
+    // Los que precipitan. r y e aproximados: puestos para que el agua quede a la distancia medida
+    Ag: { q: 1, radius: 115, r: 150, e: 0.05 * KCAL }, Mg: { q: 2, radius: 72, r: 128, e: 0.015 * KCAL }, Ca: { q: 2, radius: 100, r: 152, e: 0.06 * KCAL },
+    Ba: { q: 2, radius: 135, r: 183, e: 0.20 * KCAL }, Cu: { q: 2, radius: 73, r: 152, e: 0.015 * KCAL }, Pb: { q: 2, radius: 119, r: 165, e: 0.10 * KCAL },
+    Fe: { q: 3, radius: 65, r: 130, e: 0.015 * KCAL },
 };
+// Un ion de carga 2 o 3 aprieta la nube del agua, que lo tapa en parte. Estas aguas son rígidas
+// de carga, así que se le descuenta aquí (corrección electrónica del continuo, 0.75)
+const SHIELD = { 2: 0.75, 3: 0.6 };
+// Un par insoluble (Solubility.js) se pega al tocarse, y se busca un poco desde lejos: en un
+// vaso hay tiempo de sobra para que se encuentren; aquí son picosegundos
+const STICK = 0.35;                  // eV
+const SEEK  = 1.5, SEEK_R = 1000;    // eV, pm
+const SINK  = 1.2e-4;                // eV/pm — peso exagerado de un sólido dentro del agua
 const WATER_O   = { r: 176.8, e: 0.152 * KCAL };
 // Núcleo duro del H polar: sin él, el agua apretada mete su H dentro del O vecino.
 // U = CORE_EV·(r0/r)^12 con r0 donde ya estorba, antes de la distancia normal
 const CORE_EV   = 0.02;
+const CORE_OMINUS = 172;             // O⁻: con su carga completa, los H se le encajaban a 130 pm (real: ~170)
 const CORE_O    = 145, CORE_ION = { F: 140, Cl: 180, Br: 195, I: 215 };
 const SOFT_ION  = 0.45;              // los iones se acercan mucho más que dos átomos neutros
 
@@ -124,6 +139,7 @@ export class Engine {
         this.owed        = false;      // el próximo cambio es un protón que saltó: la energía se cobra siempre
         this._debt       = 0;          // eV que esos saltos deben
         this._goal       = null;       // { T, until } — a dónde lleva una reacción cuyo calor es de tabla
+        this.sinkers     = [];         // átomos de un sólido en el agua (Grains.js)
         this._bans       = [];         // pares recién separados, no se buscan por un rato
     }
 
@@ -343,7 +359,7 @@ export class Engine {
         const ions = list.some(a => a.charge);
         this._ion = Uint8Array.from(list, a => a.charge ? 1 : 0);
         this._rc = ions ? CUTOFF_ION : CUTOFF;
-        for (let i = 0; i < n; i++) this.q[i] = list[i].charge || 0;
+        for (let i = 0; i < n; i++) this.q[i] = (list[i].charge || 0) * (SHIELD[list[i].charge] ?? 1);
         for (const { b, i, j } of this.bonds) {
             if (b.lattice) continue;                              // en un cristal ya va en el enlace
             const s = ionicShare(b.atomA, b.atomB) * POLARIZE;
@@ -403,7 +419,7 @@ export class Engine {
             const a = list[i], bonded = nb[i].length > 0;
             const polar = a.symbol === 'H' && nb[i].some(([j]) => /^(N|O|F)$/.test(list[j].symbol));
             const open  = a.canBond();
-            const k = `${a.symbol}|${bonded}|${polar}|${open ? a.usedValence() : '-'}|${a.charge || 0}`;
+            const k = `${a.symbol}|${bonded}|${polar}|${open ? a.usedValence() : '-'}|${a.charge || 0}|${anionOf(a) ?? ''}`;
             if (!kinds.has(k)) { kinds.set(k, rep.length); rep.push({ a, bonded, polar, open }); }
             kind[i] = kinds.get(k);
             this.r[i] = a.radius;
@@ -411,7 +427,7 @@ export class Engine {
         const T = this._T = rep.length;
         this._rm = new Float64Array(T * T); this._ep = new Float64Array(T * T);
         this._so = new Float64Array(T * T).fill(SOFT);
-        this._co = new Float64Array(T * T);
+        this._co = new Float64Array(T * T); this._pu = new Float64Array(T * T);
         this._De = new Float64Array(T * T); this._re = new Float64Array(T * T);
         const hetero = t => t.bonded && /^(N|O|F)$/.test(t.a.symbol);
         const vdw    = t => t.a.elementData?.atomic_structure?.vanderwaals_radius_pm ?? t.a.radius * 1.7;
@@ -431,8 +447,14 @@ export class Engine {
                 this._rm[o] = p.r + q.r;
                 this._ep[o] = A.polar || B.polar ? 0 : Math.sqrt(p.e * q.e);
                 this._so[o] = SOFT_ION;
+                const [M, X] = A.a.charge > 0 ? [A.a, B.a] : [B.a, A.a], kind = anionOf(X);
+                if (kind && IONS[M.symbol] && solidOf(M.symbol, kind)) {
+                    this._rm[o] = (IONS[M.symbol].radius + ANIONS[kind].r) * (M.charge > 1 ? 1.13 : 1.06);
+                    this._ep[o] = STICK;
+                    this._pu[o] = SEEK;
+                }
             }
-            const core = (h, o) => !h.polar ? 0 : o.a.charge && CORE_ION[o.a.symbol] ? CORE_ION[o.a.symbol] : hetero(o) ? CORE_O : 0;
+            const core = (h, o) => !h.polar ? 0 : o.a.charge && CORE_ION[o.a.symbol] ? CORE_ION[o.a.symbol] : hetero(o) ? (o.a.charge < 0 ? CORE_OMINUS : CORE_O) : 0;
             this._co[o] = Math.max(core(A, B), core(B, A));
             if (A.open && B.open && env.autoBond && env.canPair(A.a, B.a)) {
                 // Todavía pueden enlazarse: se atraen como lo haría ese enlace
@@ -495,7 +517,7 @@ export class Engine {
         const P = this._list, nP = this._nList, rc = this._rc, rc2 = rc * rc, irc2 = 1 / rc2;
         const rn2 = CUTOFF * CUTOFF, irn2 = 1 / rn2;
         const rep = env.repulsion, att = env.attraction;
-        const { _De: DE, _re: RE, _rm: RM, _ep: EP, _so: SO, _co: CO, _ion: ION } = this;
+        const { _De: DE, _re: RE, _rm: RM, _ep: EP, _so: SO, _co: CO, _ion: ION, _pu: PU } = this;
         for (let m = 0; m < nP; m += 2) {
             const a = P[m], b = P[m + 1], i = a * 3, j = b * 3;
             const dx = x[j] - x[i], dy = x[j + 1] - x[i + 1], dz = x[j + 2] - x[i + 2];
@@ -523,6 +545,10 @@ export class Engine {
                     const u = CORE_EV * t6 * t6, G = 12 * u / c;
                     F += G; U += u + G * (c - r);
                 }
+                if (PU[o] > 0 && r < SEEK_R) {
+                    const k = 1 - r / SEEK_R;
+                    F -= 2 * PU[o] * k / SEEK_R; U -= PU[o] * k * k;
+                }
                 const qq = q[a] * q[b];
                 if (qq !== 0 && mol[a] !== mol[b]) {              // corte suave; tope a 120 pm
                     const c = r > 120 ? r : 120, ic = 1 / c, k = far ? irc2 : irn2, R = far ? rc : CUTOFF;
@@ -536,6 +562,11 @@ export class Engine {
             f[j] += gx; f[j + 1] += gy; f[j + 2] += gz;
         }
 
+        for (const a of this.sinkers) {
+            const i = this._at.get(a);
+            if (i === undefined) continue;
+            f[i * 3 + 1] -= SINK; U += SINK * x[i * 3 + 1];
+        }
         this._uSlow = U;
     }
 
@@ -551,7 +582,8 @@ export class Engine {
             const a = i * 3, c = j * 3;
             const dx = x[c] - x[a], dy = x[c + 1] - x[a + 1], dz = x[c + 2] - x[a + 2];
             const r = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-3;
-            if (r > b.ruptureLength && (b.lattice || b.designed || b.ageFs > 150)) b._snap = true;   // se rompe al terminar el paso; uno recién nacido aún se está cerrando
+            // Un ion (OH⁻, SO₄²⁻) no se parte en radicales por un tirón: su enlace regresa solo
+            if (r > b.ruptureLength * (b.atomA.charge || b.atomB.charge ? 1.6 : 1) && (b.lattice || b.designed || b.ageFs > 150)) b._snap = true;   // se rompe al terminar el paso; uno recién nacido aún se está cerrando
             const De = b.deEV * env.bondStrength, e = Math.exp(-b.morseA * (r - b.equilibriumLength));
             const F = 2 * De * b.morseA * (1 - e) * e / r;
             U += De * ((1 - e) ** 2 - 1);

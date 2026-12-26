@@ -621,8 +621,8 @@ function _initTemperatureTab() {
     _wire('modeDidactic',  'click', () => setMode('didactic'));
     _wire('modeRealistic', 'click', () => setMode('realistic'));
     _world.reactions.onReaction = _showReaction;
-    document.getElementById('acidMore')?.addEventListener('click', e => {
-        const shut = document.getElementById('acidWhy').classList.toggle('hidden');
+    for (const k of ['acid', 'solid']) document.getElementById(`${k}More`)?.addEventListener('click', e => {
+        const shut = document.getElementById(`${k}Why`).classList.toggle('hidden');
         e.currentTarget.setAttribute('aria-expanded', String(!shut));
     });
 
@@ -702,7 +702,7 @@ function _updateAcid() {
         if (give === -1.7) h++;                                       // H₃O⁺
         else if (give === 15.7) water++;
         else if (give !== null && give < 9) { weakAcid++; }
-        if (take === 15.7) oh++;                                      // OH⁻
+        if (take === 15.7) { if (!a.solid) oh++; }                                     // OH⁻
         else if (take === 9.25) weakBase++;
     }
     if (!_world.atoms.size) _acidSeen = false;
@@ -715,6 +715,26 @@ function _updateAcid() {
     document.getElementById('acidCount').textContent = `H₃O⁺ ${h} · OH⁻ ${oh}`;
 }
 
+// ── Sólidos que se forman en el agua ────────────────────────────────────
+
+let _solidKey = '';
+function _updateSolid() {
+    const row = document.getElementById('hudSolid'), { solids, free } = _world.reactions.grains;
+    if (!row) return;
+    row.classList.toggle('hidden', !solids.length);
+    const key = JSON.stringify([solids, free, t('solid.ionic')]);
+    if (!solids.length || key === _solidKey) return;
+    _solidKey = key;
+    document.getElementById('solidList').replaceChildren(...solids.map(s => {
+        const one = Object.assign(document.createElement('span'), { className: 'solid-one' }), dot = Object.assign(document.createElement('span'), { className: 'solid-dot' });
+        dot.style.background = s.color;
+        one.append(dot, `${s.name}↓ ×${s.units}`);
+        return one;
+    }));
+    document.getElementById('solidIonic').textContent = `${t('solid.ionic')}: ${solids.map(s => s.ionic).join(' · ')}`;
+    document.getElementById('solidFree').textContent  = free.length ? `${t('solid.spectators')}: ${free.join(', ')}` : '';
+}
+
 function _updateTempReadouts() {
     const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
     const { temperature: T, pressure: P, time } = _world.engine;
@@ -725,6 +745,7 @@ function _updateTempReadouts() {
     row?.classList.toggle('hidden', !ions.length);
     if (ions.length) set('hudIonsValue', `${ions.filter(i => !ions.some(j => j.charge * i.charge < 0 && i.position.distanceTo(j.position) < TOGETHER)).length} / ${ions.length}`);
     _updateAcid();
+    _updateSolid();
     set('hudCeilingTemp',   _wall.ceiling.on ? `${_wall.ceiling.T} K` : '—');
     set('pressureValue',    P > 0 ? `${P >= 100 ? P.toFixed(0) : P.toFixed(1)} atm` : '—');
     const asked = _world.params.fsPerSecond, got = _world.timeRate;

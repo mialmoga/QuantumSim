@@ -929,8 +929,8 @@ button { font-family: inherit; cursor: pointer; }
 #hudAcid[data-is="acid"] #acidWord { color: #ff8a5c; }
 #hudAcid[data-is="base"] #acidWord { color: #6cc4ff; }
 #hudAcid[data-is="even"] #acidWord { color: #7ddc8a; }
-#acidWhy { pointer-events: auto; line-height: 1.45; color: var(--text); white-space: pre-line; }
-#acidWhy p { margin: 2px 0 6px; }
+#acidWhy, .temp-hud__why { pointer-events: auto; line-height: 1.45; color: var(--text); white-space: pre-line; }
+#acidWhy p, .temp-hud__why p { margin: 2px 0 6px; }
 .mol-find {
     width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 9px 10px; font-size: 16px;
     background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: var(--text);
@@ -1966,3 +1966,6 @@ body[data-mode="design"] #temp-hud { display: none; }
 .look-knobs summary { cursor: pointer; padding: 6px 0; }
 .look-knobs h4 { margin: 10px 0 4px; font-size: 13px; }
 .look-knobs h5 { margin: 8px 0 2px; font-size: 11px; font-weight: 600; color: var(--text-dim); }
+
+.solid-dot { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 50%; vertical-align: -1px; border: 1px solid rgba(255,255,255,0.35); }
+.solid-one { margin-right: 10px; font-weight: 700; white-space: nowrap; }

@@ -66,7 +66,7 @@ export function acidity(D) {
     if (D.symbol !== 'O' || D.charge < 0) return null;
     if (D.charge > 0) return HYDRONIUM;
     const rest = mates(D).filter(m => m.symbol !== 'H');
-    return !rest.length ? (mates(D).length === 2 ? WATER : null) : rest.length === 1 ? oxyAcid(rest[0], D) : null;
+    return !rest.length ? (mates(D).length === 2 ? WATER : null) : rest.length === 1 && mates(D).length === 2 ? oxyAcid(rest[0], D) : null;      // sin H no hay qué soltar
 }
 
 /** pKa de lo que quedaría si A recibe un H, o null si no lo recibe */
@@ -116,7 +116,7 @@ export class Acids {
                 give ??= acidity(D);
                 if (give === null) break;
                 const take = basicity(A);
-                if (take === null) continue;
+                if (take === null || (A.stuck && give > 7)) continue;          // ya es parte del sólido: solo un ácido se lo lleva
                 const dG = kT * Math.LN10 * (give - take);
                 const Ea = dG < -0.01 ? EASY : HOP + Math.max(0, dG);
                 if (Math.random() >= 1 - Math.exp(-NU * fs * Math.exp(-Ea / kT))) continue;

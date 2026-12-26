@@ -23,6 +23,7 @@
  *   world.update(dt);
  */
 
+import { isFull } from '../physics/Solubility.js';
 import * as THREE from 'three';
 import { Atom } from './Atom.js';
 import { Bond } from './Bond.js';
@@ -750,12 +751,14 @@ export class World {
     cutBond(bond) { this.removeBond(bond.id); }
 
     /** Metal–halógeno rodeado de agua: el enlace deja de existir y quedan dos iones */
-    ionize(bond) {
-        const { atomA: a, atomB: b } = bond;
-        this.removeBond(bond.id);
-        const q = IONS[a.symbol]?.q ?? -IONS[b.symbol].q;        // el metal cede; lo demás (Cl, OH) recibe
-        a.setIon(q);
-        b.setIon(-q);
+    ionize(metal) {
+        const bonds = [...metal.bonds];                          // el metal cede uno por enlace; lo demás (Cl, OH) recibe
+        for (const b of bonds) {
+            const x = b.atomA === metal ? b.atomB : b.atomA;
+            this.removeBond(b.id);
+            x.setIon(x.charge - 1);
+        }
+        metal.setIon(bonds.length);
         this.engine.dirty = this.engine.quiet = true;
         this._sizeOf = -1;
     }
@@ -796,7 +799,7 @@ export class World {
 
     /** Lugares libres de `a` para unirse a `b`. S y P abren más con O y halógenos */
     freeValence(a, b) {
-        if (a.charge) return 0;
+        if (a.charge || isFull(a)) return 0;
         let max = a.maxBonds;
         if (/^(F|Cl|Br|I)$/.test(a.symbol)) max = 1;
         else if (a.symbol === 'S') max = /^(O|F)$/.test(b.symbol) && ![...a.bonds].some(k => k.order > 1 && (k.atomA.symbol === 'C' || k.atomB.symbol === 'C')) ? 6 : 2;

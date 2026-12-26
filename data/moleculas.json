@@ -6225,5 +6225,1075 @@
         "order": 2
       }
     ]
+  },
+  {
+    "name": "Nitrato de Plata",
+    "name_en": "Silver Nitrate",
+    "formula": "AgNO₃",
+    "icon": "🪞",
+    "atoms": [
+      {
+        "element": "N",
+        "position": [
+          -49.5,
+          -37.9,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          76.5,
+          -37.9,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -112.5,
+          71.3,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -112.5,
+          -147.0,
+          0.0
+        ]
+      },
+      {
+        "element": "Ag",
+        "position": [
+          198.1,
+          151.5,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 2
+      },
+      {
+        "from": 1,
+        "to": 4,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Nitrato de Sodio",
+    "name_en": "Sodium Nitrate",
+    "formula": "NaNO₃",
+    "icon": "🧂",
+    "atoms": [
+      {
+        "element": "N",
+        "position": [
+          -49.8,
+          -38.4,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          76.2,
+          -38.4,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -112.8,
+          70.7,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -112.8,
+          -147.5,
+          0.0
+        ]
+      },
+      {
+        "element": "Na",
+        "position": [
+          199.4,
+          153.5,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 2
+      },
+      {
+        "from": 1,
+        "to": 4,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Nitrato de Potasio",
+    "name_en": "Potassium Nitrate",
+    "formula": "KNO₃",
+    "icon": "🎆",
+    "atoms": [
+      {
+        "element": "N",
+        "position": [
+          -53.8,
+          -44.6,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          72.2,
+          -44.6,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -116.8,
+          64.5,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -116.8,
+          -153.7,
+          0.0
+        ]
+      },
+      {
+        "element": "K",
+        "position": [
+          215.3,
+          178.4,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 2
+      },
+      {
+        "from": 1,
+        "to": 4,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Nitrato de Plomo",
+    "name_en": "Lead Nitrate",
+    "formula": "Pb(NO₃)₂",
+    "icon": "⚠️",
+    "atoms": [
+      {
+        "element": "Pb",
+        "position": [
+          0.0,
+          -91.6,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          235.0,
+          -91.6,
+          0.0
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          310.0,
+          9.4,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          435.0,
+          9.4,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          248.0,
+          118.4,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -235.0,
+          -91.6,
+          0.0
+        ]
+      },
+      {
+        "element": "N",
+        "position": [
+          -310.0,
+          9.4,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -435.0,
+          9.4,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -248.0,
+          118.4,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "order": 2
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "order": 1
+      },
+      {
+        "from": 6,
+        "to": 7,
+        "order": 2
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "order": 2
+      }
+    ]
+  },
+  {
+    "name": "Cloruro de Calcio",
+    "name_en": "Calcium Chloride",
+    "formula": "CaCl₂",
+    "icon": "❄️",
+    "atoms": [
+      {
+        "element": "Ca",
+        "position": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          250.0,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          -250.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Cloruro de Bario",
+    "name_en": "Barium Chloride",
+    "formula": "BaCl₂",
+    "icon": "⚗️",
+    "atoms": [
+      {
+        "element": "Ba",
+        "position": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          268.0,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          -268.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Cloruro de Magnesio",
+    "name_en": "Magnesium Chloride",
+    "formula": "MgCl₂",
+    "icon": "🧂",
+    "atoms": [
+      {
+        "element": "Mg",
+        "position": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          218.0,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          -218.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Cloruro de Hierro",
+    "name_en": "Iron(III) Chloride",
+    "formula": "FeCl₃",
+    "icon": "🟤",
+    "atoms": [
+      {
+        "element": "Fe",
+        "position": [
+          0.0,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          214.0,
+          -0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          -107.0,
+          185.3,
+          0.0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          -107.0,
+          -185.3,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Sulfato de Cobre",
+    "name_en": "Copper Sulfate",
+    "formula": "CuSO₄",
+    "icon": "🔵",
+    "atoms": [
+      {
+        "element": "S",
+        "position": [
+          -39.1,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          46.9,
+          86.0,
+          86.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          46.9,
+          -86.0,
+          -86.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -125.1,
+          86.0,
+          -86.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -125.1,
+          -86.0,
+          86.0
+        ]
+      },
+      {
+        "element": "Cu",
+        "position": [
+          195.5,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 2
+      },
+      {
+        "from": 1,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 5,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Sulfato de Sodio",
+    "name_en": "Sodium Sulfate",
+    "formula": "Na₂SO₄",
+    "icon": "🧂",
+    "atoms": [
+      {
+        "element": "S",
+        "position": [
+          -62.2,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          23.8,
+          86.0,
+          86.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          23.8,
+          -86.0,
+          -86.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -148.2,
+          86.0,
+          -86.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -148.2,
+          -86.0,
+          86.0
+        ]
+      },
+      {
+        "element": "Na",
+        "position": [
+          155.5,
+          217.7,
+          217.7
+        ]
+      },
+      {
+        "element": "Na",
+        "position": [
+          155.5,
+          -217.7,
+          -217.7
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 2
+      },
+      {
+        "from": 1,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 6,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Sulfato de Magnesio",
+    "name_en": "Magnesium Sulfate",
+    "formula": "MgSO₄",
+    "icon": "🛁",
+    "atoms": [
+      {
+        "element": "S",
+        "position": [
+          -40.8,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          45.2,
+          86.0,
+          86.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          45.2,
+          -86.0,
+          -86.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -126.8,
+          86.0,
+          -86.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -126.8,
+          -86.0,
+          86.0
+        ]
+      },
+      {
+        "element": "Mg",
+        "position": [
+          204.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 2
+      },
+      {
+        "from": 1,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 5,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Carbonato de Sodio",
+    "name_en": "Sodium Carbonate",
+    "formula": "Na₂CO₃",
+    "icon": "🧺",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -29.8,
+          51.7,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          100.2,
+          51.7,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -94.8,
+          164.3,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -94.8,
+          -60.9,
+          0.0
+        ]
+      },
+      {
+        "element": "Na",
+        "position": [
+          328.2,
+          51.7,
+          0.0
+        ]
+      },
+      {
+        "element": "Na",
+        "position": [
+          -208.8,
+          -258.4,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Cloruro de Plata",
+    "name_en": "Silver Chloride",
+    "formula": "AgCl",
+    "icon": "📷",
+    "atoms": [
+      {
+        "element": "Ag",
+        "position": [
+          -114.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "Cl",
+        "position": [
+          114.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Carbonato de Calcio",
+    "name_en": "Calcium Carbonate",
+    "formula": "CaCO₃",
+    "icon": "🐚",
+    "atoms": [
+      {
+        "element": "C",
+        "position": [
+          -27.1,
+          47.0,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          102.9,
+          47.0,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -92.1,
+          159.6,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -92.1,
+          -65.6,
+          0.0
+        ]
+      },
+      {
+        "element": "Ca",
+        "position": [
+          108.5,
+          -187.9,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 1
+      },
+      {
+        "from": 1,
+        "to": 4,
+        "order": 1
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "name": "Sulfato de Bario",
+    "name_en": "Barium Sulfate",
+    "formula": "BaSO₄",
+    "icon": "🩻",
+    "atoms": [
+      {
+        "element": "S",
+        "position": [
+          -53.6,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          32.5,
+          86.0,
+          86.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          32.5,
+          -86.0,
+          -86.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -139.6,
+          86.0,
+          -86.0
+        ]
+      },
+      {
+        "element": "O",
+        "position": [
+          -139.6,
+          -86.0,
+          86.0
+        ]
+      },
+      {
+        "element": "Ba",
+        "position": [
+          267.9,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "from": 0,
+        "to": 1,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "order": 1
+      },
+      {
+        "from": 0,
+        "to": 3,
+        "order": 2
+      },
+      {
+        "from": 0,
+        "to": 4,
+        "order": 2
+      },
+      {
+        "from": 1,
+        "to": 5,
+        "order": 1
+      },
+      {
+        "from": 2,
+        "to": 5,
+        "order": 1
+      }
+    ]
   }
 ]

@@ -160,7 +160,8 @@ function _connectWater(clear) {
         document.getElementById('addPanel')?.classList.add('hidden');
     });
     run('saltWater', () => { clear(); setSlider('timeSpeedSlider', 3.7); /* 5 ps/s: a 100 fs/s tardaría media hora */ return saltWater(_world, _qr, _factory, _crystals, WATERS); });
-    for (const [id, mix] of [['acidWater', { HCl: 4 }], ['baseWater', { NaOH: 4 }], ['weakWater', { 'CH₃COOH': 3 }], ['acidBase', { HCl: 3, NaOH: 3 }]])
+    for (const [id, mix] of [['acidWater', { HCl: 4 }], ['baseWater', { NaOH: 4 }], ['weakWater', { 'CH₃COOH': 3 }], ['acidBase', { HCl: 3, NaOH: 3 }],
+        ['solidAgCl', { 'AgNO₃': 4, NaCl: 4 }], ['solidPbI2', { 'Pb(NO₃)₂': 3, KI: 6 }], ['solidCuOH', { 'CuSO₄': 3, NaOH: 6 }], ['solidCaCO3', { 'CaCl₂': 4, 'Na₂CO₃': 4 }]])
         run(id, () => { clear(); setSlider('timeSpeedSlider', 3.7); return dissolve(_world, _qr, _factory, mix, WATERS); });
     run('addWater',  () => {
         if (_world.atoms.size > MAX_ATOMS) throw new Error(t('equation.too_many').replace('{x}', MAX_ATOMS));
