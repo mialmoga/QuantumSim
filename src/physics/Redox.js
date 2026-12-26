@@ -32,7 +32,7 @@ export const PAIRS = {
 };
 
 /** Red de cada metal: capas cuadradas alternadas (fcc y bcc por su cara 100) o hexagonales */
-const NET = { Fe: { d: 286.7, h: 143.3 }, Cu: { d: 255.6, h: 180.7 }, Ag: { d: 288.9, h: 204.3 }, Au: { d: 288.4, h: 203.9 }, Zn: { d: 266.5, h: 247.3, hex: true } };
+export const NET = { Fe: { d: 286.7, h: 143.3 }, Cu: { d: 255.6, h: 180.7 }, Ag: { d: 288.9, h: 204.3 }, Au: { d: 288.4, h: 203.9 }, Zn: { d: 266.5, h: 247.3, hex: true } };
 export const SIDE = 4, LAYERS = { Fe: 3, Cu: 2, Ag: 2, Au: 2, Zn: 2 };
 export const LOOK = { Fe: '#9aa0a8', Cu: '#e08a58', Ag: '#e6ebf2', Au: '#f0c23c', Zn: '#a9b8c9' };
 

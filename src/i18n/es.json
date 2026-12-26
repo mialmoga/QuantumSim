@@ -119,6 +119,8 @@
     "cpk_colors_hint": "Estándar internacional de colores",
     "show_bonds": "Mostrar enlaces",
     "show_bonds_hint": "Oculta cilindros y electrones de enlace",
+    "show_hbonds": "Puentes de hidrógeno",
+    "show_hbonds_hint": "Línea punteada: es una atracción entre moléculas, no un enlace. Más marcada = más fuerte",
     "mode_section": "Modo de Física",
     "strict_bonding": "Afinidad Estricta",
     "strict_bonding_hint": "H, F, Cl, Br, I respetan su valencia máxima",

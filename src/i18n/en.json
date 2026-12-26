@@ -119,6 +119,8 @@
     "cpk_colors_hint": "International color standard",
     "show_bonds": "Show bonds",
     "show_bonds_hint": "Hides bond cylinders and electrons",
+    "show_hbonds": "Hydrogen bonds",
+    "show_hbonds_hint": "Dotted line: an attraction between molecules, not a true bond. Brighter = stronger",
     "mode_section": "Physics Mode",
     "strict_bonding": "Strict Bonding",
     "strict_bonding_hint": "H, F, Cl, Br, I respect their maximum valence",

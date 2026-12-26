@@ -39,6 +39,8 @@ import { BondCloudView }              from './src/renderer/BondCloudView.js';
 import { SurfaceView }                from './src/renderer/SurfaceView.js';
 import { ChargeMarks }                from './src/renderer/ChargeMarks.js';
 import { ElectronView }               from './src/renderer/ElectronView.js';
+import { MetalView }                  from './src/renderer/MetalView.js';
+import { HBondView }                  from './src/renderer/HBondView.js';
 import { GestureIntegration }         from './src/input/GestureIntegration.js';
 import * as THREE                     from 'three';
 
@@ -961,6 +963,10 @@ async function init() {
         const markBoxes = ['acidMarks', 'solidMarks'].map(id => document.getElementById(id)).filter(Boolean);
         for (const box of markBoxes) box.addEventListener('change', () => { marks.enabled = box.checked; for (const b of markBoxes) b.checked = box.checked; });
         const electrons = new ElectronView(qr.scene);
+        const metals = new MetalView({ scene: qr.scene, world, camera: qr.camera });
+        const hbonds = new HBondView({ scene: qr.scene, world });
+        const hbondBox = document.getElementById('hbondsToggle');
+        if (hbondBox) { hbondBox.checked = hbonds.enabled; hbondBox.addEventListener('change', () => hbonds.setEnabled(hbondBox.checked)); }
         document.addEventListener('electrons', e => electrons.add(e.detail));
         const grains = world.reactions.grains;
         let grainsAt = 0;
@@ -1240,9 +1246,11 @@ async function init() {
             // ── LOD por proximidad de cámara — sin click ───────────────────
             const camPos  = qr.camera.position;
             const nearby  = world.getAtomsInRadius(camPos, pool.activeRadius)
-                .filter(n => !surfaces.covers(n.atom));   // esos ya se ven como superficie
+                .filter(n => !surfaces.covers(n.atom) && !metals.covers(n.atom));   // esos ya se ven como superficie
             pool.tick(nearby, elapsed, dt).catch(err => DevConsole.warn('Pool: ' + err.message));
             surfaces.tick(dt, _clouds.active);
+            metals.tick(dt, qr.renderer.domElement.height, _clouds.active);
+            hbonds.tick(dt, qr.renderer.domElement.height, _clouds.active);
             marks.tick();
             electrons.tick(dt, qr.renderer.domElement.height);
             // En pausa, o si mueve otro (alumno en un salón), nadie más revisa qué se hizo sólido

@@ -349,6 +349,8 @@ export class Bond {
 
     updateMesh() {
         if (!this.mesh || this.broken) return;
+        // El metal y los puentes de hidrógeno se dibujan aparte: MetalView.js y HBondView.js
+        if (this.type === 'metallic' || (this.type === 'vdw' && (this.atomA.symbol === 'H' || this.atomB.symbol === 'H'))) { this.mesh.visible = false; return; }
 
         const posA = this.atomA.position;
         const posB = this.atomB.position;
