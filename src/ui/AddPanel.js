@@ -17,11 +17,12 @@ import { initRedoxCard } from './RedoxCard.js';
 import * as THREE from 'three';
 import { MoleculeFactory }  from '../structures/MoleculeFactory.js';
 import { CrystalFactory }   from '../structures/CrystalFactory.js';
-import { addWater, saltWater, dissolve, catalysis, redox, battery, still, syringe, filter, rinse, setSlider, setCheck, setBox, frame } from '../structures/Stage.js';
+import { addWater, saltWater, dissolve, catalysis, redox, battery, still, syringe, filter, rinse, jars, setSlider, setCheck, setBox, frame } from '../structures/Stage.js';
 import { SnowflakeFactory }  from '../structures/SnowflakeFactory.js';
 import { initStillCard }     from './StillCard.js';
 import { initSyringeCard }   from './SyringeCard.js';
 import { initFilterCard }    from './FilterCard.js';
+import { initJarsCard }      from './JarsCard.js';
 import { t, getLanguage }    from '../data/i18n.js';
 
 let _world    = null;
@@ -224,6 +225,14 @@ function _connectWater(clear) {
         return filter(_world, _qr, _factory);
     });
     initFilterCard(_world, () => rinse(_world, _factory));
+    run('twoJars', () => {
+        clear();
+        _world.params.recipe = 'jars';
+        setSlider('timeSpeedSlider', 3.7);
+        document.getElementById('modeRealistic')?.click();
+        return jars(_world, _qr, _factory);
+    });
+    initJarsCard(_world);
     run('addWater',  () => {
         if (_world.atoms.size > MAX_ATOMS) throw new Error(t('equation.too_many').replace('{x}', MAX_ATOMS));
         return addWater(_world, _qr, _factory, WATERS);

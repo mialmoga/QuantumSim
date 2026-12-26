@@ -34,7 +34,7 @@ export function tickSyringeCard() {
     if (!row) return;
     row.classList.toggle('hidden', !air);
     if (!air) { if (_key) { _key = ''; _notes = []; _draw(); hudSays(''); } return; }
-    const first = _world.atoms.keys().next().value;
+    const first = _world.atoms.values().next().value;
     const now = _world.engine.time;
     if (first !== _first || now < _time) { _first = first; _notes = []; _draw(); if (!_world.mirror) _world.engine.pressure = 0; }          // otra escena, otra hoja
     _time = now;

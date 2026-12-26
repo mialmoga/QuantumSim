@@ -772,6 +772,7 @@ export class Engine {
             }
             if (vessel?.parts) U += this._glass(i, vessel.parts);
             if (vessel?.tube)  U += this._barrel(i, vessel.tube);
+            if (vessel?.jars)  U += this._barrel(i, vessel.jars[x[k] < 0 ? 0 : 1]);
             if (vessel?.sieve) U += this._mesh(i, vessel.sieve);
             if (sphere) {
                 const dx = x[k], dy = x[k + 1] - sphere.y, dz = x[k + 2], R = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
@@ -803,7 +804,7 @@ export class Engine {
 
     /** Tubo parado con émbolo (Syringe.js): pared redonda, fondo y tapa a la altura h */
     _barrel(i, tube) {
-        const { x, r } = this, k = i * 3, X = x[k], Y = x[k + 1] - tube.floor, Z = x[k + 2], R = Math.sqrt(X * X + Z * Z) || 1;
+        const { x, r } = this, k = i * 3, X = x[k] - (tube.x ?? 0), Y = x[k + 1] - tube.floor, Z = x[k + 2], R = Math.sqrt(X * X + Z * Z) || 1;
         let d, U = 0;
         if ((d = R + r[i] - tube.R) > 0) U += this._wall(i, d, -X / R, 0, -Z / R, null, 1);
         if ((d = r[i] - Y) > 0)          U += this._wall(i, d, 0, 1, 0, null, 1);

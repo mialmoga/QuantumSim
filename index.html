@@ -509,6 +509,7 @@
         <button class="btn btn--panel" id="stillWater">⚗️ <span data-i18n="still.name">Destilación</span></button>
         <button class="btn btn--panel" id="syringeAir">💉 <span data-i18n="air.name">Jeringa con aire</span></button>
         <button class="btn btn--panel" id="filterMud">☕ <span data-i18n="filter.name">Filtro</span></button>
+        <button class="btn btn--panel" id="twoJars">🫙 <span data-i18n="jars.name">Dos frascos</span></button>
     </div>
     <div class="seg-ctrl seg-ctrl--3" class="mb-md">
         <button class="seg-btn seg-btn--active" id="showMolecules">⚗️ <span data-i18n="add.molecules">Moléculas</span></button>
@@ -665,6 +666,13 @@
         <div class="rx-half" id="filterSolid"></div>
         <button id="filterRinse">💧 <span data-i18n="filter.rinse">Enjuagar con agua limpia</span></button>
         <div id="filterWhy" class="hidden temp-hud__why"><p data-i18n="filter.why">La malla es hipotética.</p></div>
+    </div>
+    <div class="temp-hud__acid hidden" id="hudJars">
+        <button id="jarMore" aria-expanded="false"><span class="solid-one" data-i18n="jars.name">Dos frascos</span><i>ⓘ</i></button>
+        <label class="still-heat"><span data-i18n="still.heat">Calor</span> <input type="range" id="jarHeat" min="300" max="750" value="620"><span id="jarWant"></span></label>
+        <div class="seg-ctrl cat-seg"><button class="seg-btn" id="jarLid0"></button><button class="seg-btn" id="jarLid1"></button></div>
+        <table id="jarTable"><tr><th data-i18n="jars.liquid">Líquidas</th><td id="jarLiquid0"></td><td id="jarLiquid1"></td></tr><tr><th data-i18n="jars.vapor">De vapor</th><td id="jarVapor0"></td><td id="jarVapor1"></td></tr><tr><th data-i18n="jars.out">Salieron</th><td id="jarOut0"></td><td id="jarOut1"></td></tr><tr><th data-i18n="jars.back">Regresaron</th><td id="jarBack0"></td><td id="jarBack1"></td></tr><tr><th data-i18n="jars.gone">Se fueron</th><td id="jarGone0"></td><td id="jarGone1"></td></tr></table>
+        <div id="jarWhy" class="hidden temp-hud__why"><p data-i18n="jars.why">Los frascos son hipotéticos.</p></div>
     </div>
     <div class="temp-hud__row" id="hudMode"><span class="temp-hud__label">🎓 <span data-i18n="reactions.hud">Barreras al 30%</span></span></div>
     </div>

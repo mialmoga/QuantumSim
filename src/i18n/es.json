@@ -354,6 +354,17 @@
     "solid": "Sólido que se quedó: {n} de {m}",
     "why": "Pasa lo que cabe. El sólido son granitos de cloruro de plata, AgCl. La sal disuelta es nitrato de sodio: sus iones van sueltos, son casi tan chicos como un agua y se cuelan con ella.\nUn poco de agua siempre se queda mojando el sólido, y ahí se queda también algo de la sal. Al enjuagar, el agua limpia se lleva la que anda nadando. La que ya se pegó a la superficie del sólido casi no se suelta, y en un laboratorio también pasa.\nLa malla es hipotética: no tiene átomos.\nExagerado: los hoyitos de un filtro de café son miles de veces más grandes, y los granitos que detiene también. La gravedad está aumentadísima, porque a este tamaño el agua no cae: se queda pegada."
   },
+  "jars": {
+    "name": "Dos frascos",
+    "open": "Sin tapa",
+    "closed": "Con tapa",
+    "liquid": "Líquidas",
+    "vapor": "De vapor",
+    "out": "Salieron",
+    "back": "Regresaron",
+    "gone": "Se fueron",
+    "why": "Toca «Sin tapa» o «Con tapa» para poner o quitar la de cada frasco.\nDe la superficie siempre se sueltan aguas. Sin tapa se van. Con tapa chocan y regresan, hasta que salen más o menos tantas como regresan: eso es el equilibrio. Parece quieto, pero nunca para.\nExagerado: aquí hace muchísimo calor para que pase en segundos; en un charco es igual, pero lento. También la gravedad está aumentada.\nLos frascos son hipotéticos, sin átomos, y lo que sale del borde se borra, como si se lo llevara el aire."
+  },
   "rx": {
     "scene_cell": "Pila",
     "anode": "Zinc · ánodo (−)",

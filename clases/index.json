@@ -54,6 +54,12 @@
   "scenes": 5
  },
  {
+  "id": "frascos01",
+  "file": "frascos.qsim",
+  "title": "¿Por qué se seca un charco y una botella cerrada no?",
+  "scenes": 5
+ },
+ {
   "id": "filtro01",
   "file": "filtro.qsim",
   "title": "¿Qué detiene un filtro y qué no?",

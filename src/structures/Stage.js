@@ -15,6 +15,7 @@ import { CELL }    from '../physics/Cell.js';
 import { STILL }   from '../physics/Still.js';
 import { AIR }     from '../physics/Syringe.js';
 import { SIEVE }   from '../physics/Filter.js';
+import { JARS }    from '../physics/Jars.js';
 
 const WATER_A3 = 30;       // Å³ por molécula de agua líquida
 const ROOM     = 1.35;     // aire de más para que se puedan mover
@@ -271,4 +272,31 @@ export async function rinse(world, factory) {
         taken.push(p); i++;
     }
     return true;
+}
+
+/** Dos frascos con la misma agua; el izquierdo sin tapa */
+export async function jars(world, qr, factory) {
+    const water = factory.getList().find(m => m.formula === 'H₂O');
+    setCheck('boxToggle', false);
+    Object.assign(world.params, { jarT: JARS.start, lidLeft: false, lidRight: true });
+    for (const s of [-1, 1]) {
+        const taken = [];
+        for (let gap = 310, k = 0; taken.length < JARS.waters; k++) {
+            if (k > 3000) { k = 0; gap -= 10; }
+            const p = new THREE.Vector3((Math.random() * 2 - 1) * JARS.R, JARS.floor + 190 + Math.random() * 750, (Math.random() * 2 - 1) * JARS.R);
+            if (Math.hypot(p.x, p.z) > JARS.R - 180 || taken.some(q => q.distanceTo(p) < gap)) continue;
+            taken.push(p.clone());
+            p.x += s * JARS.x;
+            const { atoms } = await factory.create(water.index, p), q = new THREE.Quaternion().random();
+            for (const a of atoms) a.position.sub(p).applyQuaternion(q).add(p);
+        }
+    }
+    world.relax(300);
+    const { camera, controls, scene } = qr, d = Math.max(3900 * (camera.aspect < 1 ? 1 : 1.12), 3500 / camera.aspect) / 2 / Math.tan(camera.fov * Math.PI / 360);
+    controls.maxDistance = Math.max(controls.maxDistance, d);
+    controls.target.set(0, JARS.floor + JARS.high / 2 + (camera.aspect < 1 ? 350 : 0), 0);
+    camera.position.set(0, controls.target.y + d * 0.16, d);
+    if (scene.fog) scene.fog.density = Math.min(0.00028, 0.55 / d);
+    controls.update();
+    return JARS.waters * 2;
 }

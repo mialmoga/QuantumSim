@@ -32,6 +32,7 @@ import { CELL } from '../physics/Cell.js';
 import { STILL, stillOn, vessel } from '../physics/Still.js';
 import { AIR, tube, area }        from '../physics/Syringe.js';
 import { SIEVE, filterVessel }    from '../physics/Filter.js';
+import { JARS, jarsOn, jarVessel } from '../physics/Jars.js';
 import { ElementLoader } from '../data/ElementLoader.js';
 import { Engine, IONS }  from '../physics/Engine.js';
 import { bondData }      from '../physics/BondData.js';
@@ -172,6 +173,7 @@ export class World {
             recipe:           '',         // escena de catalizador en curso (Catalyst.js)
             bridge:           true,       // puente salino de la pila (Cell.js)
             sieve: 1,                      // hoyos del filtro (Filter.js): 0 chicos, 1 medianos, 2 grandes
+            jarT: JARS.start, lidLeft: false, lidRight: true,                  // frascos (Jars.js)
             airT: AIR.start, airTo: AIR.high, airNow: AIR.high,                // jeringa (Syringe.js): K, a dónde va el émbolo, dónde está
             stillT:           STILL.start, // calor de la destilación (Still.js)
             reactionMode:     'didactic', // 'didactic' baja las barreras a 30% | 'realistic'
@@ -641,6 +643,9 @@ export class World {
         }
         if (p.recipe === 'filter') Object.assign(env, {
             vessel: filterVessel(p.sieve), gravity: SIEVE.gravity, box: null, floor: null, ceiling: null, sphere: null,
+        });
+        if (p.recipe === 'jars') Object.assign(env, {
+            vessel: jarVessel(jarsOn(this) ?? { T: p.jarT }), gravity: JARS.gravity, bathT: p.jarT, box: null, floor: null, ceiling: null, sphere: null,
         });
         if (p.recipe === 'syringe') Object.assign(env, {
             vessel: { tube: tube(p) }, gravity: 0, drag: 0, bathT: p.airT, bathTau: AIR.cooling, startT: p.airT,

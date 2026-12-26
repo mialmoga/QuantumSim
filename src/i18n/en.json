@@ -354,6 +354,17 @@
     "solid": "Solid that stayed: {n} of {m}",
     "why": "What fits gets through. The solid is tiny grains of silver chloride, AgCl. The dissolved salt is sodium nitrate: its ions are loose, almost as small as a water, and slip through with it.\nA little water always stays wetting the solid, and some of the salt stays with it. Rinsing carries off the part still swimming. What has stuck to the surface of the solid barely comes loose, and that happens in real labs too.\nThe mesh is hypothetical: it has no atoms.\nExaggerated: holes in a coffee filter are thousands of times bigger, and so are the grains it stops. Gravity is hugely increased, because at this size water does not fall: it clings."
   },
+  "jars": {
+    "name": "Two jars",
+    "open": "No lid",
+    "closed": "Lid on",
+    "liquid": "Liquid",
+    "vapor": "Vapor",
+    "out": "Left",
+    "back": "Came back",
+    "gone": "Gone",
+    "why": "Tap “No lid” or “Lid on” to put on or take off each lid.\nWaters are always breaking loose from the surface. With no lid they leave. With a lid they bounce and come back, until about as many leave as return: that is equilibrium. It looks still, but it never stops.\nExaggerated: it is very hot here so it happens in seconds; a puddle does the same, only slowly. Gravity is increased too.\nThe jars are hypothetical, with no atoms, and whatever passes the rim is erased, as if the air took it away."
+  },
   "rx": {
     "scene_cell": "Battery",
     "anode": "Zinc · anode (−)",
