@@ -479,6 +479,7 @@
     "bad_file": "That file is not an appearance or a ShaderLab shader"
   },
   "class": {
+    "guide": "Teacher's guide (in Spanish)",
     "ready": "Ready-made classes",
     "cant_ready": "Could not open it. Check your connection",
     "tab": "Class",

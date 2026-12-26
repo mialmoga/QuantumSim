@@ -119,9 +119,9 @@ export class MetalView {
             if (b.type !== 'metallic' || b.broken || b.targetProgress <= 0) continue;   // congelado no avanza su progreso, pero cuenta
             join(b.atomA, b.atomB);
         }
-        // Las piezas de Redox.js van sin enlaces: vecinos son los que se tocan. No se usa a.slab:
+        // Las piezas de Redox.js y las placas de Catalyst.js van sin enlaces: vecinos son los que se tocan. No se usa a.slab:
         // un alumno en el salón no corre las reacciones y no lo tiene
-        const slab = [...w.atoms.values()].filter(a => a.frozen && NET[a.symbol] && !a.bonds.size && !a.charge);
+        const slab = [...w.atoms.values()].filter(a => a.frozen && (NET[a.symbol] || a.symbol === 'Pt' || a.symbol === 'Ni') && !a.bonds.size && !a.charge);
         for (let i = 0; i < slab.length; i++) for (let j = i + 1; j < slab.length; j++)
             if (slab[i].position.distanceTo(slab[j].position) < (slab[i].radius + slab[j].radius) * 1.2) join(slab[i], slab[j]);
         const color = new Map();

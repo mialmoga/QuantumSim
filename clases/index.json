@@ -1,5 +1,11 @@
 [
  {
+  "id": "atomosyelem01",
+  "file": "atomos-y-elementos.qsim",
+  "title": "Átomos y elementos",
+  "scenes": 5
+ },
+ {
   "id": "tresenlaces01",
   "file": "tres-enlaces.qsim",
   "title": "Los tres enlaces",
@@ -34,5 +40,17 @@
   "file": "precipitados.qsim",
   "title": "Precipitados",
   "scenes": 6
+ },
+ {
+  "id": "reacciones01",
+  "file": "reacciones-y-catalizadores.qsim",
+  "title": "Reacciones y catalizadores",
+  "scenes": 6
+ },
+ {
+  "id": "oxidoypila01",
+  "file": "oxido-y-pila.qsim",
+  "title": "Óxido y pila",
+  "scenes": 5
  }
 ]
