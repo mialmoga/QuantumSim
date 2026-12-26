@@ -432,7 +432,7 @@ export class QuantumRenderer {
             if (this._darkshellMesh?.material?.uniforms?.uCameraPos) {
                 this._darkshellMesh.material.uniforms.uCameraPos.value.copy(this.camera.position);
             }
-        }
+        } else if (target === 'quantum' || isNuclear) this._nucleusBuilder.jiggle(dt);       // aún son puntos
 
         if (prev !== target) {
             console.log(`[QR] ${this.currentSymbol} LOD: ${prev} → ${target} (${distWU.toFixed(0)} wu)`);

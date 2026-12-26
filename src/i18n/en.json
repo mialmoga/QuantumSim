@@ -860,6 +860,7 @@
     "woods": "Finite-range potential (Woods–Saxon)",
     "shells": "Shell model (magic numbers)",
     "drop": "Liquid drop (surface tension)",
+    "nerve_note": "They tremble because a nucleon never stays still, not even at absolute zero. Here it is hugely slowed down, and a real one has no fixed place.",
     "thomson_note": "Nucleons repel each other and spread as evenly as possible over a sphere.",
     "woods_note": "Attractive at medium range, repulsive very close in — the qualitative shape of the residual strong force.",
     "shells_note": "Protons and neutrons fill shells separately. At 2, 8, 20, 28, 50, 82 or 126 a shell closes and the nucleus is more stable.",

@@ -334,6 +334,7 @@ function neutronPositions(nCount, Z, protonPos, R, deformType) {
 export const PACKINGS = ['thomson', 'woods', 'shells', 'drop'];
 const MAGIC  = [2, 8, 20, 28, 50, 82, 126, 184];
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+const NERVE  = 0.07;                                   // temblor, en espacios entre vecinos
 
 let _packing = 'thomson';
 try { _packing = JSON.parse(localStorage.getItem('qcs_nuclear_tuner') ?? '{}').packing ?? _packing; } catch { /* sin almacenamiento */ }
@@ -475,6 +476,7 @@ export class NucleusBuilder {
         // Calcular posiciones con geometría honesta
         this._packing = _packing;
         [this._protonPos, this._neutronPos] = nucleonPositions(_packing, z, nCount, R, deformType);
+        this._allNucleonVec4 = null;
 
         // Crear Points para LOD normal
         const pMesh = this._mkPointsFromPositions(this._protonPos,  0xff3344, 0, size);
@@ -602,12 +604,51 @@ export class NucleusBuilder {
         if (m.t === 1) this._morph = null;
     }
 
-    /** Pasa los nucleones al shader (64 lugares). @returns {number} total */
-    _fillNucleons(slots) {
-        this._allNucleonVec4 = [
+    /**
+     * Los nucleones nunca se quedan quietos, ni en el cero absoluto: tiemblan alrededor de su
+     * lugar, cada uno a su ritmo. Los lugares siguen en _allNucleonVec4; aquí solo sale lo que
+     * se dibuja. Durante un decaimiento se calman, porque DecayView los mueve por su cuenta.
+     */
+    jiggle(dt) {
+        this._allNucleonVec4 ??= this._homes();
+        const all = this._allNucleonVec4, n = all.length, out = this._shown ??= [];
+        while (out.length < n) out.push(new THREE.Vector4());
+        out.length = n;
+        this._nerve = Math.max(0, Math.min(1, (this._nerve ?? 1) + (this.hot ? -5 : 1.5) * dt));
+        const R = this._lastR, amp = n < 2 ? 0 : NERVE * this._nerve * 1.65 * R / Math.cbrt(n), t = this._clock = (this._clock ?? 0) + dt;
+        let cx = 0, cy = 0, cz = 0;
+        for (let i = 0; i < n; i++) {
+            const v = all[i], w = 7 + 4 * ((i * 0.618034) % 1), p = i * 2.4;
+            const a = amp * (0.75 + 0.45 * Math.min(1, Math.hypot(v.x, v.y, v.z) / R));      // afuera, más sueltos
+            const x = a * (Math.sin(t * w + p) + 0.6 * Math.sin(t * w * 1.73 + p * 1.9));
+            const y = a * (Math.sin(t * w * 1.13 + p * 1.3 + 1) + 0.6 * Math.sin(t * w * 1.91 + p * 0.7));
+            const z = a * (Math.sin(t * w * 0.87 + p * 0.6 + 2) + 0.6 * Math.sin(t * w * 1.57 + p * 2.3));
+            out[i].set(v.x + x, v.y + y, v.z + z, v.w);
+            cx += x; cy += y; cz += z;
+        }
+        for (const v of out) { v.x -= cx / n; v.y -= cy / n; v.z -= cz / n; }                 // el núcleo no camina
+        // Los puntos van en el mismo orden: protones y luego neutrones
+        const [P, N] = [this._protonPos.length, this._neutronPos.length];
+        if (P + N === n) this._dots?.forEach((d, k) => {
+            const attr = d.geometry?.attributes.position;
+            if (!attr) return;
+            for (let i = 0; i < attr.count; i++) { const v = out[(k ? P : 0) + i]; attr.setXYZ(i, v.x, v.y, v.z); }
+            attr.needsUpdate = true;
+        });
+        return out;
+    }
+
+    /** El lugar de cada nucleón: protones (w = 1) y luego neutrones (w = 0) */
+    _homes() {
+        return [
             ...this._protonPos.map(p => new THREE.Vector4(p.x, p.y, p.z, 1)),
             ...this._neutronPos.map(n => new THREE.Vector4(n.x, n.y, n.z, 0)),
         ];
+    }
+
+    /** Pasa los nucleones al shader (64 lugares). @returns {number} total */
+    _fillNucleons(slots) {
+        this._allNucleonVec4 = this._homes();
         const all = this._allNucleonVec4;
         // Con más de 64, updateVolumetric elige los que dan a la cámara
         slots.forEach((slot, i) => all.length <= 64 && all[i] ? slot.copy(all[i]) : slot.set(999, 999, 999, 0));
@@ -628,6 +669,7 @@ export class NucleusBuilder {
             list.forEach((v, i) => attr.setXYZ(i, v.x, v.y, v.z));
             attr.needsUpdate = true;
         });
+        this._allNucleonVec4 = null;
         if (this._volUniforms) this._fillNucleons(this._volUniforms.uNucleons.value);
     }
 
@@ -659,8 +701,15 @@ export class NucleusBuilder {
         const localCam = this._volMesh.worldToLocal(camera.position.clone());
         this._volUniforms.uLocalCamPos.value.copy(localCam);
 
-        // Si caben todos (≤64), no hay que filtrar cada frame
-        if (!this._allNucleonVec4 || this._allNucleonVec4.length <= 64) return;
+        if (!this._allNucleonVec4) return;
+        const shown = this.jiggle(dt);
+
+        // Si caben todos (≤64), no hay que escoger
+        if (shown.length <= 64) {
+            this._volUniforms.uNucleons.value.forEach((slot, i) => shown[i] ? slot.copy(shown[i]) : slot.set(999, 999, 999, 0));
+            this._volUniforms.uNucleonCount.value = shown.length;
+            return;
+        }
 
         // ── Camera-facing culling para >64 nucleones ──
         const camDir = localCam.clone().normalize();
@@ -670,7 +719,7 @@ export class NucleusBuilder {
         // Calcular dot product con la dirección de la cámara
         // Positivo = cara a la cámara, negativo = detrás
         const scored = all.map((v, i) => ({
-            vec: v,
+            vec: shown[i],
             // hot: los que están decayendo se ven siempre (src/renderer/DecayView.js)
             dot: v.x * camDir.x + v.y * camDir.y + v.z * camDir.z + (this.hot?.has(v) ? 100 : 0),
             idx: i
