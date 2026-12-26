@@ -17,7 +17,7 @@ import { initRedoxCard } from './RedoxCard.js';
 import * as THREE from 'three';
 import { MoleculeFactory }  from '../structures/MoleculeFactory.js';
 import { CrystalFactory }   from '../structures/CrystalFactory.js';
-import { addWater, saltWater, dissolve, catalysis, redox, battery, setSlider } from '../structures/Stage.js';
+import { addWater, saltWater, dissolve, catalysis, redox, battery, setSlider, setCheck, setBox, frame } from '../structures/Stage.js';
 import { SnowflakeFactory }  from '../structures/SnowflakeFactory.js';
 import { t, getLanguage }    from '../data/i18n.js';
 
@@ -26,6 +26,7 @@ let _qr       = null;
 let _factory  = null;
 let _crystals = null;
 let _snowflake = null;
+let _clear     = () => {};
 let _lastCrystalAtoms    = [];  // para freeze/unfreeze
 let _lastSnowflakeAtoms  = [];  // para azul plata y export
 let _silverBlueActive    = false;
@@ -41,6 +42,7 @@ export const AddPanel = {
     async init(world, qr, clear = () => world.clear()) {
         _world     = world;
         _qr        = qr;
+        _clear     = clear;
         _factory   = new MoleculeFactory(world);
         _crystals  = new CrystalFactory(world);
         _snowflake = new SnowflakeFactory(world);
@@ -213,7 +215,8 @@ function _connectSnowflakeButtons() {
     });
 
     // ❄️ Generar
-    document.getElementById('sfGenerate')?.addEventListener('click', async () => {
+    document.getElementById('sfGenerate')?.addEventListener('click', async e => {
+        const btn = e.currentTarget;
         _showHint(t('messages.generating'));
         await new Promise(r => requestAnimationFrame(r));
 
@@ -225,12 +228,38 @@ function _connectSnowflakeButtons() {
         const chaos = parseFloat(document.getElementById('sfChaosSlider')?.value ?? 0.4);
 
         try {
-            _lastSnowflakeAtoms = await _snowflake.generate(iter, humid, chaos);
+            btn.disabled = true;
+            _clear();                                          // un copo solo, sin nada que lo atraviese
+            document.getElementById('modeDesign')?.click();
+            setCheck('boxToggle', false);
+            const place = R => {                               // de frente y completo, también con el teléfono parado
+                const y = _world.params.floorY + R + 150, cam = _qr.camera;
+                frame(_world, _qr, 2 * R);                     // aleja la neblina
+                const d = R / Math.min(1, cam.aspect) / Math.tan(cam.fov * Math.PI / 360) * 1.12;
+                _qr.controls.maxDistance = Math.max(_qr.controls.maxDistance, d * 1.2);
+                _qr.controls.target.set(0, y, 0);
+                cam.position.set(d * 0.1, y + d * 0.06, d);
+                _qr.controls.update();
+                return { x: 0, y, z: 0 };
+            };
+            _lastSnowflakeAtoms = await _snowflake.generate(iter, humid, chaos, place, () => new Promise(r => setTimeout(r, 420)));
             _showHint(t('messages.snowflake_generated').replace('{n}', _lastSnowflakeAtoms.length));
         } catch (err) {
             _showHint(t('messages.load_error').replace('{msg}', err.message));
             console.error('[AddPanel] Snowflake error:', err);
-        }
+        } finally { btn.disabled = false; }
+    });
+
+    // 💧 Derretir: lo suelta en una caja a temperatura ambiente
+    document.getElementById('sfMelt')?.addEventListener('click', () => {
+        if (!_lastSnowflakeAtoms.some(a => _world.atoms.has(a.id))) { _showHint(t('messages.snowflake_first')); return; }
+        let R = 0;
+        for (const a of _world.atoms.values()) R = Math.max(R, Math.abs(a.position.x), Math.abs(a.position.z), (a.position.y - _world.params.floorY) / 2);
+        setBox(_world, Math.min(6000, 2 * R + 300));
+        setSlider('timeSpeedSlider', 3.7);
+        for (const a of _lastSnowflakeAtoms) a.setFrozen(false);
+        document.getElementById('modeSim')?.click();
+        document.getElementById('addPanel')?.classList.add('hidden');
     });
 
     // 💾 Guardar
@@ -276,6 +305,7 @@ function _connectSnowflakeButtons() {
         _silverBlueActive = !_silverBlueActive;
 
         for (const atom of _lastSnowflakeAtoms) {
+            atom.silver = _silverBlueActive;                   // para la superficie (SurfaceView.js)
             const u = atom.sphereMesh?.material?.uniforms?.uColor;
             if (!u) continue;
 

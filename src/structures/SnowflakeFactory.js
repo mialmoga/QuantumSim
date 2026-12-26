@@ -1,136 +1,151 @@
 /**
- * SnowflakeFactory.js — Generador fractal de copos de nieve
+ * SnowflakeFactory.js — Copos de nieve que crecen sobre la red del hielo
  *
- * Simetría C₆ del hielo Ih: 6 brazos fractales idénticos, rotados 60°.
- * Cada nodo es un O de H₂O con sus 2 H covalentes.
- * Sistema DNA: variaciones aleatorias compartidas entre los 6 brazos.
+ * Una sola capa de hielo Ih vista de frente: anillos de seis aguas. Un copo es un conjunto de
+ * anillos pegados, y cada agua nueva cae en un lugar verdadero de la red, así que nada se encima.
  *
- * Diseñado por Éter (Gemini), portado por Ámbar (Claude Opus).
- * Distancias en pm (1wu = 1pm).
+ * El ADN describe un brazo y los seis lo copian, con su espejo:
+ *   placa  — hasta qué anillo está lleno (poca humedad: plaquita de seis lados)
+ *   ramas  — cuánto mide la rama que sale de cada anillo del brazo (mucha humedad: estrella)
+ * En el aire pasa parecido: con mucho vapor las puntas atrapan más agua y salen ramas.
+ * Uno real tiene trillones de moléculas; este es la miniatura.
  *
- * Uso:
- *   import { SnowflakeFactory } from './src/structures/SnowflakeFactory.js';
- *   const sf = new SnowflakeFactory(world);
- *   const atoms = await sf.generate(2, 0.7, 0.4);
+ * Idea original, con sus seis brazos y su ADN compartido: Éter (Gemini). Portado y rehecho sobre
+ * la red por Ámbar (Claude). Distancias en pm (1wu = 1pm).
  */
 
 import * as THREE from 'three';
 
-// Distancia O-O en hielo Ih: 276 pm
-const D_OO = 276;
-// Distancia O-H covalente: 96 pm
-const D_OH = 96;
+const A    = 452;                                     // pm entre centros de anillos (hielo Ih)
+const D_OO = 276, D_OH = 96;                          // pm
+const FLAT = A / Math.sqrt(3);                        // O–O visto de frente
+const RISE = Math.sqrt(D_OO * D_OO - FLAT * FLAT) / 2; // la capa va arrugada: uno arriba, otro abajo
+const MOST = 240;                                     // aguas
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+/** Anillo (q, r) → su centro, de frente. Los brazos salen a 30°, 90°… para que una punta quede arriba */
+const center = (q, r) => { const x = A * (q + r / 2), y = A * r * Math.sqrt(3) / 2; return [x * Math.cos(Math.PI / 6) - y * 0.5, x * 0.5 + y * Math.cos(Math.PI / 6)]; };
+const turn   = ([q, r]) => [-r, q + r];               // 60°
+const mirror = ([q, r]) => [r, q];
+const far    = ([q, r]) => Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r));
 
 export class SnowflakeFactory {
 
-    /**
-     * @param {import('../core/World.js').World} world
-     */
-    constructor(world) {
-        this._world = world;
-    }
+    /** @param {import('../core/World.js').World} world */
+    constructor(world) { this._world = world; }
 
     /**
-     * Generar copo único con sistema DNA.
-     * @param {number} iterations  Complejidad (1-5)
-     * @param {number} humidity    Probabilidad sub-ramas (0-1)
-     * @param {number} chaos       Variación longitud (0-1)
-     * @returns {Promise<Atom[]>} átomos generados
+     * @param {number} size      1–5
+     * @param {number} humidity  0 (placa) – 1 (estrella)
+     * @param {number} chaos     0–1, qué tan distinto sale cada uno
+     * @param {(radius: number) => {x,y,z}} place — recibe cuánto mide y dice dónde va el centro
+     * @param {(atoms: Atom[]) => (void|Promise)} [step] — tras cada vuelta de aguas, para verlo crecer
+     * @returns {Promise<Atom[]>}
      */
-    async generate(iterations, humidity, chaos) {
-        const DNA   = this._generateDNA(iterations, humidity, chaos);
-        const atoms = [];
-
-        const prevAuto = this._world.params.autoBond;
-        this._world.params.autoBond = false;
-
-        // Centro
-        const coreO = await this._addAtom({ x: 0, y: 0, z: 0 }, 'O');
-        atoms.push(coreO);
-        await this._addH2O(coreO, atoms);
-
-        // 6 brazos — simetría C₆
-        for (let i = 0; i < 6; i++) {
-            const angle = (i * Math.PI * 2) / 6;
-            const dir = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
-            await this._buildBranch(coreO, dir, iterations, atoms, 1.0, DNA, 0);
+    async generate(size, humidity, chaos, place = () => V(0, 0, 0), step = null) {
+        const dna = this._dna(size, humidity, chaos);
+        let sites = this._sites(this._cells(dna));
+        // Si salió muy grande se podan las ramas más largas, en los seis brazos por igual
+        while (sites.length > MOST) {
+            const i = dna.sides.lastIndexOf(Math.max(...dna.sides));
+            if (dna.sides[i] > 0) dna.sides[i]--; else if (dna.plate > 1 && dna.plate >= dna.arm) dna.arm = --dna.plate; else dna.arm--;
+            sites = this._sites(this._cells(dna));
         }
-
-        // Congelar todo
+        const waters = this._hydrogens(sites), at = place(Math.max(...sites.map(w => w.p.length())) + 150);
+        const world = this._world, auto = world.params.autoBond, atoms = [];
+        world.params.autoBond = false;
+        try {
+            let ring = waters[0]?.ring;
+            for (const w of waters) {
+                if (w.ring !== ring) { ring = w.ring; await step?.(atoms); }
+                const put = (el, p) => world.addAtom(el, { x: at.x + p.x, y: at.y + p.y, z: at.z + p.z }, { frozen: true });
+                const O = await put('O', w.p);
+                atoms.push(O);
+                for (const d of w.h) {
+                    const H = await put('H', w.p.clone().addScaledVector(d, D_OH));
+                    atoms.push(H);
+                    world.addBond(O, H)?.snapFormed();
+                }
+            }
+        } finally { world.params.autoBond = auto; }
         this._freezeAll(atoms);
-        this._world.params.autoBond = prevAuto;
-
-        console.log(`[SnowflakeFactory] ❄️ Copo generado — ${atoms.length} átomos`);
         return atoms;
     }
 
-    // ── DNA ─────────────────────────────────────────────────────────────────
+    // ── Forma ───────────────────────────────────────────────────────────────
 
-    _generateDNA(iterations, humidity, chaos) {
-        const dna = [];
-        for (let i = 0; i < iterations + 2; i++) {
-            dna.push({
-                hasSubBranches: Math.random() < humidity,
-                lengthMod:      1.0 + (Math.random() - 0.5) * chaos,
-                angle:          Math.PI / 3,
-            });
+    _dna(size, humidity, chaos) {
+        const arm   = size + (humidity > 0.45 ? 1 : 0);
+        const plate = Math.max(1, Math.round((1 - humidity) * size * 1.05));
+        const odd   = Math.random() < 0.5 ? 0 : 1, sides = [];
+        for (let i = 0; i <= arm; i++) {
+            const room = Math.max(0, i - 3);           // que no se junten con las del brazo de al lado
+            const on   = i > plate && (i % 2 === odd || Math.random() < chaos * 0.35);
+            sides.push(on ? Math.max(0, Math.round(room * humidity * (1 - Math.random() * chaos * 0.8) + 0.25)) : 0);
         }
-        return dna;
+        if (arm > 3 && arm > plate + 1 && !sides.some(Boolean)) sides[arm - 1 > 3 ? arm - 1 : arm] = 1;
+        return { arm, plate, sides };
     }
 
-    // ── Recursión fractal ───────────────────────────────────────────────────
-
-    async _buildBranch(parent, dir, depth, atoms, scale, DNA, step) {
-        if (depth <= 0 || step >= DNA.length) return;
-
-        const gene     = DNA[step];
-        const stepDist = D_OO * scale * gene.lengthMod;
-        const newPos   = parent.position.clone().addScaledVector(dir, stepDist);
-
-        const newO = await this._addAtom({ x: newPos.x, y: newPos.y, z: newPos.z }, 'O');
-        atoms.push(newO);
-        this._world.addBond(parent, newO, { type: 'vdw' }); // puente H entre nodos
-        await this._addH2O(newO, atoms);
-
-        // Sub-ramas ±60°
-        if (gene.hasSubBranches && depth > 1) {
-            const subScale = scale * 0.65;
-            const leftDir  = dir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0),  gene.angle);
-            const rightDir = dir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -gene.angle);
-            await this._buildBranch(newO, leftDir,  depth - 1, atoms, subScale, DNA, step + 1);
-            await this._buildBranch(newO, rightDir, depth - 1, atoms, subScale, DNA, step + 1);
-        }
-
-        // Continuar brazo principal
-        await this._buildBranch(newO, dir, depth - 1, atoms, scale * 0.9, DNA, step + 1);
+    /** @returns {Array<[number, number]>} anillos, con las seis vueltas y el espejo */
+    _cells({ arm, plate, sides }) {
+        const all = new Map(), add = c => {
+            for (let m of [c, mirror(c)]) for (let k = 0; k < 6; k++, m = turn(m)) all.set(m.join(), m);
+        };
+        for (let q = 0; q <= plate; q++) for (let r = 0; q + r <= plate; r++) add([q, r]);
+        for (let i = 1; i <= arm; i++) for (let k = 0; k <= sides[i]; k++) add([i, k]);
+        return [...all.values()].sort((a, b) => far(a) - far(b));
     }
 
-    // ── H₂O — dos H por cada O ─────────────────────────────────────────────
+    // ── Aguas ───────────────────────────────────────────────────────────────
 
-    async _addH2O(oAtom, atoms) {
-        const pos = oAtom.position;
-        // H ligeramente arriba y a los lados (plano XZ + offset Y)
-        const h1 = await this._addAtom({
-            x: pos.x + D_OH * 0.52,
-            y: pos.y + D_OH * 0.40,
-            z: pos.z + D_OH * 0.10,
-        }, 'H');
-        const h2 = await this._addAtom({
-            x: pos.x - D_OH * 0.52,
-            y: pos.y + D_OH * 0.40,
-            z: pos.z - D_OH * 0.10,
-        }, 'H');
-        atoms.push(h1, h2);
-        this._world.addBond(oAtom, h1); // O-H covalente
-        this._world.addBond(oAtom, h2);
+    /** Las esquinas de los anillos, cada una una vez */
+    _sites(cells) {
+        const list = [];
+        for (const c of cells) {
+            const [x, y] = center(...c);
+            for (let k = 0; k < 6; k++) {
+                const g = k * Math.PI / 3, px = x + FLAT * Math.cos(g), py = y + FLAT * Math.sin(g);
+                if (!list.some(w => Math.abs(w.p.x - px) < 40 && Math.abs(w.p.y - py) < 40)) list.push({ p: V(px, py, k % 2 ? RISE : -RISE), up: k % 2 ? 1 : -1, ring: far(c), h: [] });
+            }
+        }
+        return list;
+    }
+
+    /** Hacia dónde apuntan los dos H de cada agua */
+    _hydrogens(list) {
+        // Puentes entre vecinas. Regla del hielo: cada agua pone a lo mucho 2 H y recibe a lo mucho 2
+        const links = [];
+        for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++)
+            if (list[i].p.distanceTo(list[j].p) < D_OO * 1.1) links.push(Math.random() < 0.5 ? [list[i], list[j]] : [list[j], list[i]]);
+        for (let t = 0; t < 300; t++) {
+            let wrong = 0;
+            for (const w of list) for (const side of [0, 1]) {
+                const mine = links.filter(l => l[side] === w);
+                if (mine.length > 2) { mine[Math.floor(Math.random() * mine.length)].reverse(); wrong++; }
+            }
+            if (!wrong) break;
+        }
+        for (const w of list) {
+            const taken = [];
+            for (const l of links) if (l.includes(w)) {
+                const d = (l[0] === w ? l[1] : l[0]).p.clone().sub(w.p).normalize();
+                taken.push(d);
+                if (l[0] === w && w.h.length < 2) w.h.push(d);
+            }
+            // Los H que sobran van a los lugares donde seguiría la red: hacia afuera o hacia el frente
+            const free = [V(0, 0, w.up)];
+            const some = taken[0];
+            for (const k of [1, 2]) if (some) { const d = some.clone().applyAxisAngle(V(0, 0, 1), k * Math.PI * 2 / 3); if (taken.every(x => x.dot(d) < 0.8)) free.push(d); }
+            free.sort(() => Math.random() - 0.5);
+            while (w.h.length < 2) w.h.push(free.pop());
+        }
+        return list.sort((a, b) => a.ring - b.ring || Math.atan2(a.p.y, a.p.x) - Math.atan2(b.p.y, b.p.x));
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 
-    async _addAtom(pos, symbol) {
-        const atom = await this._world.addAtom(symbol, pos, { frozen: true });
-        return atom;
-    }
+    _addAtom(pos, symbol) { return this._world.addAtom(symbol, pos, { frozen: true }); }
 
     _freezeAll(atoms) {
         for (const atom of atoms) {
@@ -184,7 +199,8 @@ export class SnowflakeFactory {
         for (const bd of data.bonds) {
             const a1 = atoms[bd.from];
             const a2 = atoms[bd.to];
-            if (a1 && a2) this._world.addBond(a1, a2);
+            // Solo O–H: los puentes entre aguas no son enlaces. Los archivos viejos los traían como si sí
+            if (a1 && a2 && a1.symbol !== a2.symbol && a1.position.distanceTo(a2.position) < 140) this._world.addBond(a1, a2)?.snapFormed();
         }
         this._freezeAll(atoms);
         this._world.params.autoBond = prevAuto;

@@ -237,6 +237,7 @@
     "snowflake_humidity": "Humidity",
     "snowflake_variety": "DNA variety",
     "snowflake_generate": "Generate",
+    "snowflake_melt": "Melt",
     "snowflake_silverblue": "Silver Blue"
   },
   "elements": {

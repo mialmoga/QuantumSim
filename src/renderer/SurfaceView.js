@@ -12,7 +12,7 @@
  * con generate_materials.py + ShaderLab): cada zona hereda el del átomo que manda
  * ahí. El color sigue la paleta activa: aparente (a temperatura ambiente) o CPK.
  *
- * Fuera: cristales, moléculas congeladas, metales, y más de 64 átomos.
+ * Fuera: cristales (menos el hielo), moléculas congeladas, metales, y más de 64 átomos.
  */
 
 import * as THREE from 'three';
@@ -59,7 +59,7 @@ const VERT = /* glsl */`
 // (no transparencia): sin problemas de orden y barata.
 // vM = material del átomo que manda en ese punto, ver _material()
 const FRAG = STUDIO + /* glsl */`
-    uniform vec2  uWet;        // cuánto parece agua · cuánto se tiñe de azul (menos con colores CPK)
+    uniform vec3  uWet;        // cuánto parece agua · cuánto se tiñe de azul (menos con colores CPK) · escarcha
     uniform float uFade, uTime, uSolid;   // uSolid < 1: agua transparente, para ver lo que tiene disuelto
     uniform vec2  uPulse;      // frecuencia (masa) y amplitud (punto de fusión)
     varying vec3 vN, vC, vV;
@@ -81,6 +81,11 @@ const FRAG = STUDIO + /* glsl */`
             vec3 deep = vec3(0.10, 0.34, 0.55) * (0.55 + 0.75 * dif) + vec3(0.12, 0.42, 0.50) * pow(0.5 - 0.5 * dot(n, l), 3.0);   // la luz que la cruza
             col = mix(col, deep, 0.8 * uWet.y);
             col += (studio(reflect(-v, n)) * (0.10 + 0.75 * rim) + vec3(1.0) * pow(max(dot(n, normalize(l + v)), 0.0), 160.0) * 0.9) * uWet.x;
+            // Congelada: orilla blanca y destellos que prenden y apagan, como la nieve al sol
+            col += uWet.z * (vec3(0.75, 0.88, 1.0) * (0.10 + 0.55 * rim));
+            vec3 g = floor(n * 9.0 + vC * 40.0 + vV.x * 0.02);
+            float s = fract(sin(dot(g, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+            col += uWet.z * vec3(1.0) * smoothstep(0.985, 1.0, s) * (0.5 + 0.5 * sin(uTime * 2.5 + s * 900.0)) * 0.9;
         }
         col *= (1.0 + 0.12 * uPulse.y * sin(uTime * uPulse.x)) * vGlow;
         gl_FragColor = vec4(col, uSolid + (1.0 - uSolid) * 0.7 * rim);
@@ -111,6 +116,8 @@ function _material(atom) {
     };
 }
 
+/** Agua congelada: se ve como el agua, no como los otros cristales */
+const isIce = atoms => atoms.length === 3 && atoms.filter(a => a.symbol === 'H').length === 2 && atoms.some(a => a.symbol === 'O');
 const atomsAlone = mol => mol.atoms.length === 1;
 
 // Zero-alloc por frame
@@ -176,7 +183,7 @@ export class SurfaceView {
                 }
                 mat.uniforms.uSolid.value = veil;
                 const wet = mol.water && this._wet ? 1 : 0;
-                mat.uniforms.uWet.value.set(wet, wet * (this._cpk ? 0.25 : 1));
+                mat.uniforms.uWet.value.set(wet, wet * (this._cpk ? 0.25 : mol.atoms[0].silver ? 0.15 : 1), wet && mol.atoms[0].frozen ? 1 : 0);
                 // Con el tiempo acelerado puede dar varias vueltas entre cuadros: realinear antes de rehacer
                 if (mol.fade > 0 && this._pose(mol, 2) > MAX_WARP && this._align(mol) > MAX_WARP && !baked) { this._rebake(mol); baked = true; }
             }
@@ -214,7 +221,7 @@ export class SurfaceView {
                 if (!seen.has(o.id)) { seen.add(o.id); atoms.push(o); }
             }
             if (!ok || (atoms.length < 2 && !start.ionCharge && !tied.size) || atoms.length > MAX_ATOMS
-                || atoms.some(a => !a.sphereMesh) || (!start.ionCharge && atoms.every(a => a.frozen))) continue;
+                || atoms.some(a => !a.sphereMesh) || (!start.ionCharge && atoms.every(a => a.frozen) && !isIce(atoms))) continue;
 
             atoms.sort((a, b) => a.id - b.id);
             const at  = new Map(atoms.map((a, i) => [a, i]));
@@ -288,7 +295,7 @@ export class SurfaceView {
             uniforms: {
                 uFade:   { value: 0 },
                 uSolid:  { value: 1 },
-                uWet:    { value: new THREE.Vector2() },
+                uWet:    { value: new THREE.Vector3() },
                 uTime:   this._time,
                 uPulse:  { value: shape.pulse },
                 uRot:    { value: new THREE.Matrix3() },
