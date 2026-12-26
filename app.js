@@ -22,6 +22,7 @@ import { FPSJoystick }                from './src/ui/FPSJoystick.js';
 import { World }                      from './src/core/World.js';
 import { initI18n, t, updateDOM, getLanguage } from './src/data/i18n.js';
 import { DevConsole as Console }      from './src/ui/Console.js';
+import { initTour, firstTour }        from './src/ui/Tour.js';
 import { SessionSetup }               from './src/ui/SessionSetup.js';
 import { ElementSelector }            from './src/ui/ElementSelector.js';
 import { GroupPanel }                 from './src/ui/GroupPanel.js';
@@ -1108,6 +1109,11 @@ async function init() {
             document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
         } });
         RoomPanel.init({ world, qr, clear: clearAll, classes: ClassPanel, gesture });
+        initTour({ world, close() {
+            for (const id of ['panel-left', 'elementSelector', 'addPanel', 'equationPanel']) document.getElementById(id)?.classList.add('hidden');
+            document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+            ClassPanel.hide();
+        } });
         gesture.onHand = (points, atom) => RoomPanel.hand(points, atom);
         const lowEls = ['nuclear-tuner-panel', 'decayPanel'].map(id => document.getElementById(id));
         Smooth.init(qr, () => RoomPanel.meeting || !world.atoms.size || pool._busy
@@ -1319,6 +1325,7 @@ async function init() {
             OrbitalCache.setResolution(quality);
         } catch { /* opcional */ }
         SessionSetup.done();
+        setTimeout(firstTour, 1300);                       // ya que se fue la pantalla de inicio
         // El usuario ya hizo un gesto (botón Iniciar) — activar audio ahora
         SoundEngine.enable();
 

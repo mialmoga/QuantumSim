@@ -12,7 +12,7 @@
     "ready": "Ready!",
     "welcome": "Welcome",
     "fullscreen_hint": "Tap to continue",
-    "canvas_hint": "Tap to add · Drag to rotate · Pinch to zoom"
+    "canvas_hint": "Drag to turn · Pinch to zoom · ▲ to add"
   },
   "session": {
     "title": "Initial Setup",
@@ -364,6 +364,31 @@
     "back": "Came back",
     "gone": "Gone",
     "why": "Tap “No lid” or “Lid on” to put on or take off each lid.\nWaters are always breaking loose from the surface. With no lid they leave. With a lid they bounce and come back, until about as many leave as return: that is equilibrium. It looks still, but it never stops.\nExaggerated: it is very hot here so it happens in seconds; a puddle does the same, only slowly. Gravity is increased too.\nThe jars are hypothetical, with no atoms, and whatever passes the rim is erased, as if the air took it away."
+  },
+  "tour": {
+    "open": "How to use it",
+    "next": "Next",
+    "skip": "Skip guide",
+    "end": "Done!",
+    "move_title": "Moving around",
+    "move": "One finger turns the view, two fingers zoom. The joystick moves you, and its arrows take you up and down. Try it.",
+    "atom_title": "Adding an atom",
+    "atom": "Tap ▲ to see the elements.",
+    "atom_pick": "Pick any one you like.",
+    "atom_place": "The blue ball marks where it will go. Move it with the joystick and tap ✓ Confirm.",
+    "atom_done": "There is your atom! One tap selects it and shows its data.\nCareful: a double tap deletes it.",
+    "add_title": "Ready-made things",
+    "add": "➕ has molecules, crystals, a snowflake and whole experiments: the volcano, the battery, the filter… One tap and they appear.",
+    "play_title": "Build, then watch",
+    "play": "With ✏️ time stands still and you can build calmly. With ▶ everything moves and reacts.",
+    "lab_title": "The lab",
+    "lab": "In ⚛️ you change temperature, gravity, colors and how fast time goes.",
+    "class_title": "Classes",
+    "class": "Classes ready to present, with a teacher’s guide. You can also make your own, or open a room so others see the same thing on their phone.",
+    "pages_title": "Two more pages",
+    "pages": "🎨 is ShaderLab, for designing materials. 🔬 is for looking inside an atom. Both leave this screen: if you built something, save it in a class first.",
+    "settings_title": "Settings",
+    "settings": "Sound, resolution and display. If it runs slowly, lower the resolution.\nAnd you can see this guide again here: ❓ How to use it."
   },
   "rx": {
     "scene_cell": "Battery",

@@ -35,7 +35,7 @@ export const Smooth = {
         const fps = _n / _t;
         _n = _t = 0;
         _slow = fps < SLOW ? _slow + 1 : Math.max(0, _slow - 2);
-        if (_slow < WATCH || _level >= LEVELS.length - 1 || _asked > _level) return;
+        if (_slow < WATCH || document.getElementById('tour') || _level >= LEVELS.length - 1 || _asked > _level) return;
         _slow = 0;
         _open = true;
         $('smoothText').textContent = t('smooth.ask').replace('{n}', Math.round(fps));

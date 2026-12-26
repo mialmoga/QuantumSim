@@ -70,6 +70,9 @@
         <div class="settings-wrap" id="settingsWrap">
             <button class="header__fs-btn" id="settingsBtn" title="Configuración" data-i18n-title="panels.settings">⚙️</button>
             <div class="settings-dropdown hidden" id="settingsDropdown">
+                <button class="settings-opt" id="tourBtn">
+                    <span class="settings-opt__icon">❓</span><span data-i18n="tour.open">Cómo se usa</span>
+                </button>
                 <button class="settings-opt" id="rawModeBtn" title="Modo Raw — shader sin bloom" data-i18n-title="tooltips.raw_mode">
                     <span class="settings-opt__icon">💎</span><span data-i18n="settings.raw_mode">Raw Mode</span>
                 </button>
@@ -114,7 +117,7 @@
 ═══════════════════════════════════════════════════════ -->
 <div id="canvas-wrap">
     <div class="canvas-hint" id="canvasHint" data-i18n="app.canvas_hint">
-        Tap para agregar · Arrastra para rotar · Pinch para zoom
+        Arrastra para girar · Pellizca para acercar · ▲ para agregar
     </div>
 </div>
 
@@ -831,7 +834,8 @@
         // Don't fade if a panel is open
         const anyPanelOpen = document.querySelector('.side-panel:not(.hidden)') ||
                              document.querySelector('.bottom-sheet:not(.hidden)') ||
-                             document.querySelector('.dev-console:not(.hidden)');
+                             document.querySelector('.dev-console:not(.hidden)') ||
+                             document.getElementById('tour');
         if (anyPanelOpen) { resetIdleTimer(); return; }
         if (settingsDrop.classList.contains('open')) { resetIdleTimer(); return; }
 

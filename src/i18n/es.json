@@ -12,7 +12,7 @@
     "ready": "¡Listo!",
     "welcome": "Bienvenido",
     "fullscreen_hint": "Toca para continuar",
-    "canvas_hint": "Toca para agregar · Arrastra para rotar · Pinch para zoom"
+    "canvas_hint": "Arrastra para girar · Pellizca para acercar · ▲ para agregar"
   },
   "session": {
     "title": "Configuración inicial",
@@ -364,6 +364,31 @@
     "back": "Regresaron",
     "gone": "Se fueron",
     "why": "Toca «Sin tapa» o «Con tapa» para poner o quitar la de cada frasco.\nDe la superficie siempre se sueltan aguas. Sin tapa se van. Con tapa chocan y regresan, hasta que salen más o menos tantas como regresan: eso es el equilibrio. Parece quieto, pero nunca para.\nExagerado: aquí hace muchísimo calor para que pase en segundos; en un charco es igual, pero lento. También la gravedad está aumentada.\nLos frascos son hipotéticos, sin átomos, y lo que sale del borde se borra, como si se lo llevara el aire."
+  },
+  "tour": {
+    "open": "Cómo se usa",
+    "next": "Siguiente",
+    "skip": "Saltar guía",
+    "end": "¡Listo!",
+    "move_title": "Moverte",
+    "move": "Un dedo gira la vista y dos dedos la acercan o la alejan. El joystick te lleva, y sus flechas te suben y te bajan. Pruébalo.",
+    "atom_title": "Agregar un átomo",
+    "atom": "Toca ▲ para ver los elementos.",
+    "atom_pick": "Escoge el que quieras.",
+    "atom_place": "La bola azul marca dónde va a quedar. Muévela con el joystick y toca ✓ Confirmar.",
+    "atom_done": "¡Ahí está tu átomo! Con un toque lo escoges y ves sus datos.\nOjo: con doble toque se borra.",
+    "add_title": "Cosas ya hechas",
+    "add": "En ➕ hay moléculas, cristales, un copo de nieve y experimentos completos: el volcán, la pila, el filtro… Un toque y aparecen.",
+    "play_title": "Armar y ver qué pasa",
+    "play": "Con ✏️ el tiempo está detenido y armas con calma. Con ▶ todo se mueve y reacciona.",
+    "lab_title": "El laboratorio",
+    "lab": "En ⚛️ cambias la temperatura, la gravedad, los colores y qué tan rápido pasa el tiempo.",
+    "class_title": "Clases",
+    "class": "Clases listas para presentar, con la guía del maestro. También puedes hacer las tuyas, o abrir un salón para que otros vean lo mismo en su teléfono.",
+    "pages_title": "Otras dos páginas",
+    "pages": "🎨 es ShaderLab, para diseñar materiales. 🔬 es para ver un átomo por dentro. Las dos salen de esta pantalla: si armaste algo, guárdalo antes en una clase.",
+    "settings_title": "Ajustes",
+    "settings": "Sonido, resolución y pantalla. Si va lento, baja la resolución.\nY aquí puedes volver a ver esta guía: ❓ Cómo se usa."
   },
   "rx": {
     "scene_cell": "Pila",
