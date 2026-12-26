@@ -331,6 +331,15 @@
     "salt": "Sal en el matraz: {n} de {m} iones",
     "why": "El calor suelta a las aguas; cruzan el tubo chocando con el vidrio y en lo frío se vuelven a juntar. Algunas se regresan. Los iones de la sal se jalan mucho más fuerte y no se sueltan.\nEl recipiente es hipotético: son paredes invisibles, no átomos de vidrio.\nExagerado: el agua hierve a 373 K, pero aquí usamos más para que pase en segundos. También la gravedad está muy aumentada, porque a este tamaño casi no se siente."
   },
+  "air": {
+    "name": "Jeringa con aire",
+    "pressure": "Presión",
+    "space": "Espacio",
+    "heat": "Calor",
+    "note": "Anotar medida",
+    "product": "espacio × atm",
+    "why": "La presión son golpes: cada destello es una molécula que rebota. Con menos espacio chocan más seguido; con más calor, más seguido y más fuerte.\nMueve el émbolo con el dedo o con la barra. Si lo aprietas rápido, el aire se calienta, como una bomba de bicicleta.\nLos números brincan porque son solo 30 moléculas. Espera unos segundos antes de anotar.\nEl tubo es hipotético: paredes invisibles, sin átomos. Y el aire está apretadísimo: a presión normal, en este espacio cabría menos de una molécula."
+  },
   "rx": {
     "scene_cell": "Pila",
     "anode": "Zinc · ánodo (−)",

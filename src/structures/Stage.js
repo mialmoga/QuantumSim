@@ -13,6 +13,7 @@ import { RECIPES } from '../physics/Catalyst.js';
 import { PAIRS }   from '../physics/Redox.js';
 import { CELL }    from '../physics/Cell.js';
 import { STILL }   from '../physics/Still.js';
+import { AIR }     from '../physics/Syringe.js';
 
 const WATER_A3 = 30;       // Å³ por molécula de agua líquida
 const ROOM     = 1.35;     // aire de más para que se puedan mover
@@ -193,4 +194,28 @@ export async function still(world, qr, factory) {
     if (scene.fog) scene.fog.density = Math.min(0.00028, 0.55 / d);
     controls.update();
     return STILL.waters;
+}
+
+/** Jeringa: aire en un tubo con émbolo */
+export async function syringe(world, qr, factory) {
+    const p = world.params, spots = [];
+    setCheck('boxToggle', false);
+    Object.assign(p, { airNow: AIR.high, airTo: AIR.high, airT: AIR.start });
+    const names = Object.entries(AIR.mix).flatMap(([f, n]) => Array(n).fill(factory.getList().find(m => m.formula === f)));
+    while (spots.length < names.length) {
+        const q = new THREE.Vector3((Math.random() * 2 - 1) * AIR.R, AIR.floor + 260 + Math.random() * (AIR.high - 520), (Math.random() * 2 - 1) * AIR.R);
+        if (Math.hypot(q.x, q.z) < AIR.R - 260 && spots.every(s => s.distanceTo(q) > 420)) spots.push(q);
+    }
+    for (const [k, q] of spots.entries()) {
+        const { atoms } = await factory.create(names[k].index, q), turn = new THREE.Quaternion().random();
+        for (const a of atoms) a.position.sub(q).applyQuaternion(turn).add(q);
+    }
+    const { camera, controls, scene } = qr, tall = 7600, mid = AIR.floor - 200 + tall / 2;
+    const d = Math.max(tall * (camera.aspect < 1 ? 1.45 : 1.12), 4300 / camera.aspect) / 2 / Math.tan(camera.fov * Math.PI / 360);
+    controls.maxDistance = Math.max(controls.maxDistance, d);
+    controls.target.set(0, mid + (camera.aspect < 1 ? 800 : 0), 0);
+    camera.position.set(d * 0.1, controls.target.y + d * 0.12, d);
+    if (scene.fog) scene.fog.density = Math.min(0.00028, 0.55 / d);
+    controls.update();
+    return names.length;
 }

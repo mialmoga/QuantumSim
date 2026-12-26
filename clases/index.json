@@ -58,5 +58,11 @@
   "file": "quitar-la-sal.qsim",
   "title": "¿Cómo le quitas la sal al agua de mar?",
   "scenes": 5
+ },
+ {
+  "id": "jeringa01",
+  "file": "jeringa.qsim",
+  "title": "¿Por qué cuesta apretar una jeringa tapada?",
+  "scenes": 5
  }
 ]

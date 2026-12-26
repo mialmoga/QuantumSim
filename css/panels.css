@@ -1999,6 +1999,11 @@ body[data-mode="design"] #temp-hud { display: none; }
 .cat-spent:empty { display: none; }
 .still-heat { pointer-events: auto; display: flex; align-items: center; gap: 6px; font-size: 11.5px; padding: 6px 0; }
 .still-heat input { flex: 1; min-width: 90px; }
+.still-heat span:last-child { min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
+#airNotes { width: 100%; font-size: 11.5px; border-collapse: collapse; margin: 4px 0; font-variant-numeric: tabular-nums; }
+#airNotes.hidden { display: none; }
+#airNotes th { font-weight: 600; font-size: 10.5px; color: var(--text-dim); text-align: right; padding: 2px 3px; }
+#airNotes td { text-align: right; padding: 2px 3px; }
 .cat-seg { pointer-events: auto; margin: 2px 0 4px; }
 .temp-hud__acid .cat-seg button { display: block; width: auto; padding: 6px 8px; text-align: center; }
 #catHill svg { display: block; width: 214px; max-width: 100%; }

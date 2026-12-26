@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { Looks }  from '../data/Looks.js';
 import { stillOn } from '../physics/Still.js';
+import { airOn }   from '../physics/Syringe.js';
 import { readControls, restoreControls, applyCamera, captureScene, restoreScene } from '../data/SceneFile.js';
 import { HandView } from '../renderer/HandView.js';
 
@@ -235,6 +236,7 @@ export class TeacherSync {
             lesson:   this.lesson(),
             board:    this.board,
             still:    stillOn(this.world),
+            air:      airOn(this.world),
         };
         for (const [k, v] of Object.entries(now)) {
             const s = k === 'looks' && !all && this._rev === Looks.rev ? this._sent.looks : JSON.stringify(v ?? null);
@@ -387,6 +389,7 @@ export class StudentSync {
         if (k === 'looks')  return Looks.useScene(v ?? {});
         if (k === 'controls') return restoreControls(v);
         if (k === 'hud') { world.engine.temperature = v.T; world.engine.pressure = v.P; world.engine.time = v.t; return; }
+        if (k === 'air')   { world.airSeen = v; return; }
         if (k === 'still') { world.stillSeen = +v || 0; return; }
         if (k === 'mode') {
             document.body.dataset.mode = v === 'sim' ? 'sim' : 'design';

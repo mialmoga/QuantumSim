@@ -17,9 +17,10 @@ import { initRedoxCard } from './RedoxCard.js';
 import * as THREE from 'three';
 import { MoleculeFactory }  from '../structures/MoleculeFactory.js';
 import { CrystalFactory }   from '../structures/CrystalFactory.js';
-import { addWater, saltWater, dissolve, catalysis, redox, battery, still, setSlider, setCheck, setBox, frame } from '../structures/Stage.js';
+import { addWater, saltWater, dissolve, catalysis, redox, battery, still, syringe, setSlider, setCheck, setBox, frame } from '../structures/Stage.js';
 import { SnowflakeFactory }  from '../structures/SnowflakeFactory.js';
 import { initStillCard }     from './StillCard.js';
+import { initSyringeCard }   from './SyringeCard.js';
 import { t, getLanguage }    from '../data/i18n.js';
 
 let _world    = null;
@@ -206,6 +207,14 @@ function _connectWater(clear) {
         return still(_world, _qr, _factory);
     });
     initStillCard(_world);
+    run('syringeAir', () => {
+        clear();
+        _world.params.recipe = 'syringe';
+        setSlider('timeSpeedSlider', 4);
+        document.getElementById('modeRealistic')?.click();
+        return syringe(_world, _qr, _factory);
+    });
+    initSyringeCard(_world);
     run('addWater',  () => {
         if (_world.atoms.size > MAX_ATOMS) throw new Error(t('equation.too_many').replace('{x}', MAX_ATOMS));
         return addWater(_world, _qr, _factory, WATERS);

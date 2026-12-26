@@ -450,6 +450,8 @@ export class Engine {
             // El H de O-H, N-H y F-H casi no tiene nube: queda dentro de su vecino
             if ((A.polar && (B.polar || hetero(B))) || (B.polar && hetero(A))) e = 0;
             this._ep[o] = e;
+            const p1 = A.bonded && env.touch?.[A.a.symbol], p2 = B.bonded && env.touch?.[B.a.symbol];
+            if (p1 && p2) { this._rm[o] = (p1.rm + p2.rm) / 2; this._ep[o] = Math.sqrt(p1.e * p2.e); }      // gas medido
             if (A.a.charge || B.a.charge) {
                 const own = t => (t.a.charge && IONS[t.a.symbol]) || (hetero(t) ? WATER_O : { r: vdw(t), e: 0.003 });
                 const p = own(A), q = own(B);
@@ -668,6 +670,8 @@ export class Engine {
 
     _advance(dt, inner, env) {
         const { x, v, w, _n: n } = this, h = dt / inner, G = env.gravity * dt * 0.5;
+        const tube = env.vessel?.tube;                            // el émbolo avanza hacia donde lo llevan
+        if (tube && tube.h !== tube.to) { const go = tube.to - tube.h, m = tube.speed * dt; tube.h += Math.abs(go) < m ? go : Math.sign(go) * m; }
         this._kick(this.g, 0.5 * dt * ACC);
         if (G) for (let i = 0; i < n; i++) if (w[i]) v[i * 3 + 1] -= G;
         for (let s = 0; s < inner; s++) {
@@ -766,7 +770,8 @@ export class Engine {
                 // Un muro a la mitad: dos vasos (Cell.js)
                 if (box.split && (d = box.split + r[i] - Math.abs(x[k])) > 0) U += this._wall(i, d, x[k] < 0 ? -1 : 1, 0, 0, null, box.e);
             }
-            if (vessel) U += this._glass(i, vessel.parts);
+            if (vessel?.parts) U += this._glass(i, vessel.parts);
+            if (vessel?.tube)  U += this._barrel(i, vessel.tube);
             if (sphere) {
                 const dx = x[k], dy = x[k + 1] - sphere.y, dz = x[k + 2], R = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
                 if ((d = R - sphere.R + r[i]) > 0) {
@@ -793,6 +798,16 @@ export class Engine {
             if (d < least) { least = d; nx = -dx / R; ny = -dy / R; nz = -Z / R; }
         }
         return this._wall(i, least, nx, ny, nz, null, 1);
+    }
+
+    /** Tubo parado con émbolo (Syringe.js): pared redonda, fondo y tapa a la altura h */
+    _barrel(i, tube) {
+        const { x, r } = this, k = i * 3, X = x[k], Y = x[k + 1] - tube.floor, Z = x[k + 2], R = Math.sqrt(X * X + Z * Z) || 1;
+        let d, U = 0;
+        if ((d = R + r[i] - tube.R) > 0) U += this._wall(i, d, -X / R, 0, -Z / R, null, 1);
+        if ((d = r[i] - Y) > 0)          U += this._wall(i, d, 0, 1, 0, null, 1);
+        if ((d = Y + r[i] - tube.h) > 0) U += this._wall(i, d, 0, -1, 0, null, 1);
+        return U;
     }
 
     /** Lo que toca una pared con temperatura se acerca a ella (Langevin local) */
@@ -826,7 +841,7 @@ export class Engine {
 
         this._pushTime += dt;
         if (env.wallArea && this._pushTime > 1) {
-            const P = this._push / this._pushTime / env.wallArea / ACC * ATM, a = 1 - Math.exp(-this._pushTime / 1500);
+            const P = this._push / this._pushTime / env.wallArea / ACC * ATM, a = 1 - Math.exp(-this._pushTime / (env.pressureTau ?? 1500));
             this.pressure += (P - this.pressure) * a;
             this._push = this._pushTime = 0;
         } else if (!env.wallArea) { this.pressure = 0; this._push = this._pushTime = 0; }

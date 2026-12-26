@@ -331,6 +331,15 @@
     "salt": "Salt in the flask: {n} of {m} ions",
     "why": "Heat sets waters free; they cross the tube bouncing off the glass and gather again where it is cold. Some go back. Salt ions pull on each other much harder and stay.\nThe container is hypothetical: invisible walls, not glass atoms.\nExaggerated: water boils at 373 K, but we use more so it happens in seconds. Gravity is also greatly increased, because at this size you barely feel it."
   },
+  "air": {
+    "name": "Syringe with air",
+    "pressure": "Pressure",
+    "space": "Space",
+    "heat": "Heat",
+    "note": "Write it down",
+    "product": "space × atm",
+    "why": "Pressure is knocks: each flash is a molecule bouncing off. With less space they hit more often; with more heat, more often and harder.\nMove the plunger with your finger or the slider. Push it fast and the air heats up, like a bicycle pump.\nThe numbers jump because there are only 30 molecules. Wait a few seconds before writing one down.\nThe tube is hypothetical: invisible walls, no atoms. And the air is very squeezed: at normal pressure, this space would hold less than one molecule."
+  },
   "rx": {
     "scene_cell": "Battery",
     "anode": "Zinc · anode (−)",

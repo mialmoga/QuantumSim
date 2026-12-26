@@ -507,6 +507,7 @@
         <button class="btn btn--panel" id="rxRust">🟤 <span data-i18n="rx.scene_rust">Óxido</span></button>
         <button class="btn btn--panel" id="rxCell">🔋 <span data-i18n="rx.scene_cell">Pila</span> <small>Zn · Cu</small></button>
         <button class="btn btn--panel" id="stillWater">⚗️ <span data-i18n="still.name">Destilación</span></button>
+        <button class="btn btn--panel" id="syringeAir">💉 <span data-i18n="air.name">Jeringa con aire</span></button>
     </div>
     <div class="seg-ctrl seg-ctrl--3" class="mb-md">
         <button class="seg-btn seg-btn--active" id="showMolecules">⚗️ <span data-i18n="add.molecules">Moléculas</span></button>
@@ -645,6 +646,14 @@
         <div class="rx-half" id="stillPassed"></div>
         <div class="rx-half" id="stillSalt"></div>
         <div id="stillWhy" class="hidden temp-hud__why"><p data-i18n="still.why">El recipiente es hipotético.</p></div>
+    </div>
+    <div class="temp-hud__acid hidden" id="hudAir">
+        <button id="airMore" aria-expanded="false"><span class="solid-one" data-i18n="air.pressure">Presión</span><span id="airP"></span><i>ⓘ</i></button>
+        <label class="still-heat"><span data-i18n="air.space">Espacio</span> <input type="range" id="airRoom" min="15" max="100" value="100"><span id="airSpace"></span></label>
+        <label class="still-heat"><span data-i18n="air.heat">Calor</span> <input type="range" id="airHeat" min="100" max="900" step="10" value="300"><span id="airWant"></span></label>
+        <button id="airNote">📌 <span data-i18n="air.note">Anotar medida</span></button>
+        <table id="airNotes" class="hidden"></table>
+        <div id="airWhy" class="hidden temp-hud__why"><p data-i18n="air.why">El recipiente es hipotético.</p></div>
     </div>
     <div class="temp-hud__row" id="hudMode"><span class="temp-hud__label">🎓 <span data-i18n="reactions.hud">Barreras al 30%</span></span></div>
     </div>
