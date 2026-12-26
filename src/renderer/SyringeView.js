@@ -12,6 +12,19 @@ import { shine, label } from './CellView.js';
 const FLASHES = 48, FADE = 0.35;                       // s
 const TOP = AIR.floor + AIR.high + 350;
 
+/** Vidrio de un vaso; uWarm −1…1 lo tiñe de frío o de caliente */
+export const GLASS = () => new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uWarm: { value: 0 } },
+        vertexShader: `varying vec3 vN, vV;
+            void main() { vec4 m = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -m.xyz; gl_Position = projectionMatrix * m; }`,
+        fragmentShader: `uniform float uWarm; varying vec3 vN, vV;
+            void main() {
+                vec3 n = normalize(vN), v = normalize(vV); n = dot(n, v) < 0.0 ? -n : n;
+                float e = 1.0 - dot(n, v), s = pow(max(dot(n, normalize(normalize(vec3(-0.5, 0.1, 0.6)) + v)), 0.0), 120.0);
+                vec3 c = mix(vec3(0.62, 0.84, 1.0), uWarm > 0.0 ? vec3(1.0, 0.6, 0.35) : vec3(0.3, 0.5, 1.0), abs(uWarm) * 0.75);
+                gl_FragColor = vec4(c + s * 0.6, 0.03 + 0.5 * e * e * e + s * 0.3); }`,
+});
+
 export class SyringeView {
 
     constructor({ scene, world, camera, canvas }) {
@@ -43,17 +56,7 @@ export class SyringeView {
     _build() {
         const g = this.group = new THREE.Group();
         g.name = 'syringe';
-        this._glass = new THREE.ShaderMaterial({
-            transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uWarm: { value: 0 } },
-            vertexShader: `varying vec3 vN, vV;
-                void main() { vec4 m = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -m.xyz; gl_Position = projectionMatrix * m; }`,
-            fragmentShader: `uniform float uWarm; varying vec3 vN, vV;
-                void main() {
-                    vec3 n = normalize(vN), v = normalize(vV); n = dot(n, v) < 0.0 ? -n : n;
-                    float e = 1.0 - dot(n, v), s = pow(max(dot(n, normalize(normalize(vec3(-0.5, 0.1, 0.6)) + v)), 0.0), 120.0);
-                    vec3 c = mix(vec3(0.62, 0.84, 1.0), uWarm > 0.0 ? vec3(1.0, 0.6, 0.35) : vec3(0.3, 0.5, 1.0), abs(uWarm) * 0.75);
-                    gl_FragColor = vec4(c + s * 0.6, 0.03 + 0.5 * e * e * e + s * 0.3); }`,
-        });
+        this._glass = GLASS();
         const glass = (geo, y) => { const m = new THREE.Mesh(geo, this._glass); m.position.y = y; m.renderOrder = 6; g.add(m); return m; };
         glass(new THREE.CylinderGeometry(AIR.R, AIR.R, TOP - AIR.floor, 64, 1, true), (TOP + AIR.floor) / 2);
         glass(new THREE.CircleGeometry(AIR.R, 64), AIR.floor).rotation.x = -Math.PI / 2;

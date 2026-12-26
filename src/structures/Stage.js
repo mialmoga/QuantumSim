@@ -14,6 +14,7 @@ import { PAIRS }   from '../physics/Redox.js';
 import { CELL }    from '../physics/Cell.js';
 import { STILL }   from '../physics/Still.js';
 import { AIR }     from '../physics/Syringe.js';
+import { SIEVE }   from '../physics/Filter.js';
 
 const WATER_A3 = 30;       // Å³ por molécula de agua líquida
 const ROOM     = 1.35;     // aire de más para que se puedan mover
@@ -218,4 +219,40 @@ export async function syringe(world, qr, factory) {
     if (scene.fog) scene.fog.density = Math.min(0.00028, 0.55 / d);
     controls.update();
     return names.length;
+}
+
+/** Filtro: agua con granitos de AgCl y una sal disuelta, arriba de la malla */
+export async function filter(world, qr, factory) {
+    const list = factory.getList(), water = list.find(m => m.formula === 'H₂O'), salt = list.find(m => m.formula === 'NaNO₃'), base = SIEVE.y + 420, D = 277, taken = [];
+    setCheck('boxToggle', false);
+    // Granitos ya hechos: 2×2×4 iones acostados
+    for (let g = 0; g < SIEVE.grains; g++) {
+        const a = g / SIEVE.grains * 2 * Math.PI, c = new THREE.Vector3(480 * Math.cos(a), base + 700 + g * 300, 480 * Math.sin(a)), turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a + Math.PI / 2);
+        for (let i = 0; i < 16; i++) {
+            const [x, y, z] = [i & 1, i >> 1 & 1, i >> 2], q = new THREE.Vector3((z - 1.5) * D, (y - 0.5) * D, (x - 0.5) * D).applyQuaternion(turn).add(c), plus = (x + y + z) % 2 === 0;
+            await world.addAtom(plus ? 'Ag' : 'Cl', q, { charge: plus ? 1 : -1 });
+            taken.push(q);
+        }
+    }
+    const spot = (gap, room, tall = 1500) => {
+        for (let k = 0; ; k++) {
+            const q = new THREE.Vector3((Math.random() * 2 - 1) * SIEVE.R, base + Math.random() * tall, (Math.random() * 2 - 1) * SIEVE.R);
+            if (Math.hypot(q.x, q.z) < SIEVE.R - room && taken.every(s => s.distanceTo(q) > gap)) { taken.push(q); return q; }
+            if (k > 3000) { gap -= 10; k = 0; }
+        }
+    };
+    for (let i = 0; i < 3; i++) await factory.create(salt.index, spot(420, 420, 60));
+    for (let i = 0; i < SIEVE.waters; i++) {
+        const p = spot(330, 190), { atoms } = await factory.create(water.index, p), q = new THREE.Quaternion().random();
+        for (const a of atoms) a.position.sub(p).applyQuaternion(q).add(p);
+    }
+    world.params.sieve = 1;
+    world.relax(300);
+    const { camera, controls, scene } = qr, d = Math.max(SIEVE.high * (camera.aspect < 1 ? 1.75 : 1.42), 3900 / camera.aspect) / 2 / Math.tan(camera.fov * Math.PI / 360);
+    controls.maxDistance = Math.max(controls.maxDistance, d);
+    controls.target.set(camera.aspect < 1 ? 250 : 0, SIEVE.y + (camera.aspect < 1 ? 450 : 0), 0);
+    camera.position.set(controls.target.x + d * 0.08, controls.target.y + d * 0.3, d * 0.95);
+    if (scene.fog) scene.fog.density = Math.min(0.00028, 0.55 / d);
+    controls.update();
+    return SIEVE.waters;
 }

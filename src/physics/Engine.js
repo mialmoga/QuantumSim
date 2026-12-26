@@ -772,6 +772,7 @@ export class Engine {
             }
             if (vessel?.parts) U += this._glass(i, vessel.parts);
             if (vessel?.tube)  U += this._barrel(i, vessel.tube);
+            if (vessel?.sieve) U += this._mesh(i, vessel.sieve);
             if (sphere) {
                 const dx = x[k], dy = x[k + 1] - sphere.y, dz = x[k + 2], R = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
                 if ((d = R - sphere.R + r[i]) > 0) {
@@ -808,6 +809,17 @@ export class Engine {
         if ((d = r[i] - Y) > 0)          U += this._wall(i, d, 0, 1, 0, null, 1);
         if ((d = Y + r[i] - tube.h) > 0) U += this._wall(i, d, 0, -1, 0, null, 1);
         return U;
+    }
+
+    /** Malla acostada con hoyos redondos (Filter.js): empuja hacia arriba, hacia abajo o al centro del hoyo, lo que quede más cerca */
+    _mesh(i, m) {
+        const { x, r } = this, k = i * 3, Y = x[k + 1] - m.y, R = r[i] + m.pad, d = m.half + R - Math.abs(Y);
+        if (d <= 0) return 0;
+        let q = Infinity, ux = 0, uz = 0;
+        for (const [a, c] of m.at) { const X = a - x[k], Z = c - x[k + 2], D = Math.sqrt(X * X + Z * Z); if (D < q) { q = D; ux = X / (D || 1); uz = Z / (D || 1); } }
+        const side = q + R - m.p;
+        if (side <= 0) return 0;
+        return side < d ? this._wall(i, side, ux, 0, uz, null, 1) : this._wall(i, d, 0, Y < 0 ? -1 : 1, 0, null, 1);
     }
 
     /** Lo que toca una pared con temperatura se acerca a ella (Langevin local) */

@@ -21,6 +21,7 @@ import { tickCatalystCard } from './CatalystCard.js';
 import { tickRedoxCard, countElectrons } from './RedoxCard.js';
 import { tickStillCard } from './StillCard.js';
 import { tickSyringeCard } from './SyringeCard.js';
+import { tickFilterCard } from './FilterCard.js';
 import { hudSays } from './HudPanel.js';
 import { CELL }    from '../physics/Cell.js';
 import { acidity, basicity } from '../physics/Acids.js';
@@ -769,6 +770,7 @@ function _updateTempReadouts() {
     tickRedoxCard();
     tickStillCard();
     tickSyringeCard();
+    tickFilterCard();
     const gas = Object.entries(_world.reactions.grains.gas ?? {});
     document.getElementById('hudGas')?.classList.toggle('hidden', !gas.length);
     set('gasList', gas.map(([g, n]) => `${g}↑ ×${n}`).join('  '));

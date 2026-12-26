@@ -508,6 +508,7 @@
         <button class="btn btn--panel" id="rxCell">🔋 <span data-i18n="rx.scene_cell">Pila</span> <small>Zn · Cu</small></button>
         <button class="btn btn--panel" id="stillWater">⚗️ <span data-i18n="still.name">Destilación</span></button>
         <button class="btn btn--panel" id="syringeAir">💉 <span data-i18n="air.name">Jeringa con aire</span></button>
+        <button class="btn btn--panel" id="filterMud">☕ <span data-i18n="filter.name">Filtro</span></button>
     </div>
     <div class="seg-ctrl seg-ctrl--3" class="mb-md">
         <button class="seg-btn seg-btn--active" id="showMolecules">⚗️ <span data-i18n="add.molecules">Moléculas</span></button>
@@ -654,6 +655,15 @@
         <button id="airNote">📌 <span data-i18n="air.note">Anotar medida</span></button>
         <table id="airNotes" class="hidden"></table>
         <div id="airWhy" class="hidden temp-hud__why"><p data-i18n="air.why">El recipiente es hipotético.</p></div>
+    </div>
+    <div class="temp-hud__acid hidden" id="hudFilter">
+        <button id="filterMore" aria-expanded="false"><span class="solid-one" data-i18n="filter.name">Filtro</span><i>ⓘ</i></button>
+        <div class="rx-half" data-i18n="filter.holes">Tamaño de los hoyitos</div>
+        <div class="seg-ctrl cat-seg" id="sieveSeg"><button class="seg-btn" id="sieve0" data-i18n="filter.small">Chicos</button><button class="seg-btn" id="sieve1" data-i18n="filter.medium">Medianos</button><button class="seg-btn" id="sieve2" data-i18n="filter.big">Grande</button></div>
+        <div class="rx-half" id="filterWater"></div>
+        <div class="rx-half" id="filterLoose"></div>
+        <div class="rx-half" id="filterSolid"></div>
+        <div id="filterWhy" class="hidden temp-hud__why"><p data-i18n="filter.why">La malla es hipotética.</p></div>
     </div>
     <div class="temp-hud__row" id="hudMode"><span class="temp-hud__label">🎓 <span data-i18n="reactions.hud">Barreras al 30%</span></span></div>
     </div>

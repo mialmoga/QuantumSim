@@ -31,6 +31,7 @@ import { Bond } from './Bond.js';
 import { CELL } from '../physics/Cell.js';
 import { STILL, stillOn, vessel } from '../physics/Still.js';
 import { AIR, tube, area }        from '../physics/Syringe.js';
+import { SIEVE, filterVessel }    from '../physics/Filter.js';
 import { ElementLoader } from '../data/ElementLoader.js';
 import { Engine, IONS }  from '../physics/Engine.js';
 import { bondData }      from '../physics/BondData.js';
@@ -170,6 +171,7 @@ export class World {
             reactionsEnabled: true,       // ⚗️ reacciones (src/physics/Reactions.js)
             recipe:           '',         // escena de catalizador en curso (Catalyst.js)
             bridge:           true,       // puente salino de la pila (Cell.js)
+            sieve: 1,                      // hoyos del filtro (Filter.js): 0 chicos, 1 medianos, 2 grandes
             airT: AIR.start, airTo: AIR.high, airNow: AIR.high,                // jeringa (Syringe.js): K, a dónde va el émbolo, dónde está
             stillT:           STILL.start, // calor de la destilación (Still.js)
             reactionMode:     'didactic', // 'didactic' baja las barreras a 30% | 'realistic'
@@ -637,6 +639,9 @@ export class World {
             const D = env.box.depth ? Math.max(2 * (env.box.depth - s), 1) : L;
             env.wallArea = 2 * L * D + 2 * (L + D) * H;
         }
+        if (p.recipe === 'filter') Object.assign(env, {
+            vessel: filterVessel(p.sieve), gravity: SIEVE.gravity, box: null, floor: null, ceiling: null, sphere: null,
+        });
         if (p.recipe === 'syringe') Object.assign(env, {
             vessel: { tube: tube(p) }, gravity: 0, drag: 0, bathT: p.airT, bathTau: AIR.cooling, startT: p.airT,
             box: null, floor: null, ceiling: null, sphere: null, wallArea: area(p.airNow), pressureTau: 15000, touch: AIR.touch,

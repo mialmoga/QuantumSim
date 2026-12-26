@@ -42,6 +42,7 @@ import { ElectronView }               from './src/renderer/ElectronView.js';
 import { MetalView }                  from './src/renderer/MetalView.js';
 import { HBondView }                  from './src/renderer/HBondView.js';
 import { IonView, ionicPair }         from './src/renderer/IonView.js';
+import { FilterView }                 from './src/renderer/FilterView.js';
 import { SyringeView }                from './src/renderer/SyringeView.js';
 import { StillView }                  from './src/renderer/StillView.js';
 import { CellView }                   from './src/renderer/CellView.js';
@@ -978,6 +979,7 @@ async function init() {
         if (hbondBox) { hbondBox.checked = hbonds.enabled; hbondBox.addEventListener('change', () => hbonds.setEnabled(hbondBox.checked)); }
         const cellView = new CellView({ scene: qr.scene, world });
         const stillView = new StillView({ scene: qr.scene, world });
+        const filterView = new FilterView({ scene: qr.scene, world });
         const syringeView = new SyringeView({ scene: qr.scene, world, camera: qr.camera, canvas: qr.renderer.domElement });
         document.addEventListener('electrons', e => electrons.add(e.detail.map(p => cellView.route(p))));
         const grains = world.reactions.grains;
@@ -988,7 +990,7 @@ async function init() {
         const clearAll = () => {
             _clouds.close();
             state._clearSel();
-            if (world.params.recipe === 'cell' || world.params.recipe === 'still' || world.params.recipe === 'syringe') { world.params.recipe = ''; document.getElementById('modeDidactic')?.click(); }
+            if (['cell', 'still', 'syringe', 'filter'].includes(world.params.recipe)) { world.params.recipe = ''; document.getElementById('modeDidactic')?.click(); }
             for (const id of [...world.atoms.keys()]) { pool.onAtomRemoved(id); world.removeAtom(id); }
         };
         AddPanel.init(world, qr, clearAll).catch(err => DevConsole.warn('AddPanel: ' + err.message));
@@ -1273,6 +1275,7 @@ async function init() {
             ions.tick(dt, _clouds.active);
             stillView.tick(dt);
             syringeView.tick(dt);
+            filterView.tick();
             cellView.tick(dt, !cellView.group || world.reactions.redox.bridged);
             hbonds.tick(dt, qr.renderer.domElement.height, _clouds.active);
             marks.tick(dt, world._running || (!!world.mirror && document.body.dataset.mode === 'sim'));
