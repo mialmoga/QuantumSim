@@ -22,5 +22,17 @@
   "file": "sal-en-agua.qsim",
   "title": "Disolver sal",
   "scenes": 5
+ },
+ {
+  "id": "acidosybases01",
+  "file": "acidos-y-bases.qsim",
+  "title": "Ácidos y bases",
+  "scenes": 5
+ },
+ {
+  "id": "precipitados01",
+  "file": "precipitados.qsim",
+  "title": "Precipitados",
+  "scenes": 6
  }
 ]
