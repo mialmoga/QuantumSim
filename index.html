@@ -506,6 +506,7 @@
         <button class="btn btn--panel" id="rxAcid">⚡ <span data-i18n="rx.scene_acid">Zinc en ácido</span></button>
         <button class="btn btn--panel" id="rxRust">🟤 <span data-i18n="rx.scene_rust">Óxido</span></button>
         <button class="btn btn--panel" id="rxCell">🔋 <span data-i18n="rx.scene_cell">Pila</span> <small>Zn · Cu</small></button>
+        <button class="btn btn--panel" id="stillWater">⚗️ <span data-i18n="still.name">Destilación</span></button>
     </div>
     <div class="seg-ctrl seg-ctrl--3" class="mb-md">
         <button class="seg-btn seg-btn--active" id="showMolecules">⚗️ <span data-i18n="add.molecules">Moléculas</span></button>
@@ -637,6 +638,13 @@
         <div class="rx-half" id="rxPassed"></div>
         <div class="rx-half" id="rxCharges"></div>
         <div id="rxWhy" class="hidden temp-hud__why"><p data-i18n="rx.why">Los electrones pasan al que más los quiere.</p></div>
+    </div>
+    <div class="temp-hud__acid hidden" id="hudStill">
+        <button id="stillMore" aria-expanded="false"><span class="solid-one" data-i18n="still.name">Destilación</span><span id="stillTemps"></span><i>ⓘ</i></button>
+        <label class="still-heat">🔥 <span data-i18n="still.heat">Calor</span> <input type="range" id="stillHeat" min="300" max="1000" value="750"></label>
+        <div class="rx-half" id="stillPassed"></div>
+        <div class="rx-half" id="stillSalt"></div>
+        <div id="stillWhy" class="hidden temp-hud__why"><p data-i18n="still.why">El recipiente es hipotético.</p></div>
     </div>
     <div class="temp-hud__row" id="hudMode"><span class="temp-hud__label">🎓 <span data-i18n="reactions.hud">Barreras al 30%</span></span></div>
     </div>

@@ -1997,6 +1997,8 @@ body[data-mode="design"] #temp-hud { display: none; }
 /* ── Catalizador ── */
 .cat-spent { font-size: 11px; color: #7ddc8a; padding-bottom: 4px; }
 .cat-spent:empty { display: none; }
+.still-heat { pointer-events: auto; display: flex; align-items: center; gap: 6px; font-size: 11.5px; padding: 6px 0; }
+.still-heat input { flex: 1; min-width: 90px; }
 .cat-seg { pointer-events: auto; margin: 2px 0 4px; }
 .temp-hud__acid .cat-seg button { display: block; width: auto; padding: 6px 8px; text-align: center; }
 #catHill svg { display: block; width: 214px; max-width: 100%; }

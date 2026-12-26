@@ -29,6 +29,7 @@ import * as THREE from 'three';
 import { Atom } from './Atom.js';
 import { Bond } from './Bond.js';
 import { CELL } from '../physics/Cell.js';
+import { STILL, stillOn, vessel } from '../physics/Still.js';
 import { ElementLoader } from '../data/ElementLoader.js';
 import { Engine, IONS }  from '../physics/Engine.js';
 import { bondData }      from '../physics/BondData.js';
@@ -168,6 +169,7 @@ export class World {
             reactionsEnabled: true,       // ⚗️ reacciones (src/physics/Reactions.js)
             recipe:           '',         // escena de catalizador en curso (Catalyst.js)
             bridge:           true,       // puente salino de la pila (Cell.js)
+            stillT:           STILL.start, // calor de la destilación (Still.js)
             reactionMode:     'didactic', // 'didactic' baja las barreras a 30% | 'realistic'
             pauliStrength:    500.0,      // repulsión de contacto; 500 = real
             gravityMultiplier: DEFAULT_GRAVITY_MULTIPLIER,
@@ -619,6 +621,8 @@ export class World {
             pairLength:    (a, b) => bondData(a, b).pm,
             wallArea:      0,
         };
+        const still = stillOn(this);
+        if (still) Object.assign(env, { vessel: vessel(still), gravity: STILL.gravity, bathT: env.bathT ?? still, box: null, floor: null, ceiling: null, sphere: null });
         if (this._angleSeen !== env.angleStrength || this._autoSeen !== p.autoBond) {
             this._angleSeen = env.angleStrength; this._autoSeen = p.autoBond;
             this.engine.dirty = true;

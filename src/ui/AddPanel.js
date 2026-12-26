@@ -17,8 +17,9 @@ import { initRedoxCard } from './RedoxCard.js';
 import * as THREE from 'three';
 import { MoleculeFactory }  from '../structures/MoleculeFactory.js';
 import { CrystalFactory }   from '../structures/CrystalFactory.js';
-import { addWater, saltWater, dissolve, catalysis, redox, battery, setSlider, setCheck, setBox, frame } from '../structures/Stage.js';
+import { addWater, saltWater, dissolve, catalysis, redox, battery, still, setSlider, setCheck, setBox, frame } from '../structures/Stage.js';
 import { SnowflakeFactory }  from '../structures/SnowflakeFactory.js';
+import { initStillCard }     from './StillCard.js';
 import { t, getLanguage }    from '../data/i18n.js';
 
 let _world    = null;
@@ -197,6 +198,14 @@ function _connectWater(clear) {
         await go(document.getElementById(`rxMetal${PAIRS[id].metals.indexOf(metal)}`), () => electro(id, metal));
         document.getElementById('modeSim')?.click();
     });
+    run('stillWater', () => {
+        clear();
+        _world.params.recipe = 'still';
+        setSlider('timeSpeedSlider', 3.7);
+        document.getElementById('modeRealistic')?.click();
+        return still(_world, _qr, _factory);
+    });
+    initStillCard(_world);
     run('addWater',  () => {
         if (_world.atoms.size > MAX_ATOMS) throw new Error(t('equation.too_many').replace('{x}', MAX_ATOMS));
         return addWater(_world, _qr, _factory, WATERS);

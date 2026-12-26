@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { t } from '../data/i18n.js';
 import { tickCatalystCard } from './CatalystCard.js';
 import { tickRedoxCard, countElectrons } from './RedoxCard.js';
+import { tickStillCard } from './StillCard.js';
 import { hudSays } from './HudPanel.js';
 import { CELL }    from '../physics/Cell.js';
 import { acidity, basicity } from '../physics/Acids.js';
@@ -765,6 +766,7 @@ function _updateTempReadouts() {
     _updateSolid();
     tickCatalystCard();
     tickRedoxCard();
+    tickStillCard();
     const gas = Object.entries(_world.reactions.grains.gas ?? {});
     document.getElementById('hudGas')?.classList.toggle('hidden', !gas.length);
     set('gasList', gas.map(([g, n]) => `${g}↑ ×${n}`).join('  '));

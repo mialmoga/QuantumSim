@@ -322,6 +322,15 @@
     "hill": "Barrera de energía con y sin catalizador",
     "why": "El catalizador no se gasta ni cambia el calor que sale: solo baja la montaña que hay que subir. El * marca lo que está pegado al metal.\nLos pasos y las barreras son medidas. Con ellas tardaría de microsegundos a horas, así que el reloj de la reacción va acelerado, igual con placa que sin ella."
   },
+  "still": {
+    "name": "Destilación",
+    "heat": "Calor",
+    "hot": "Caliente · agua con sal",
+    "cold": "Frío · agua sola",
+    "passed": "Pasaron {n} de {m} aguas",
+    "salt": "Sal en el matraz: {n} de {m} iones",
+    "why": "El calor suelta a las aguas; cruzan el tubo chocando con el vidrio y en lo frío se vuelven a juntar. Algunas se regresan. Los iones de la sal se jalan mucho más fuerte y no se sueltan.\nEl recipiente es hipotético: son paredes invisibles, no átomos de vidrio.\nExagerado: el agua hierve a 373 K, pero aquí usamos más para que pase en segundos. También la gravedad está muy aumentada, porque a este tamaño casi no se siente."
+  },
   "rx": {
     "scene_cell": "Pila",
     "anode": "Zinc · ánodo (−)",

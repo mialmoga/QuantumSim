@@ -52,5 +52,11 @@
   "file": "oxido-y-pila.qsim",
   "title": "Óxido y pila",
   "scenes": 5
+ },
+ {
+  "id": "destilacion01",
+  "file": "quitar-la-sal.qsim",
+  "title": "¿Cómo le quitas la sal al agua de mar?",
+  "scenes": 5
  }
 ]

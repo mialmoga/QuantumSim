@@ -322,6 +322,15 @@
     "hill": "Energy barrier with and without a catalyst",
     "why": "The catalyst is not used up and does not change the heat released: it only lowers the hill to climb. The * marks what is stuck to the metal.\nThe steps and barriers are measured values. With them it would take from microseconds to hours, so the reaction clock is sped up, equally with and without the plate."
   },
+  "still": {
+    "name": "Distillation",
+    "heat": "Heat",
+    "hot": "Hot · salty water",
+    "cold": "Cold · just water",
+    "passed": "{n} of {m} waters crossed",
+    "salt": "Salt in the flask: {n} of {m} ions",
+    "why": "Heat sets waters free; they cross the tube bouncing off the glass and gather again where it is cold. Some go back. Salt ions pull on each other much harder and stay.\nThe container is hypothetical: invisible walls, not glass atoms.\nExaggerated: water boils at 373 K, but we use more so it happens in seconds. Gravity is also greatly increased, because at this size you barely feel it."
+  },
   "rx": {
     "scene_cell": "Battery",
     "anode": "Zinc · anode (−)",

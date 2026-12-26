@@ -83,14 +83,14 @@ export class CellView {
         this._bulb.position.set(0, high + 70, 0);
         this._coil = new THREE.Mesh(new THREE.TorusGeometry(48, 9, 8, 24), new THREE.MeshBasicMaterial({ color: 0x554433 }));
         this._coil.position.copy(this._bulb.position);
-        this._halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: _shine(), blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+        this._halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: shine(), blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false, fog: false }));
         this._halo.position.copy(this._bulb.position);
         this._halo.scale.setScalar(1100);
         g.add(pane, rim, this._tube, cable, this._coil, this._bulb, this._halo);
         for (const [s, key, color] of [[-1, 'rx.anode', '#a9c4e8'], [1, 'rx.cathode', '#f0a070']]) {
-            const label = _label(t(key), color);
-            label.position.set(s * CELL.cx, floor - 150, CELL.depth);
-            g.add(label);
+            const sign = label(t(key), color);
+            sign.position.set(s * CELL.cx, floor - 150, CELL.depth);
+            g.add(sign);
         }
         g.traverse(o => { o.raycast = () => {}; });
         this._scene.add(g);
@@ -98,16 +98,17 @@ export class CellView {
     }
 }
 
-function _shine() {
+/** Resplandor redondo. Colores: centro y orilla */
+export function shine([core, edge] = ['255,225,150', '255,170,60']) {
     const c = document.createElement('canvas'), g = c.getContext('2d');
     c.width = c.height = 128;
     const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    r.addColorStop(0, 'rgba(255,225,150,0.9)'); r.addColorStop(0.25, 'rgba(255,190,90,0.4)'); r.addColorStop(1, 'rgba(255,170,60,0)');
+    r.addColorStop(0, `rgba(${core},0.9)`); r.addColorStop(0.25, `rgba(${edge},0.4)`); r.addColorStop(1, `rgba(${edge},0)`);
     g.fillStyle = r; g.fillRect(0, 0, 128, 128);
     return new THREE.CanvasTexture(c);
 }
 
-function _label(text, color) {
+export function label(text, color) {
     const c = document.createElement('canvas'), g = c.getContext('2d');
     c.width = 512; c.height = 96;
     g.font = '600 52px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';

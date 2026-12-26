@@ -42,6 +42,7 @@ import { ElectronView }               from './src/renderer/ElectronView.js';
 import { MetalView }                  from './src/renderer/MetalView.js';
 import { HBondView }                  from './src/renderer/HBondView.js';
 import { IonView, ionicPair }         from './src/renderer/IonView.js';
+import { StillView }                  from './src/renderer/StillView.js';
 import { CellView }                   from './src/renderer/CellView.js';
 import { initHudPanel }               from './src/ui/HudPanel.js';
 import { GestureIntegration }         from './src/input/GestureIntegration.js';
@@ -975,6 +976,7 @@ async function init() {
         const hbondBox = document.getElementById('hbondsToggle');
         if (hbondBox) { hbondBox.checked = hbonds.enabled; hbondBox.addEventListener('change', () => hbonds.setEnabled(hbondBox.checked)); }
         const cellView = new CellView({ scene: qr.scene, world });
+        const stillView = new StillView({ scene: qr.scene, world });
         document.addEventListener('electrons', e => electrons.add(e.detail.map(p => cellView.route(p))));
         const grains = world.reactions.grains;
         let grainsAt = 0;
@@ -984,7 +986,7 @@ async function init() {
         const clearAll = () => {
             _clouds.close();
             state._clearSel();
-            if (world.params.recipe === 'cell') { world.params.recipe = ''; document.getElementById('modeDidactic')?.click(); }
+            if (world.params.recipe === 'cell' || world.params.recipe === 'still') { world.params.recipe = ''; document.getElementById('modeDidactic')?.click(); }
             for (const id of [...world.atoms.keys()]) { pool.onAtomRemoved(id); world.removeAtom(id); }
         };
         AddPanel.init(world, qr, clearAll).catch(err => DevConsole.warn('AddPanel: ' + err.message));
@@ -1267,6 +1269,7 @@ async function init() {
             surfaces.tick(dt, _clouds.active);
             metals.tick(dt, qr.renderer.domElement.height, _clouds.active);
             ions.tick(dt, _clouds.active);
+            stillView.tick(dt);
             cellView.tick(dt, !cellView.group || world.reactions.redox.bridged);
             hbonds.tick(dt, qr.renderer.domElement.height, _clouds.active);
             marks.tick(dt, world._running || (!!world.mirror && document.body.dataset.mode === 'sim'));

@@ -691,10 +691,16 @@ export class Engine {
         // Baño térmico (Langevin): frena y empuja en la proporción que da T
         if (env.bathT !== null) {
             const c = Math.exp(-dt / env.bathTau), s = Math.sqrt((1 - c * c) * KB * env.bathT * ACC);
+            const zone = env.vessel?.heat, hot = [0, 0];
             for (let i = 0, k = 0; i < n; i++, k += 3) {
                 if (!w[i]) continue;
-                const a = s * Math.sqrt(w[i]);
-                v[k] = v[k] * c + a * gauss(); v[k + 1] = v[k + 1] * c + a * gauss(); v[k + 2] = v[k + 2] * c + a * gauss();
+                let ci = c, a = s * Math.sqrt(w[i]);
+                if (zone) {                                       // cada parte del recipiente con su temperatura
+                    zone(x[k], x[k + 1], hot);
+                    ci = Math.exp(-dt / hot[1]);
+                    a = Math.sqrt((1 - ci * ci) * KB * hot[0] * ACC * w[i]);
+                }
+                v[k] = v[k] * ci + a * gauss(); v[k + 1] = v[k + 1] * ci + a * gauss(); v[k + 2] = v[k + 2] * ci + a * gauss();
             }
         }
         if (env.drag > 0) {
@@ -742,9 +748,9 @@ export class Engine {
 
     /** @returns {number} energía guardada en las paredes, eV */
     _walls(env) {
-        const { x, w, r, _n: n } = this, { floor, ceiling, box, sphere } = env;
+        const { x, w, r, _n: n } = this, { floor, ceiling, box, sphere, vessel } = env;
         this._wallF = 0; this._hot = [];
-        if (!floor && !ceiling && !box && !sphere) return 0;
+        if (!floor && !ceiling && !box && !sphere && !vessel) return 0;
         let U = 0;
         for (let i = 0, k = 0; i < n; i++, k += 3) {
             if (!w[i]) continue;
@@ -760,6 +766,7 @@ export class Engine {
                 // Un muro a la mitad: dos vasos (Cell.js)
                 if (box.split && (d = box.split + r[i] - Math.abs(x[k])) > 0) U += this._wall(i, d, x[k] < 0 ? -1 : 1, 0, 0, null, box.e);
             }
+            if (vessel) U += this._glass(i, vessel.parts);
             if (sphere) {
                 const dx = x[k], dy = x[k + 1] - sphere.y, dz = x[k + 2], R = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
                 if ((d = R - sphere.R + r[i]) > 0) {
@@ -769,6 +776,23 @@ export class Engine {
             }
         }
         return U;
+    }
+
+    /**
+     * Vidrio de un recipiente (Vessel.js): tramos de tubo [ax, ay, bx, by, R], redondos y unidos.
+     * Se está adentro si se está adentro de cualquiera; empuja el que falta menos por alcanzar.
+     */
+    _glass(i, parts) {
+        const { x, r } = this, k = i * 3, X = x[k], Y = x[k + 1], Z = x[k + 2];
+        let least = Infinity, nx = 0, ny = 0, nz = 0;
+        for (const p of parts) {
+            const ux = p[2] - p[0], uy = p[3] - p[1], L = ux * ux + uy * uy;
+            const t = L ? Math.max(0, Math.min(1, ((X - p[0]) * ux + (Y - p[1]) * uy) / L)) : 0;
+            const dx = X - p[0] - t * ux, dy = Y - p[1] - t * uy, R = Math.sqrt(dx * dx + dy * dy + Z * Z) || 1, d = R + r[i] - p[4];
+            if (d <= 0) return 0;
+            if (d < least) { least = d; nx = -dx / R; ny = -dy / R; nz = -Z / R; }
+        }
+        return this._wall(i, least, nx, ny, nz, null, 1);
     }
 
     /** Lo que toca una pared con temperatura se acerca a ella (Langevin local) */

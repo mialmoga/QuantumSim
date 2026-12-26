@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { RECIPES } from '../physics/Catalyst.js';
 import { PAIRS }   from '../physics/Redox.js';
 import { CELL }    from '../physics/Cell.js';
+import { STILL }   from '../physics/Still.js';
 
 const WATER_A3 = 30;       // Å³ por molécula de agua líquida
 const ROOM     = 1.35;     // aire de más para que se puedan mover
@@ -166,4 +167,30 @@ export async function battery(world, qr, factory, crystals) {
         qr.controls.update();
     }
     return CELL.waters * 2;
+}
+
+/** Destilación: agua con sal ya disuelta, en el fondo del matraz caliente */
+export async function still(world, qr, factory) {
+    const water = factory.getList().find(m => m.formula === 'H₂O'), [x, y, , , R] = STILL.parts[0], spots = [];
+    setCheck('boxToggle', false);
+    for (let gap = 330, tries = 0; spots.length < STILL.waters + STILL.salt * 2 && gap > 200; tries++) {
+        if (tries > 4000) { tries = 0; gap -= 12; }
+        const p = new THREE.Vector3().random().subScalar(0.5).multiplyScalar(2 * R - 360);
+        if (p.length() < R - 190 && p.y < 150 && spots.every(q => q.distanceTo(p) > gap)) spots.push(p);
+    }
+    for (const [k, p] of spots.entries()) {
+        p.add(new THREE.Vector3(x, y, 0));
+        if (k < STILL.salt * 2) { await world.addAtom(k % 2 ? 'Cl' : 'Na', p, { charge: k % 2 ? -1 : 1 }); continue; }
+        const { atoms } = await factory.create(water.index, p), q = new THREE.Quaternion().random();
+        for (const a of atoms) a.position.sub(p).applyQuaternion(q).add(p);
+    }
+    world.params.stillT = STILL.start;
+    world.relax(300);
+    const { camera, controls, scene } = qr, d = Math.max(2500, 3150 / camera.aspect) / 2 / Math.tan(camera.fov * Math.PI / 360) * 1.05 + 400;
+    controls.maxDistance = Math.max(controls.maxDistance, d);
+    controls.target.set(0, camera.aspect < 1 ? 450 : 480, 0);
+    camera.position.set(d * 0.08, 350 + d * 0.1, d);
+    if (scene.fog) scene.fog.density = Math.min(0.00028, 0.55 / d);
+    controls.update();
+    return STILL.waters;
 }
