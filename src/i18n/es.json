@@ -341,6 +341,7 @@
     "why": "La presión son golpes: cada destello es una molécula que rebota. Con menos espacio chocan más seguido; con más calor, más seguido y más fuerte.\nMueve el émbolo con el dedo o con la barra. Si lo aprietas rápido, el aire se calienta, como una bomba de bicicleta.\nLos números brincan porque son solo 30 moléculas. Espera unos segundos antes de anotar.\nEl tubo es hipotético: paredes invisibles, sin átomos. Y el aire está apretadísimo: a presión normal, en este espacio cabría menos de una molécula."
   },
   "filter": {
+    "rinse": "Enjuagar con agua limpia",
     "name": "Filtro",
     "holes": "Tamaño de los hoyitos",
     "small": "Chicos",
@@ -351,7 +352,7 @@
     "water": "Pasaron {n} de {m} aguas",
     "loose": "Sal disuelta que se coló: {n} de {m} iones",
     "solid": "Sólido que se quedó: {n} de {m}",
-    "why": "Pasa lo que cabe. El sólido son granitos de cloruro de plata, AgCl. La sal disuelta es nitrato de sodio: sus iones van sueltos, son casi tan chicos como un agua y se cuelan con ella.\nUn poco de agua siempre se queda mojando el sólido, y ahí se queda también algo de la sal.\nLa malla es hipotética: no tiene átomos.\nExagerado: los hoyitos de un filtro de café son miles de veces más grandes, y los granitos que detiene también. La gravedad está aumentadísima, porque a este tamaño el agua no cae: se queda pegada."
+    "why": "Pasa lo que cabe. El sólido son granitos de cloruro de plata, AgCl. La sal disuelta es nitrato de sodio: sus iones van sueltos, son casi tan chicos como un agua y se cuelan con ella.\nUn poco de agua siempre se queda mojando el sólido, y ahí se queda también algo de la sal. Al enjuagar, el agua limpia se lleva la que anda nadando. La que ya se pegó a la superficie del sólido casi no se suelta, y en un laboratorio también pasa.\nLa malla es hipotética: no tiene átomos.\nExagerado: los hoyitos de un filtro de café son miles de veces más grandes, y los granitos que detiene también. La gravedad está aumentadísima, porque a este tamaño el agua no cae: se queda pegada."
   },
   "rx": {
     "scene_cell": "Pila",

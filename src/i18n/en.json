@@ -341,6 +341,7 @@
     "why": "Pressure is knocks: each flash is a molecule bouncing off. With less space they hit more often; with more heat, more often and harder.\nMove the plunger with your finger or the slider. Push it fast and the air heats up, like a bicycle pump.\nThe numbers jump because there are only 30 molecules. Wait a few seconds before writing one down.\nThe tube is hypothetical: invisible walls, no atoms. And the air is very squeezed: at normal pressure, this space would hold less than one molecule."
   },
   "filter": {
+    "rinse": "Rinse with clean water",
     "name": "Filter",
     "holes": "Hole size",
     "small": "Small",
@@ -351,7 +352,7 @@
     "water": "{n} of {m} waters passed",
     "loose": "Dissolved salt that got through: {n} of {m} ions",
     "solid": "Solid that stayed: {n} of {m}",
-    "why": "What fits gets through. The solid is tiny grains of silver chloride, AgCl. The dissolved salt is sodium nitrate: its ions are loose, almost as small as a water, and slip through with it.\nA little water always stays wetting the solid, and some of the salt stays with it.\nThe mesh is hypothetical: it has no atoms.\nExaggerated: holes in a coffee filter are thousands of times bigger, and so are the grains it stops. Gravity is hugely increased, because at this size water does not fall: it clings."
+    "why": "What fits gets through. The solid is tiny grains of silver chloride, AgCl. The dissolved salt is sodium nitrate: its ions are loose, almost as small as a water, and slip through with it.\nA little water always stays wetting the solid, and some of the salt stays with it. Rinsing carries off the part still swimming. What has stuck to the surface of the solid barely comes loose, and that happens in real labs too.\nThe mesh is hypothetical: it has no atoms.\nExaggerated: holes in a coffee filter are thousands of times bigger, and so are the grains it stops. Gravity is hugely increased, because at this size water does not fall: it clings."
   },
   "rx": {
     "scene_cell": "Battery",

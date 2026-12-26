@@ -241,7 +241,7 @@ export async function filter(world, qr, factory) {
             if (k > 3000) { gap -= 10; k = 0; }
         }
     };
-    for (let i = 0; i < 3; i++) await factory.create(salt.index, spot(420, 420, 60));
+    for (let i = 0; i < SIEVE.salts; i++) await factory.create(salt.index, spot(420, 420, 60 + i * 260));
     for (let i = 0; i < SIEVE.waters; i++) {
         const p = spot(330, 190), { atoms } = await factory.create(water.index, p), q = new THREE.Quaternion().random();
         for (const a of atoms) a.position.sub(p).applyQuaternion(q).add(p);
@@ -255,4 +255,20 @@ export async function filter(world, qr, factory) {
     if (scene.fog) scene.fog.density = Math.min(0.00028, 0.55 / d);
     controls.update();
     return SIEVE.waters;
+}
+
+/** Enjuague del filtro: aguas limpias desde arriba. @returns {boolean} false si ya no caben */
+export async function rinse(world, factory) {
+    const water = factory.getList().find(m => m.formula === 'H₂O'), taken = [...world.atoms.values()].map(a => a.position.clone());
+    if ([...world.atoms.values()].filter(a => a.symbol === 'O' && a.bonds.size === 2).length >= SIEVE.waters + SIEVE.rinse * SIEVE.rinses) return false;
+    const top = SIEVE.floor + SIEVE.high - 200;
+    for (let i = 0, gap = 330, k = 0; i < SIEVE.rinse; k++) {
+        if (k > 3000) { k = 0; gap -= 15; }
+        const p = new THREE.Vector3((Math.random() * 2 - 1) * SIEVE.R, top - Math.random() * 900, (Math.random() * 2 - 1) * SIEVE.R);
+        if (Math.hypot(p.x, p.z) > SIEVE.R - 200 || taken.some(s => s.distanceTo(p) < gap)) continue;
+        const { atoms } = await factory.create(water.index, p), q = new THREE.Quaternion().random();
+        for (const a of atoms) a.position.sub(p).applyQuaternion(q).add(p);
+        taken.push(p); i++;
+    }
+    return true;
 }

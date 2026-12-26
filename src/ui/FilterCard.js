@@ -6,8 +6,15 @@ import { SIEVE, filterOn, filterCount } from '../physics/Filter.js';
 const $ = id => document.getElementById(id);
 let _world = null, _key = '';
 
-export function initFilterCard(world) {
+export function initFilterCard(world, rinse) {
     _world = world;
+    $('filterRinse')?.addEventListener('click', async e => {
+        const b = e.currentTarget;
+        if (_world.mirror || b.disabled) return;
+        b.disabled = true;                                 // un toque, un enjuague
+        try { await rinse(); } finally { _key = ''; }      // la tarjeta lo vuelve a prender si caben más
+        if (document.body.dataset.mode !== 'sim') $('modeSim')?.click();
+    });
     SIEVE.holes.forEach((_, n) => $(`sieve${n}`)?.addEventListener('click', () => { if (!_world.mirror) _world.params.sieve = n; }));
     $('filterMore')?.addEventListener('click', e => {
         const shut = $('filterWhy').classList.toggle('hidden');
@@ -25,6 +32,8 @@ export function tickFilterCard() {
     if (key === _key) return;
     _key = key;
     $('sieveSeg').classList.toggle('hidden', !!_world.mirror);
+    $('filterRinse').classList.toggle('hidden', !!_world.mirror);
+    $('filterRinse').disabled = n.water >= SIEVE.waters + SIEVE.rinse * SIEVE.rinses;
     SIEVE.holes.forEach((_, i) => $(`sieve${i}`).classList.toggle('seg-btn--active', i === size));
     const say = (id, key, a, b) => { $(id).textContent = t(key).replace('{n}', a).replace('{m}', b); };
     say('filterWater', 'filter.water', n.waterDown, n.water);

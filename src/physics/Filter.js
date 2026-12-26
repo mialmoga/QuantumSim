@@ -19,7 +19,7 @@ export const SIEVE = {
         { p: 395, at: ring(4, 640) },
         { p: 900, at: [[0, 0]] },
     ],
-    waters: 45, grains: 2,
+    waters: 45, grains: 2, salts: 5, rinse: 15, rinses: 2,      // aguas por enjuague y cuántos caben
 };
 
 function ring(n, r) { return Array.from({ length: n }, (_, i) => [r * Math.cos(i / n * 2 * Math.PI + 0.5), r * Math.sin(i / n * 2 * Math.PI + 0.5)]); }

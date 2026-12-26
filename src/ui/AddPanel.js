@@ -17,7 +17,7 @@ import { initRedoxCard } from './RedoxCard.js';
 import * as THREE from 'three';
 import { MoleculeFactory }  from '../structures/MoleculeFactory.js';
 import { CrystalFactory }   from '../structures/CrystalFactory.js';
-import { addWater, saltWater, dissolve, catalysis, redox, battery, still, syringe, filter, setSlider, setCheck, setBox, frame } from '../structures/Stage.js';
+import { addWater, saltWater, dissolve, catalysis, redox, battery, still, syringe, filter, rinse, setSlider, setCheck, setBox, frame } from '../structures/Stage.js';
 import { SnowflakeFactory }  from '../structures/SnowflakeFactory.js';
 import { initStillCard }     from './StillCard.js';
 import { initSyringeCard }   from './SyringeCard.js';
@@ -223,7 +223,7 @@ function _connectWater(clear) {
         document.getElementById('modeRealistic')?.click();
         return filter(_world, _qr, _factory);
     });
-    initFilterCard(_world);
+    initFilterCard(_world, () => rinse(_world, _factory));
     run('addWater',  () => {
         if (_world.atoms.size > MAX_ATOMS) throw new Error(t('equation.too_many').replace('{x}', MAX_ATOMS));
         return addWater(_world, _qr, _factory, WATERS);
