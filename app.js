@@ -41,6 +41,7 @@ import { ChargeMarks }                from './src/renderer/ChargeMarks.js';
 import { ElectronView }               from './src/renderer/ElectronView.js';
 import { MetalView }                  from './src/renderer/MetalView.js';
 import { HBondView }                  from './src/renderer/HBondView.js';
+import { initHudPanel }               from './src/ui/HudPanel.js';
 import { GestureIntegration }         from './src/input/GestureIntegration.js';
 import * as THREE                     from 'three';
 
@@ -959,9 +960,12 @@ async function init() {
 
         _clouds = new BondCloudView({ scene: qr.scene, world, pool });
         const surfaces = new SurfaceView({ scene: qr.scene, world, camera: qr.camera });
-        const marks = new ChargeMarks({ scene: qr.scene, world });
-        const markBoxes = ['acidMarks', 'solidMarks'].map(id => document.getElementById(id)).filter(Boolean);
-        for (const box of markBoxes) box.addEventListener('change', () => { marks.enabled = box.checked; for (const b of markBoxes) b.checked = box.checked; });
+        const marks = new ChargeMarks({ scene: qr.scene, world, camera: qr.camera });
+        const markBtns = [...document.querySelectorAll('#marksSeg [data-marks]')];
+        const markMode = mode => { marks.setMode(mode); for (const b of markBtns) { b.classList.toggle('seg-btn--active', b.dataset.marks === mode); b.setAttribute('aria-pressed', String(b.dataset.marks === mode)); } };
+        for (const b of markBtns) b.addEventListener('click', () => markMode(b.dataset.marks));
+        markMode(marks.mode);
+        initHudPanel();
         const electrons = new ElectronView(qr.scene);
         const metals = new MetalView({ scene: qr.scene, world, camera: qr.camera });
         const hbonds = new HBondView({ scene: qr.scene, world });
@@ -1251,7 +1255,7 @@ async function init() {
             surfaces.tick(dt, _clouds.active);
             metals.tick(dt, qr.renderer.domElement.height, _clouds.active);
             hbonds.tick(dt, qr.renderer.domElement.height, _clouds.active);
-            marks.tick();
+            marks.tick(dt, world._running || (!!world.mirror && document.body.dataset.mode === 'sim'));
             electrons.tick(dt, qr.renderer.domElement.height);
             // En pausa, o si mueve otro (alumno en un salón), nadie más revisa qué se hizo sólido
             if (!world._running && performance.now() - grainsAt > 400) { grainsAt = performance.now(); grains.scan(true); }

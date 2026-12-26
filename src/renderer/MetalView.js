@@ -135,10 +135,19 @@ export class MetalView {
         const have = new Map();
         for (const r of this._runs) have.set(r.home, (have.get(r.home) ?? 0) + 1);
         this._runs = this._runs.filter(r => near.has(r.home));
-        for (const [a, m] of near) for (let k = have.get(a) ?? 0; k < shared(a) && this._runs.length < MAX_E; k++) {
+        // En un cristal muy grande no se dibujan todos, pero sí parejo por todo el metal
+        let total = 0, due = 0;
+        for (const a of near.keys()) total += shared(a);
+        const part = Math.min(1, MAX_E / Math.max(1, total));
+        for (const [a, m] of near) {
+            due += shared(a) * part + 1e-9;
+            const mine = Math.floor(due);
+            due -= mine;
+            for (let k = have.get(a) ?? 0; k < mine && this._runs.length < MAX_E; k++) {
             const u = Math.random() * 2 - 1, f = Math.random() * 6.283, s = Math.sqrt(1 - u * u);
             this._runs.push({ home: a, a, b: m[Math.floor(Math.random() * m.length)], s: Math.random(), v: 0.75 + Math.random() * 0.5,
                 off: new THREE.Vector3(s * Math.cos(f), u, s * Math.sin(f)), axis: new THREE.Vector3(u, s * Math.sin(f), s * Math.cos(f)).normalize(), tail: null });
+            }
         }
     }
 

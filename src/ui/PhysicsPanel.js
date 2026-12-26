@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { t } from '../data/i18n.js';
 import { tickCatalystCard } from './CatalystCard.js';
 import { tickRedoxCard, countElectrons } from './RedoxCard.js';
+import { hudSays } from './HudPanel.js';
 import { acidity, basicity } from '../physics/Acids.js';
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -666,6 +667,7 @@ function _tickTemperature() {
 
 // ── Letrero de reacciones ───────────────────────────────────────────────
 const _feed = [];
+let _firstAtom = null, _lastSaid = -Infinity;
 function _showReaction(r) {
     const { before, after, dH } = r;
     countElectrons(r);
@@ -674,6 +676,8 @@ function _showReaction(r) {
     if (!el) return;
     const sum  = list => { const n = {}; for (const f of list) n[f] = (n[f] ?? 0) + 1; return Object.entries(n).map(([f, k]) => (k > 1 ? k : '') + f).join(' + '); };
     const text = `${sum(before)} → ${sum(after)}`, heat = dH === null ? null : Math.round(Math.abs(dH));
+    hudSays(text);
+    _lastSaid = performance.now();
     const last = _feed[0];
     if (last?.text === text) last.times++;
     else _feed.unshift({ text, heat, out: dH < 0, times: 1 });
@@ -745,9 +749,14 @@ function _updateTempReadouts() {
     const { temperature: T, pressure: P, time } = _world.engine;
     set('tempCurrentValue', `${T.toFixed(0)} K`);
     set('hudAmbientTemp',   `${T.toFixed(0)} K`);
+    for (const [id, w] of [['hudFloorTemp', _wall.floor], ['hudCeilingTemp', _wall.ceiling]]) document.getElementById(id)?.parentElement.classList.toggle('hidden', !w.on);
+    set('hudTemp',          `${T.toFixed(0)} K`);
+    const first = _world.atoms.keys().next().value ?? null;          // otra escena: lo de la anterior ya no aplica
+    if (first !== _firstAtom) { _firstAtom = first; if (performance.now() - _lastSaid > 1500) hudSays(''); }
     set('hudFloorTemp',     _wall.floor.on   ? `${_wall.floor.T} K`   : '—');
     const ions = [..._ions()], row = document.getElementById('hudIons');
     row?.classList.toggle('hidden', !ions.length);
+    document.getElementById('hudMarks')?.classList.toggle('hidden', !ions.length);
     if (ions.length) set('hudIonsValue', `${ions.filter(i => !ions.some(j => j.charge * i.charge < 0 && i.position.distanceTo(j.position) < TOGETHER)).length} / ${ions.length}`);
     _updateAcid();
     _updateSolid();

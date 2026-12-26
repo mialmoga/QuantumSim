@@ -597,20 +597,22 @@
      TEMPERATURE HUD
 ═══════════════════════════════════════════════════════ -->
 <div id="temp-hud" class="temp-hud hidden">
+    <button id="hudBar" class="temp-hud__bar" aria-expanded="true" aria-controls="hudBody"><span class="temp-hud__grip" aria-hidden="true">⠿</span><b id="hudTemp">— K</b><span id="hudLast"></span><i aria-hidden="true">▾</i></button>
+    <div id="hudBody" class="temp-hud__body">
     <div class="temp-hud__row"><span class="temp-hud__label">🌡️ Ambiente</span><span class="temp-hud__value" id="hudAmbientTemp">— K</span><span class="temp-hud__phase" id="hudPhase">—</span></div>
     <div class="temp-hud__divider"></div>
     <div class="temp-hud__row"><span class="temp-hud__label">🔥 Suelo</span><span class="temp-hud__value" id="hudFloorTemp">— K</span></div>
     <div class="temp-hud__row"><span class="temp-hud__label">❄️ Techo</span><span class="temp-hud__value" id="hudCeilingTemp">— K</span></div>
     <div class="temp-hud__row hidden" id="hudIons"><span class="temp-hud__label">🧂 <span data-i18n="solution.loose">Iones sueltos</span></span><span class="temp-hud__value" id="hudIonsValue">0</span></div>
+    <div class="temp-hud__acid hidden" id="hudMarks"><span class="temp-hud__label" data-i18n="acid.marks">Ver + y −</span>
+        <div class="seg-ctrl cat-seg" id="marksSeg"><button class="seg-btn" data-marks="change" data-i18n="acid.marks_change">Al cambiar</button><button class="seg-btn" data-marks="always" data-i18n="acid.marks_always">Siempre</button><button class="seg-btn" data-marks="never" data-i18n="acid.marks_never">Nunca</button></div></div>
     <div class="temp-hud__acid hidden" id="hudAcid">
         <button id="acidMore" aria-expanded="false"><span id="acidWord">—</span><span id="acidCount"></span><i>ⓘ</i></button>
-        <div id="acidWhy" class="hidden"><p data-i18n="acid.why">Aquí se cuentan iones, no pH.</p>
-            <label class="check-row"><input type="checkbox" id="acidMarks" checked><span data-i18n="acid.marks">Ver + y − en los iones</span></label></div>
+        <div id="acidWhy" class="hidden"><p data-i18n="acid.why">Aquí se cuentan iones, no pH.</p></div>
     </div>
     <div class="temp-hud__acid hidden" id="hudSolid">
         <button id="solidMore" aria-expanded="false"><span id="solidList"></span><i>ⓘ</i></button>
-        <div id="solidWhy" class="hidden temp-hud__why"><p id="solidIonic"></p><p id="solidFree"></p><p data-i18n="solid.why">La tabla de solubilidad dice cuáles se hacen sólido.</p>
-            <label class="check-row"><input type="checkbox" id="solidMarks" checked><span data-i18n="acid.marks">Ver + y − en los iones</span></label></div>
+        <div id="solidWhy" class="hidden temp-hud__why"><p id="solidIonic"></p><p id="solidFree"></p><p data-i18n="solid.why">La tabla de solubilidad dice cuáles se hacen sólido.</p></div>
     </div>
     <div class="temp-hud__acid hidden" id="hudGas"><span class="solid-one">🫧 <span id="gasList"></span></span></div>
     <div class="temp-hud__acid hidden" id="hudCat">
@@ -632,6 +634,7 @@
         <div id="rxWhy" class="hidden temp-hud__why"><p data-i18n="rx.why">Los electrones pasan al que más los quiere.</p></div>
     </div>
     <div class="temp-hud__row" id="hudMode"><span class="temp-hud__label">🎓 <span data-i18n="reactions.hud">Barreras al 30%</span></span></div>
+    </div>
 </div>
 
 <!-- ═══════════════════════════════════════════════════════

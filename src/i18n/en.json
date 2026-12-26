@@ -349,6 +349,9 @@
     "weak_acid": "Weak acid",
     "weak_base": "Weak base",
     "marks": "Show + and − on ions",
+    "marks_change": "On change",
+    "marks_always": "Always",
+    "marks_never": "Never",
     "find": "Find a molecule…",
     "why": "This counts ions, not pH.\nPure water has 1 H₃O⁺ for every 555 million molecules: you would never see one in this little box. Just 1 in 50 would already be pH 0, like battery acid.\nWeak: it hardly gives up (or takes) any H⁺."
   },

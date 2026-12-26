@@ -912,6 +912,23 @@ button { font-family: inherit; cursor: pointer; }
     transition: opacity 0.3s;
 }
 .temp-hud.hidden { display: none !important; }
+.temp-hud__bar {
+    pointer-events: auto; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+    display: flex; align-items: center; gap: 8px; width: calc(100% + 28px); min-height: 36px; margin: -6px -14px 0; padding: 4px 12px;
+    background: none; border: 0; color: var(--text); font: inherit; text-align: left;
+}
+.temp-hud__bar b { font-family: var(--font-mono); font-size: 12px; color: #ff9933; white-space: nowrap; }
+.temp-hud__bar i { margin-left: auto; font-style: normal; color: var(--text-dim); transition: transform 0.2s; }
+.temp-hud__grip { color: var(--text-dim); font-size: 14px; }
+#hudLast { max-width: min(48vw, 230px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.temp-hud:not(.temp-hud--shut) #hudLast { display: none; }
+.temp-hud__body { overflow: hidden; }
+.temp-hud__body--long { overflow-y: auto; pointer-events: auto; overscroll-behavior: contain; }
+.temp-hud--shut { padding-bottom: 0; min-width: 0; }
+.temp-hud--shut .temp-hud__body { display: none; }
+.temp-hud--shut .temp-hud__bar i { transform: rotate(-90deg); }
+.temp-hud--drag { opacity: 0.85; }
+.temp-hud--drag .temp-hud__bar { cursor: grabbing; }
 
 .temp-hud__row { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
 .temp-hud__label { color: var(--text-dim); min-width: 64px; }
@@ -1717,6 +1734,11 @@ button { font-family: inherit; cursor: pointer; }
     z-index: 95;
 }
 #reactionFeed.hidden { display: none; }
+@media (max-width: 500px), (max-height: 500px) {
+    body.hud-shut:has(#temp-hud:not(.hidden)) #reactionFeed { display: none; }
+    #reactionFeed { left: 116px; right: 12px; transform: none; width: fit-content; max-width: calc(100vw - 128px); z-index: 24; }
+}
+@media (orientation: landscape) and (max-height: 500px) { #reactionFeed { left: 165px; max-width: calc(100vw - 420px); } }
 .reaction-row + .reaction-row { opacity: 0.6; }
 .reaction-row span { margin-left: 8px; font-size: 11px; white-space: nowrap; }
 .reaction-out { color: #ff9f5a; }
