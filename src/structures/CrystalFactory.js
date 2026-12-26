@@ -17,6 +17,7 @@
  *   const atoms = await cf.generateNaCl(3);  // 3×3×3
  */
 
+import { SIDE, LAYERS, site, width, slabLook } from '../physics/Redox.js';
 import * as THREE from 'three';
 
 export class CrystalFactory {
@@ -156,6 +157,18 @@ export class CrystalFactory {
             atoms.push(await this._world.addAtom(element, { x: (i - (n - 1) / 2 + s) * d, y: y0 + k * a / 2, z: (j - (n - 1) / 2 + s) * d }, { frozen: true, look: structuredClone(look) }));
         }
         return { atoms, side: n * d, top: y0 + (layers - 1) * a / 2 + d / 2 };
+    }
+
+    /** Pieza de metal que sí se gasta (Redox.js), en el suelo */
+    async generateSlab(metal) {
+        const floor = this._world.params.floorY;
+        let top = 0;
+        for (let k = 0; k < LAYERS[metal]; k++) for (let i = 0; i < SIDE; i++) for (let j = 0; j < SIDE; j++) {
+            const p = site(metal, floor, i, j, k), a = await this._world.addAtom(metal, p, { frozen: true, look: slabLook(metal) });
+            a.slab = true;
+            top = Math.max(top, p.y + a.radius);
+        }
+        return { side: width(metal), top };
     }
 
     // ═══════════════════════════════════════════════════════════════════════

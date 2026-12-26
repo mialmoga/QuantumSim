@@ -38,6 +38,7 @@ import { Looks, tune }                from './src/data/Looks.js';
 import { BondCloudView }              from './src/renderer/BondCloudView.js';
 import { SurfaceView }                from './src/renderer/SurfaceView.js';
 import { ChargeMarks }                from './src/renderer/ChargeMarks.js';
+import { ElectronView }               from './src/renderer/ElectronView.js';
 import { GestureIntegration }         from './src/input/GestureIntegration.js';
 import * as THREE                     from 'three';
 
@@ -959,6 +960,8 @@ async function init() {
         const marks = new ChargeMarks({ scene: qr.scene, world });
         const markBoxes = ['acidMarks', 'solidMarks'].map(id => document.getElementById(id)).filter(Boolean);
         for (const box of markBoxes) box.addEventListener('change', () => { marks.enabled = box.checked; for (const b of markBoxes) b.checked = box.checked; });
+        const electrons = new ElectronView(qr.scene);
+        document.addEventListener('electrons', e => electrons.add(e.detail));
         const grains = world.reactions.grains;
         let grainsAt = 0;
         initRaycaster(qr, world, state, pool, joystick);
@@ -1241,6 +1244,7 @@ async function init() {
             pool.tick(nearby, elapsed, dt).catch(err => DevConsole.warn('Pool: ' + err.message));
             surfaces.tick(dt, _clouds.active);
             marks.tick();
+            electrons.tick(dt, qr.renderer.domElement.height);
             // En pausa, o si mueve otro (alumno en un salón), nadie más revisa qué se hizo sólido
             if (!world._running && performance.now() - grainsAt > 400) { grainsAt = performance.now(); grains.scan(true); }
             if (grains.changed.size) { for (const a of grains.changed) if (world.atoms.has(a.id)) qr.styleAtomSphere(a); grains.changed.clear(); }

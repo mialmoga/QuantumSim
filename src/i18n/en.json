@@ -319,6 +319,23 @@
     "hill": "Energy barrier with and without a catalyst",
     "why": "The catalyst is not used up and does not change the heat released: it only lowers the hill to climb. The * marks what is stuck to the metal.\nThe steps and barriers are measured values. With them it would take from microseconds to hours, so the reaction clock is sped up, equally with and without the plate."
   },
+  "rx": {
+    "scene_nail": "Copper nail",
+    "scene_tree": "Silver tree",
+    "scene_acid": "Zinc in acid",
+    "scene_rust": "Rust",
+    "metal_Fe": "Iron",
+    "metal_Cu": "Copper",
+    "metal_Zn": "Zinc",
+    "metal_Ag": "Silver",
+    "metal_Au": "Gold",
+    "oxidized": "Oxidized (loses electrons)",
+    "reduced": "Reduced (gains them)",
+    "passed": "Electrons passed",
+    "goes": "Happens by itself",
+    "stays": "Does not happen",
+    "why": "The blue dots are electrons changing owners. It is a drawing to help count them: a real one is not a little ball that travels.\nWho wins comes from the table of potentials, just like in class. Positive voltage: it happens by itself. Reaching the metal and swimming is physics.\nThe metal does get used up: once an atom gives away all its electrons, it leaves."
+  },
   "acid": {
     "scene_acid": "Acid in water",
     "scene_base": "Base in water",

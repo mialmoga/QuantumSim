@@ -206,7 +206,7 @@ export class Atom {
 
     addBond(bond)    { this.bonds.add(bond); }
     removeBond(bond) { this.bonds.delete(bond); }
-    canBond()        { return !this.charge && !this.ads && this.usedValence() < this.maxBonds; }
+    canBond()        { return !this.charge && !this.ads && !this.slab && this.usedValence() < this.maxBonds; }
 
     /** Un enlace doble ocupa dos lugares; los puentes de hidrógeno, ninguno */
     usedValence() {

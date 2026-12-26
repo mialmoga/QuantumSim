@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import { RECIPES } from '../physics/Catalyst.js';
+import { PAIRS }   from '../physics/Redox.js';
 
 const WATER_A3 = 30;       // Å³ por molécula de agua líquida
 const ROOM     = 1.35;     // aire de más para que se puedan mover
@@ -89,12 +90,23 @@ const PLATE_MIX = { h2o2: { 'H₂O₂': 8, 'H₂O': 24 }, nox: { NO: 6, CO: 6 },
 
 /** Una reacción con su placa de metal, o la misma sin ella */
 export async function catalysis(world, qr, factory, crystals, id, withPlate) {
-    const r = RECIPES[id], list = factory.getList(), floor = world.params.floorY;
+    const r = RECIPES[id], floor = world.params.floorY, mix = PLATE_MIX[id];
     const { side, top } = withPlate ? await crystals.generatePlate(r.metal)
         : { side: 4 * { Pt: 277.5, Ni: 249.2 }[r.metal], top: floor };
-    const L = Math.ceil(side / 100) * 100, wet = !!PLATE_MIX[id]['H₂O'], H = Math.ceil((top - floor + (wet ? 1200 : 1100)) / 100) * 100;
-    // Repartidos al azar sin encimarse, encima de la placa
-    const all = Object.entries(PLATE_MIX[id]).flatMap(([f, n]) => Array(n).fill(list.find(m => m.formula === f)));
+    return over(world, qr, factory, mix, side, top, mix['H₂O'] ? 1200 : 1100);
+}
+
+/** Un metal sumergido en lo que le va a quitar electrones, o en lo que no puede */
+export async function redox(world, qr, factory, crystals, id, metal) {
+    const { side, top } = await crystals.generateSlab(metal);
+    return over(world, qr, factory, PAIRS[id].mix, side, top, 1250);
+}
+
+/** Reparte una mezcla al azar, sin encimarse, por encima de `top` */
+async function over(world, qr, factory, mix, side, top, room) {
+    const list = factory.getList(), floor = world.params.floorY;
+    const L = Math.ceil(side / 100) * 100, H = Math.ceil((top - floor + room) / 100) * 100;
+    const all = Object.entries(mix).flatMap(([f, n]) => Array(n).fill(list.find(m => m.formula === f)));
     const spots = [];
     for (let gap = 380, tries = 0; spots.length < all.length && gap > 200; tries++) {
         if (tries > 4000) { tries = 0; gap -= 12; }

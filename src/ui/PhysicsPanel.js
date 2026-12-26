@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import { t } from '../data/i18n.js';
 import { tickCatalystCard } from './CatalystCard.js';
+import { tickRedoxCard, countElectrons } from './RedoxCard.js';
 import { acidity, basicity } from '../physics/Acids.js';
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -655,7 +656,7 @@ function _initTemperatureTab() {
 
 // La física del calor está en Engine.js; aquí solo se muestra.
 const TOGETHER = 360;                 // pm: más cerca que esto, dos iones siguen pegados
-function* _ions() { for (const a of _world.atoms.values()) if (a.ionCharge) yield a; }
+function* _ions() { for (const a of _world.atoms.values()) if (a.ionCharge && !a.slab) yield a; }
 let _uiTick = 0;
 function _tickTemperature() {
     if (_uiTick++ % 6) return;          // ~10 veces por segundo basta para leer
@@ -665,7 +666,10 @@ function _tickTemperature() {
 
 // ── Letrero de reacciones ───────────────────────────────────────────────
 const _feed = [];
-function _showReaction({ before, after, dH }) {
+function _showReaction(r) {
+    const { before, after, dH } = r;
+    countElectrons(r);
+    if (r.e) document.dispatchEvent(new CustomEvent('electrons', { detail: r.e }));
     const el = document.getElementById('reactionFeed');
     if (!el) return;
     const sum  = list => { const n = {}; for (const f of list) n[f] = (n[f] ?? 0) + 1; return Object.entries(n).map(([f, k]) => (k > 1 ? k : '') + f).join(' + '); };
@@ -748,6 +752,7 @@ function _updateTempReadouts() {
     _updateAcid();
     _updateSolid();
     tickCatalystCard();
+    tickRedoxCard();
     const gas = Object.entries(_world.reactions.grains.gas ?? {});
     document.getElementById('hudGas')?.classList.toggle('hidden', !gas.length);
     set('gasList', gas.map(([g, n]) => `${g}↑ ×${n}`).join('  '));

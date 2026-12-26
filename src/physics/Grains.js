@@ -40,10 +40,10 @@ export class Grains {
         for (const a of w.atoms.values()) if (a.symbol === 'O' && !a.charge && a.bonds.size === 2 && [...a.bonds].every(b => (b.atomA === a ? b.atomB : b.atomA).symbol === 'H')) water++;
         if (water >= 15 && w.engine.temperature < 420) for (const a of w.atoms.values()) {
             const n = a.bonds.size;
-            if (a.charge || a.frozen || n < 1 || n > 2 || !/^[CON]$/.test(a.symbol)) continue;
+            if (a.charge || a.frozen || n < 1 || n > 2 || !/^[CONH]$/.test(a.symbol) || (a.symbol === 'O' && w.params.recipe === 'rust')) continue;
             const ties = [...a.bonds], to = ties.map(b => b.atomA === a ? b.atomB : b.atomA);
             const name = n === 2 ? (a.symbol === 'C' && ties.every(b => b.order === 2) && to.every(x => x.symbol === 'O') ? 'CO₂' : null)
-                : to[0].symbol === a.symbol && to[0].bonds.size === 1 && a.id < to[0].id && ties[0].order > 1 ? a.symbol + '₂' : null;
+                : to[0].symbol === a.symbol && to[0].bonds.size === 1 && a.id < to[0].id && (ties[0].order > 1 || a.symbol === 'H') ? a.symbol + '₂' : null;
             if (!name) continue;
             gas[name] = (gas[name] ?? 0) + 1;
             up.push(a, ...to);
@@ -64,6 +64,7 @@ export class Grains {
         this._bubbles();
         const metals = [], anions = [], unit = new Map();
         for (const a of w.atoms.values()) {
+            if (a.slab) continue;
             if (a.charge > 0 && IONS[a.symbol]) metals.push(a);
             else {
                 const kind = anionOf(a);
@@ -79,8 +80,8 @@ export class Grains {
         const up = new Map(), root = x => { while (up.has(x)) x = up.get(x); return x; };
         const pair = new Map();
         for (const M of metals) for (const { a, kind, id } of anions) {
-            if (!solidOf(M.symbol, kind)) continue;
-            pair.set(M.symbol + kind, [M, kind]);
+            if (!solidOf(M.symbol, kind, M.charge)) continue;
+            pair.set(M.symbol + M.charge + kind, [M, kind]);
             if (M.position.distanceTo(a.position) > IONS[M.symbol].radius + ANIONS[kind].r + TOUCH) continue;
             a.stuck = true;                                       // Acids.js: el agua ya no le pasa su H
             const p = root(M), q = root(id);
@@ -94,13 +95,13 @@ export class Grains {
         for (const { M, U } of heaps.values()) {
             if (!M.length || !U.length) continue;
             for (const [name, [m, kind]] of pair) {
-                const mine = M.filter(x => x.symbol === m.symbol), his = U.filter(u => unit.get(u).kind === kind);
+                const mine = M.filter(x => x.symbol === m.symbol && x.charge === m.charge), his = U.filter(u => unit.get(u).kind === kind);
                 const [c, a] = ratio(m.charge, kind), units = Math.min(Math.floor(mine.length / c), Math.floor(his.length / a));
                 if (!units) continue;
                 const s = made[name] ??= { M: m, kind, units: 0 };
                 s.units += units;
                 if (mine.length + his.length < 3) continue;       // una sola pareja todavía no es un sólido
-                const { color } = solidOf(m.symbol, kind);
+                const { color } = solidOf(m.symbol, kind, m.charge);
                 for (const x of [...mine, ...his.flatMap(u => unit.get(u).all)]) { painted.set(x, color); heavy.push(x); }
             }
         }
@@ -113,7 +114,7 @@ export class Grains {
         // Lo que hay, y lo nuevo
         const news = [];
         this.solids = Object.values(made).map(({ M, kind, units }) => {
-            const [c, a] = ratio(M.charge, kind), { color, dH } = solidOf(M.symbol, kind), name = saltName(M.symbol, M.charge, kind);
+            const [c, a] = ratio(M.charge, kind), { color, dH } = solidOf(M.symbol, kind, M.charge), name = saltName(M.symbol, M.charge, kind);
             const left = [ionText(M.symbol, M.charge), ionText(kind, -ANIONS[kind].q)];
             for (let k = this._most[name] ?? 0; k < units; k++)
                 news.push({ before: [...Array(c).fill(left[0]), ...Array(a).fill(left[1])], after: [name + '↓'], dH });

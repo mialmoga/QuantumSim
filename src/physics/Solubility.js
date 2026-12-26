@@ -22,11 +22,13 @@ const SOLIDS = {
     Mg: { F: [W, null], OH: [W, null], 'CO₃': [W, null], 'PO₄': [W, null] },
     Cu: { OH: ['#3f9be8', -54.6], 'CO₃': ['#3fbf9a', null], 'PO₄': ['#4aa8d8', null] },
     Fe: { OH: ['#b5521e', -84.5], 'PO₄': ['#e8d8a8', null] },
+    Fe2: { OH: ['#7fa58c', null], 'CO₃': ['#c9c3b0', null] },          // Fe²⁺: verdoso; con aire pasa a Fe³⁺, el óxido
+    Zn: { OH: [W, null], 'CO₃': [W, null], 'PO₄': [W, null] },
 };
 
 /** @returns {{color: string, dH: number|null}|null} null si se queda disuelta */
-export function solidOf(cation, anion) {
-    const s = SOLIDS[cation]?.[anion];
+export function solidOf(cation, anion, q) {
+    const s = SOLIDS[cation === 'Fe' && q === 2 ? 'Fe2' : cation]?.[anion];
     return s ? { color: s[0], dH: s[1] } : null;
 }
 
@@ -56,7 +58,7 @@ function isOxo(x) {
 }
 
 /** Metales que se disuelven como iones → su carga */
-export const CHARGE = { Li: 1, Na: 1, K: 1, Ag: 1, Mg: 2, Ca: 2, Ba: 2, Cu: 2, Pb: 2, Fe: 3 };
+export const CHARGE = { Li: 1, Na: 1, K: 1, Ag: 1, Mg: 2, Ca: 2, Ba: 2, Cu: 2, Zn: 2, Pb: 2, Fe: 3 };
 
 /** Un metal que ya tiene toda su sal (CaCl₂, CuSO₄): no le quedan lugares, aunque su elemento admita más */
 export function isFull(a) {

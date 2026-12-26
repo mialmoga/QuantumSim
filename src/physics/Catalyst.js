@@ -68,7 +68,7 @@ export class Catalyst {
         this._from = Math.max(this._from, this.plate.length);
         this.mols = [];
         if (!this.plate.length) {
-            for (const a of w.atoms.values()) if (a.ads || a.grip) { a.ads = false; a.grip = 0; w.engine.dirty = true; }
+            if (!w.reactions.redox.active) for (const a of w.atoms.values()) if (a.ads || a.grip) { a.ads = false; a.grip = 0; w.engine.dirty = true; }
             return;
         }
         const seen = new Set();

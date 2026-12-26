@@ -319,6 +319,23 @@
     "hill": "Barrera de energía con y sin catalizador",
     "why": "El catalizador no se gasta ni cambia el calor que sale: solo baja la montaña que hay que subir. El * marca lo que está pegado al metal.\nLos pasos y las barreras son medidas. Con ellas tardaría de microsegundos a horas, así que el reloj de la reacción va acelerado, igual con placa que sin ella."
   },
+  "rx": {
+    "scene_nail": "Clavo de cobre",
+    "scene_tree": "Árbol de plata",
+    "scene_acid": "Zinc en ácido",
+    "scene_rust": "Óxido",
+    "metal_Fe": "Hierro",
+    "metal_Cu": "Cobre",
+    "metal_Zn": "Zinc",
+    "metal_Ag": "Plata",
+    "metal_Au": "Oro",
+    "oxidized": "Se oxida (suelta electrones)",
+    "reduced": "Se reduce (los recibe)",
+    "passed": "Electrones que han pasado",
+    "goes": "Ocurre solo",
+    "stays": "No ocurre",
+    "why": "Los puntos azules son electrones que cambian de dueño. Es un dibujo para contarlos: uno de verdad no es una bolita que viaja.\nQuién le gana a quién sale de la tabla de potenciales, igual que en clase. Voltaje positivo: ocurre solo. Llegar al metal y nadar es física.\nEl metal sí se gasta: átomo que suelta todos sus electrones, átomo que se va."
+  },
   "acid": {
     "scene_acid": "Ácido en agua",
     "scene_base": "Base en agua",

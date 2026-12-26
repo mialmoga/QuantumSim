@@ -610,6 +610,7 @@ export class World {
             ceiling:       p.ceilingEnabled ? { y: p.ceilingY, T: h.ceiling, e: p.ceilingRestitution } : null,
             box:           p.boxEnabled     ? { half: p.boxHalf, e: 1 }                                : null,
             sphere:        p.sphereEnabled  ? { y: p.sphereCenterY, R: p.sphereRadius, T: h.sphere, e: p.sphereRestitution } : null,
+            wet:           this.reactions.redox.active,                 // metal en agua: aquí el agua no se parte en radicales
             autoBond:      p.autoBond,
             canPair:       (a, b) => this._canBond(a, b),
             pairEnergy:    (a, b) => bondData(a, b).eV,
@@ -801,7 +802,7 @@ export class World {
 
     /** Lugares libres de `a` para unirse a `b`. S y P abren más con O y halógenos */
     freeValence(a, b) {
-        if (a.charge || a.ads || b.ads || isFull(a) || (a.frozen && isPlateMetal(a)) || shyWith(a, b)) return 0;
+        if (a.charge || a.ads || b.ads || isFull(a) || (a.frozen && isPlateMetal(a)) || a.slab || b.slab || shyWith(a, b)) return 0;
         let max = a.maxBonds;
         if (/^(F|Cl|Br|I)$/.test(a.symbol)) max = 1;
         else if (a.symbol === 'S') max = /^(O|F)$/.test(b.symbol) && ![...a.bonds].some(k => k.order > 1 && (k.atomA.symbol === 'C' || k.atomB.symbol === 'C')) ? 6 : 2;

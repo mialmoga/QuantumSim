@@ -26,6 +26,7 @@ import { IONS }     from './Engine.js';
 import { Acids, watersNear } from './Acids.js';
 import { Grains }   from './Grains.js';
 import { Catalyst } from './Catalyst.js';
+import { Redox }    from './Redox.js';
 import { ANIONS, solidOf, saltName, inSalt } from './Solubility.js';
 
 export const DIDACTIC_BARRIER = 0.3;
@@ -55,6 +56,7 @@ export class Reactions {
         this.acids = new Acids(world, nameOf);
         this.grains = new Grains(world);
         this.catalyst = new Catalyst(world, nameOf);
+        this.redox = new Redox(world);
         this.onReaction = null;      // ({ before, after, dH }) — kJ/mol, negativo = libera
     }
 
@@ -70,6 +72,8 @@ export class Reactions {
         this.kT    = 8.617333e-5 * (this.world.bathTemperature() ?? T);
         this.scale = p.reactionMode === 'realistic' ? 1 : DIDACTIC_BARRIER;
         this.fs    = fs;
+        const swap = this.redox.update(fs, this.kT);
+        if (swap) { for (const r of swap) this.onReaction?.(r); return; }
         const step = this.catalyst.update(fs, this.kT);
         if (step) { this.onReaction?.(step); return; }
         const moved = this.acids.update(fs, this.kT);

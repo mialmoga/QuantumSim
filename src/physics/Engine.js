@@ -28,7 +28,9 @@
  */
 
 import { ANIONS, anionOf, solidOf } from './Solubility.js';
-import { isPlateMetal } from './Catalyst.js';
+import { isPlateMetal as isCatalyst } from './Catalyst.js';
+
+const isPlateMetal = a => isCatalyst(a) || !!a.slab;        // o el metal que se oxida (Redox.js)
 
 export const KB  = 8.617333e-5;      // eV/K
 export const ACC = 96.4853;          // (pm/fs²) por (eV/pm)/u
@@ -64,7 +66,7 @@ export const IONS = {
     // Los que precipitan. r y e aproximados: puestos para que el agua quede a la distancia medida
     Ag: { q: 1, radius: 115, r: 150, e: 0.05 * KCAL }, Mg: { q: 2, radius: 72, r: 128, e: 0.015 * KCAL }, Ca: { q: 2, radius: 100, r: 152, e: 0.06 * KCAL },
     Ba: { q: 2, radius: 135, r: 183, e: 0.20 * KCAL }, Cu: { q: 2, radius: 73, r: 152, e: 0.015 * KCAL }, Pb: { q: 2, radius: 119, r: 165, e: 0.10 * KCAL },
-    Fe: { q: 3, radius: 65, r: 130, e: 0.015 * KCAL },
+    Fe: { q: 3, radius: 65, r: 130, e: 0.015 * KCAL }, Zn: { q: 2, radius: 74, r: 140, e: 0.015 * KCAL },
 };
 // Un ion de carga 2 o 3 aprieta la nube del agua, que lo tapa en parte. Estas aguas son rígidas
 // de carga, así que se le descuenta aquí (corrección electrónica del continuo, 0.75)
@@ -142,6 +144,7 @@ export class Engine {
         this._debt       = 0;          // eV que esos saltos deben
         this._goal       = null;       // { T, until } — a dónde lleva una reacción cuyo calor es de tabla
         this.floaters    = [];         // átomos de un gas dentro del agua (Grains.js)
+        this.chill       = -1;         // hasta cuándo enfría más fuerte el baño
         this.sinkers     = [];         // átomos de un sólido en el agua (Grains.js)
         this._bans       = [];         // pares recién separados, no se buscan por un rato
     }
@@ -157,6 +160,8 @@ export class Engine {
     step(atoms, bonds, total, env) {
         if (!atoms.size) return total;
         if (this._goal && (env.bathT !== null || this._goal.until < this.time)) this._goal = null;
+        // Cargas nuevas en un solo punto sueltan ahí mucho calor: el agua de un vaso se lo lleva enseguida
+        if (this.time < this.chill && env.bathT !== null) env = { ...env, bathTau: Math.min(env.bathTau, 25) };
         if (this._goal) env = { ...env, bathT: this._goal.T };
         const old = this.list, changed = this.dirty;
         this._load(atoms, bonds, env);
@@ -193,6 +198,7 @@ export class Engine {
     /** Reloj y medidores al volver a una escena guardada */
     reset(time, temperature) {
         this.time = time;
+        this.chill = -1;
         this.temperature = temperature;
         this._warm = temperature > 0;
         this.pressure = this._push = this._pushTime = this._heat = this._debt = 0;
@@ -422,7 +428,7 @@ export class Engine {
             const a = list[i], bonded = nb[i].length > 0;
             const polar = a.symbol === 'H' && nb[i].some(([j]) => /^(N|O|F)$/.test(list[j].symbol));
             const open  = a.canBond();
-            const k = `${a.symbol}|${bonded}|${polar}|${open ? a.usedValence() : '-'}|${a.charge || 0}|${anionOf(a) ?? ''}|${a.grip ?? 0}`;
+            const k = `${a.symbol}|${bonded}|${polar}|${open ? a.usedValence() : '-'}|${a.charge || 0}|${anionOf(a) ?? ''}|${a.grip ?? 0}|${a.slab ? 1 : 0}`;
             if (!kinds.has(k)) { kinds.set(k, rep.length); rep.push({ a, bonded, polar, open }); }
             kind[i] = kinds.get(k);
             this.r[i] = a.radius;
@@ -451,7 +457,7 @@ export class Engine {
                 this._ep[o] = A.polar || B.polar ? 0 : Math.sqrt(p.e * q.e);
                 this._so[o] = SOFT_ION;
                 const [M, X] = A.a.charge > 0 ? [A.a, B.a] : [B.a, A.a], kind = anionOf(X);
-                if (kind && IONS[M.symbol] && solidOf(M.symbol, kind)) {
+                if (kind && IONS[M.symbol] && solidOf(M.symbol, kind, M.charge)) {
                     this._rm[o] = (IONS[M.symbol].radius + ANIONS[kind].r) * (M.charge > 1 ? 1.13 : 1.06);
                     this._ep[o] = STICK;
                     this._pu[o] = SEEK;
@@ -460,12 +466,16 @@ export class Engine {
             // Placa de metal (Catalyst.js): sostiene átomos sueltos, retiene un rato lo que va a
             // reaccionar y suelta lo demás
             const onPlate = isPlateMetal(A.a) ? B.a : isPlateMetal(B.a) ? A.a : null;
-            if (onPlate && !onPlate.charge && !isPlateMetal(onPlate)) {
+            if (onPlate && onPlate.charge && !isPlateMetal(onPlate) && !(A.a.charge && B.a.charge)) {
+                const M = onPlate === A.a ? B.a : A.a;
+                this._rm[o] = (M.radius + onPlate.radius) * 1.02; this._ep[o] = 0.05; this._so[o] = 0.6;      // firme: una carga de adentro no lo mete a través del metal
+                this._pu[o] = !onPlate.grip ? 0 : onPlate.symbol === 'O' ? 0.1 : 0.16;
+            } else if (onPlate && !onPlate.charge && !isPlateMetal(onPlate) && !(A.a.charge || B.a.charge)) {   // un átomo del metal ya con carga se rodea de agua como cualquier ion
                 const g = onPlate.grip ?? 0, M = onPlate === A.a ? B.a : A.a;
                 if (g === 2) { this._rm[o] = (M.radius + onPlate.radius) * 1.08; this._ep[o] = onPlate.symbol === 'H' ? 0.14 : 0.3; this._so[o] = 0.75;
                     if (onPlate.symbol === 'H') this._dtSlow = Math.min(this._dtSlow, DT_H);      // tan ligero que vibra contra el metal en ~10 fs
                 }
-                else if (g === 1) { this._ep[o] = 0.05; this._pu[o] = 0.045; this._so[o] = 0.9; }
+                else if (g === 1) { this._ep[o] = 0.05; this._pu[o] = M.slab ? 0.1 : 0.045; this._so[o] = 0.9; }
                 else { this._ep[o] = Math.min(this._ep[o], 0.004); this._so[o] = 0.8; }   // lo recién hecho nace pegado al metal: que salga sin patada
             } else if (A.a.grip === 2 && B.a.grip) this._pu[o] = B.a.grip === 2 ? 0.4 : 0.2;
             else if (B.a.grip === 2 && A.a.grip) this._pu[o] = 0.2;
@@ -603,7 +613,7 @@ export class Engine {
             const dx = x[c] - x[a], dy = x[c + 1] - x[a + 1], dz = x[c + 2] - x[a + 2];
             const r = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-3;
             // Un ion (OH⁻, SO₄²⁻) no se parte en radicales por un tirón: su enlace regresa solo
-            if (r > b.ruptureLength * (b.atomA.charge || b.atomB.charge ? 1.6 : 1) && (b.lattice || b.designed || b.ageFs > 150)) b._snap = true;   // se rompe al terminar el paso; uno recién nacido aún se está cerrando
+            if (r > b.ruptureLength * (env.wet || b.atomA.charge || b.atomB.charge ? 1.6 : 1) && (b.lattice || b.designed || b.ageFs > 150)) b._snap = true;   // se rompe al terminar el paso; uno recién nacido aún se está cerrando
             const De = b.deEV * env.bondStrength, e = Math.exp(-b.morseA * (r - b.equilibriumLength));
             const F = 2 * De * b.morseA * (1 - e) * e / r;
             U += De * ((1 - e) ** 2 - 1);
