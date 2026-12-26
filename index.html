@@ -167,12 +167,12 @@
                 <div class="section-title">⚛️ <span data-i18n="physics.mode_section">Modo de Física</span></div>
                 <label class="check-row"><input type="checkbox" id="strictBondingToggle"><span><b>⚗️ <span data-i18n="physics.strict_bonding">Afinidad Estricta</span></b></span></label>
                 <p class="hint" data-i18n="physics.strict_bonding_hint">H, F, Cl, Br, I respetan su valencia máxima</p>
-                <label class="check-row" class="mt-sm"><input type="checkbox" id="physicsModeToggle" checked><span>🔬 <span data-i18n="physics.realistic_mode">Modo Realista</span></span></label>
+                <label class="check-row mt-sm"><input type="checkbox" id="physicsModeToggle" checked><span>🔬 <span data-i18n="physics.realistic_mode">Modo Realista</span></span></label>
                 <p class="hint"><b>OFF:</b> Pedagógico (enlaces discretos)<br><b>ON:</b> Realista (campos continuos)</p>
             </div>
             <div class="panel-section">
                 <label class="check-row"><input type="checkbox" id="toggleVisualization"><span>☁️ <span data-i18n="physics.electron_clouds">Nubes electrónicas</span></span></label>
-                <label class="check-row" class="mt-xs"><input type="checkbox" id="toggleElectrons" checked><span>⚛️ <span data-i18n="physics.show_all_electrons">Mostrar todos los e⁻</span></span></label>
+                <label class="check-row mt-xs"><input type="checkbox" id="toggleElectrons" checked><span>⚛️ <span data-i18n="physics.show_all_electrons">Mostrar todos los e⁻</span></span></label>
             </div>
         </div>
 
@@ -185,7 +185,7 @@
                 <p class="hint" data-i18n="geometry.box_hint">Encierra a los átomos y permite medir la presión</p>
             </div>
 
-            <div class="section-title" class="mt-lg">🏠 <span data-i18n="geometry.ceiling_section">Techo</span></div>
+            <div class="section-title mt-lg">🏠 <span data-i18n="geometry.ceiling_section">Techo</span></div>
             <div class="panel-section">
                 <div class="row-with-btn">
                     <label class="check-row"><input type="checkbox" id="ceilingToggle"><span data-i18n="geometry.ceiling_physics">Techo (física)</span></label>
@@ -196,7 +196,7 @@
                 <div class="slider-row"><span data-i18n="geometry.height">Altura</span><input type="range" id="ceilingYSlider" min="5" max="40" step="1" value="15"><span class="slider-val" id="ceilingYValue">15</span></div>
             </div>
 
-            <div class="section-title" class="mt-lg">🌍 <span data-i18n="geometry.floor_section">Piso</span></div>
+            <div class="section-title mt-lg">🌍 <span data-i18n="geometry.floor_section">Piso</span></div>
             <div class="panel-section">
                 <div class="row-with-btn">
                     <label class="check-row"><input type="checkbox" id="floorToggle" checked><span data-i18n="geometry.floor_physics">Piso (física)</span></label>
@@ -206,7 +206,7 @@
                 <div class="slider-row"><span data-i18n="geometry.bounce">Rebote</span><input type="range" id="bounceSlider" min="0" max="1" value="1" step="0.1"><span class="slider-val" id="bounceValue">1.0</span></div>
             </div>
 
-            <div class="section-title" class="mt-lg">🔮 <span data-i18n="geometry.sphere_section">Esfera recipiente</span></div>
+            <div class="section-title mt-lg">🔮 <span data-i18n="geometry.sphere_section">Esfera recipiente</span></div>
             <div class="panel-section">
                 <div class="row-with-btn">
                     <label class="check-row"><input type="checkbox" id="sphereToggle"><span data-i18n="geometry.sphere_physics">Esfera (física)</span></label>
@@ -216,7 +216,7 @@
                 <div class="slider-row"><span data-i18n="geometry.bounce">Rebote</span><input type="range" id="sphereBounceSlider" min="0" max="1" value="1" step="0.1"><span class="slider-val" id="sphereBounceValue">1.0</span></div>
                 <div class="slider-row"><span data-i18n="geometry.sphere_center_y">Centro Y</span><input type="range" id="sphereCenterYSlider" min="-15" max="15" value="0" step="1"><span class="slider-val" id="sphereCenterYValue">0</span></div>
                 <div class="slider-row"><span data-i18n="geometry.sphere_radius">Radio</span><input type="range" id="sphereRadiusSlider" min="5" max="50" step="1" value="20"><span class="slider-val" id="sphereRadiusValue">20</span></div>
-                <div class="section-title" class="mt-sm text-xs">🌡️ <span data-i18n="geometry.thermal_poles_section">Polos térmicos</span></div>
+                <div class="section-title mt-sm text-xs">🌡️ <span data-i18n="geometry.thermal_poles_section">Polos térmicos</span></div>
                 <div class="slider-row"><span>🔴 <span data-i18n="geometry.pole_south">Polo Sur</span></span><input type="range" id="sphereBottomTempSlider" min="0" max="2000" step="10" value="800"><span class="slider-val" id="sphereBottomTempValue">800 K</span></div>
                 <div class="slider-row"><span>🔵 <span data-i18n="geometry.pole_north">Polo Norte</span></span><input type="range" id="sphereTopTempSlider" min="0" max="2000" step="10" value="300"><span class="slider-val" id="sphereTopTempValue">300 K</span></div>
                 <p class="hint" data-i18n="geometry.thermal_gradient_hint">Gradiente vertical: calor abajo ↔ frío arriba</p>
@@ -235,7 +235,7 @@
             <div class="slider-row"><span>🐌 <span data-i18n="lab.time_speed">Cámara lenta</span></span><input type="range" id="timeSpeedSlider" min="1" max="4.7" step="0.05" value="2"><span class="slider-val" id="timeSpeedValue">100 fs/s</span></div>
             <p class="hint" data-i18n="lab.time_hint">Cuánto tiempo real pasa en 1 s de pantalla. Rápido se ve a brincos, pero avanza más.</p>
             <p class="hint" id="timeRateNote" style="color:var(--gold)"></p>
-            <div class="btn-row" class="mt-lg">
+            <div class="btn-row mt-lg">
                 <button id="resetPhysicsDefaults" class="btn btn--blue">🔄 <span data-i18n="lab.reset">Reset</span></button>
                 <button id="randomizePhysics" class="btn btn--gold">🎲 <span data-i18n="lab.random">Random</span></button>
             </div>
@@ -246,7 +246,7 @@
             <div class="panel-section">
                 <label class="check-row"><input type="checkbox" id="tempEnabledToggle" checked><span data-i18n="temperature.activate">Activar sistema de temperatura</span></label>
             </div>
-            <div class="section-title" class="mt-md">🌍 <span data-i18n="temperature.ambient_section">Temperatura Ambiental</span></div>
+            <div class="section-title mt-md">🌍 <span data-i18n="temperature.ambient_section">Temperatura Ambiental</span></div>
             <div class="slider-row"><span>🌡️ <span data-i18n="temperature.target_short">Objetivo</span></span><input type="range" id="tempSlider" min="0" max="6000" step="10" value="300"><span class="slider-val" id="tempTargetValue">300 K</span></div>
             <div class="readout-box">
                 <div class="readout-row"><span>T actual:</span><span id="tempCurrentValue" class="readout-val">— K</span></div>
@@ -268,16 +268,16 @@
             </div>
             <div class="slider-row"><span>⏱️ <span data-i18n="temperature.thermostat_speed_short">Vel. termostato</span></span><input type="range" id="tempTauSlider" min="5" max="200" step="5" value="60"><span class="slider-val" id="tempTauValue">60</span></div>
             <p class="hint" data-i18n="temperature.thermostat_desc">Bajo = brusco · Alto = gradual y suave</p>
-            <div class="section-title" class="mt-md">🔥 <span data-i18n="temperature.floor_temp_section">Temperatura del Suelo</span></div>
+            <div class="section-title mt-md">🔥 <span data-i18n="temperature.floor_temp_section">Temperatura del Suelo</span></div>
             <label class="check-row"><input type="checkbox" id="floorTempToggle"><span data-i18n="temperature.floor_temp_toggle">Irradiar calor desde el suelo</span></label>
             <div class="slider-row"><span data-i18n="temperature.floor_temp_short">T suelo</span><input type="range" id="floorTempSlider" min="0" max="3000" step="50" value="800"><span class="slider-val" id="floorTempValue">800 K</span></div>
             <p class="hint" data-i18n="temperature.floor_temp_desc">Calienta átomos por contacto y proximidad</p>
             <p class="hint" data-i18n="temperature.wall_hint">Si una pared irradia, manda el recipiente y el ambiente se apaga</p>
-            <div class="section-title" class="mt-md">❄️ <span data-i18n="temperature.ceiling_temp_section">Temperatura del Techo</span></div>
+            <div class="section-title mt-md">❄️ <span data-i18n="temperature.ceiling_temp_section">Temperatura del Techo</span></div>
             <label class="check-row"><input type="checkbox" id="ceilingTempToggle"><span data-i18n="temperature.ceiling_temp_toggle">Irradiar calor desde el techo</span></label>
             <div class="slider-row"><span data-i18n="temperature.ceiling_temp_short">T techo</span><input type="range" id="ceilingTempSlider" min="0" max="3000" step="50" value="300"><span class="slider-val" id="ceilingTempValue">300 K</span></div>
             <p class="hint" data-i18n="temperature.ceiling_temp_desc">Enfría o calienta átomos por proximidad</p>
-            <div class="section-title" class="mt-md">🌐 <span data-i18n="temperature.sphere_temp_section">Temperatura de la Esfera</span></div>
+            <div class="section-title mt-md">🌐 <span data-i18n="temperature.sphere_temp_section">Temperatura de la Esfera</span></div>
             <label class="check-row"><input type="checkbox" id="sphereTempToggle"><span data-i18n="temperature.sphere_temp_toggle">Irradiar calor desde la esfera</span></label>
         </div>
 
@@ -511,7 +511,7 @@
         <button class="btn btn--panel" id="filterMud">☕ <span data-i18n="filter.name">Filtro</span></button>
         <button class="btn btn--panel" id="twoJars">🫙 <span data-i18n="jars.name">Dos frascos</span></button>
     </div>
-    <div class="seg-ctrl seg-ctrl--3" class="mb-md">
+    <div class="seg-ctrl seg-ctrl--3 mb-md">
         <button class="seg-btn seg-btn--active" id="showMolecules">⚗️ <span data-i18n="add.molecules">Moléculas</span></button>
         <button class="seg-btn" id="showCrystals">💎 <span data-i18n="add.crystals">Cristales</span></button>
         <button class="seg-btn" id="showSnowflake">❄️ <span data-i18n="add.snowflake">Copo</span></button>
@@ -525,25 +525,25 @@
             <button class="btn btn--panel" id="crystalDiamond">💎 <span data-i18n="add.crystal_diamond">Diamante</span></button>
             <button class="btn btn--panel" id="crystalIce">❄️ <span data-i18n="add.crystal_ice">Hielo</span></button>
         </div>
-        <div class="slider-row" class="mt-sm">
+        <div class="slider-row mt-sm">
             <span data-i18n="add.crystal_size">Tamaño</span>
             <input type="range" id="crystalSizeSlider" min="2" max="6" value="3" step="1">
             <span class="slider-val"><span id="crystalSizeValue">3</span>×<span id="crystalSizeValue2">3</span>×<span id="crystalSizeValue3">3</span></span>
         </div>
-        <label class="check-row" class="mt-xs"><input type="checkbox" id="freezeCrystalToggle"><span data-i18n="add.freeze_structure">Congelar estructura</span></label>
+        <label class="check-row mt-xs"><input type="checkbox" id="freezeCrystalToggle"><span data-i18n="add.freeze_structure">Congelar estructura</span></label>
     </div>
     <div id="snowflakeSection" class="hidden">
         <div class="slider-row"><span data-i18n="add.snowflake_complexity">Complejidad</span><input type="range" id="sfComplexitySlider" min="1" max="5" value="2" step="1"><span class="slider-val" id="sfComplexityValue">2</span></div>
         <div class="slider-row"><span data-i18n="add.snowflake_humidity">Humedad</span><input type="range" id="sfHumiditySlider" min="0" max="1" value="0.7" step="0.05"><span class="slider-val" id="sfHumidityValue">0.7</span></div>
         <div class="slider-row"><span data-i18n="add.snowflake_variety">Variedad ADN</span><input type="range" id="sfChaosSlider" min="0" max="1" value="0.4" step="0.05"><span class="slider-val" id="sfChaosValue">0.4</span></div>
-        <div class="btn-row" class="mt-sm">
-            <button class="btn btn--blue" id="sfGenerate" class="flex-1">❄️ <span data-i18n="add.snowflake_generate">Generar</span></button>
-            <button class="btn btn--gold" id="sfSave" class="flex-1">💾 <span data-i18n="console.save">Guardar</span></button>
+        <div class="btn-row mt-sm">
+            <button class="btn btn--blue flex-1" id="sfGenerate">❄️ <span data-i18n="add.snowflake_generate">Generar</span></button>
+            <button class="btn btn--gold flex-1" id="sfSave">💾 <span data-i18n="console.save">Guardar</span></button>
         </div>
-        <button class="btn btn--panel" id="sfMelt">💧 <span data-i18n="add.snowflake_melt">Derretir</span></button>
-        <button class="btn btn--panel" id="sfSilverBlue" class="btn--silverblue mt-xs">✨ <span data-i18n="add.snowflake_silverblue">Azul Plata</span></button>
-        <div class="btn-row" class="mt-xs">
-            <button class="btn btn--panel" id="sfLoad" class="flex-1">📂 Cargar</button>
+        <button class="btn btn--panel mt-xs" id="sfMelt">💧 <span data-i18n="add.snowflake_melt">Derretir</span></button>
+        <button class="btn btn--panel btn--silverblue mt-xs" id="sfSilverBlue">✨ <span data-i18n="add.snowflake_silverblue">Azul Plata</span></button>
+        <div class="btn-row mt-xs">
+            <button class="btn btn--panel flex-1" id="sfLoad">📂 Cargar</button>
         </div>
         <input type="file" id="sfFileInput" accept=".json" class="u-hidden">
     </div>

@@ -6,6 +6,12 @@
   "scenes": 5
  },
  {
+  "id": "viajeatomo01",
+  "file": "viaje-al-atomo.qsim",
+  "title": "Viaje al centro del átomo",
+  "scenes": 9
+ },
+ {
   "id": "tresenlaces01",
   "file": "tres-enlaces.qsim",
   "title": "Los tres enlaces",
@@ -40,6 +46,12 @@
   "file": "precipitados.qsim",
   "title": "Precipitados",
   "scenes": 6
+ },
+ {
+  "id": "reaccionemos01",
+  "file": "reaccionemos.qsim",
+  "title": "Reaccionemos",
+  "scenes": 5
  },
  {
   "id": "reacciones01",
