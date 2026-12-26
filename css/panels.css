@@ -1814,6 +1814,7 @@ body[data-mode="design"] #temp-hud { display: none; }
 #classPanel .btn { flex: 1; min-height: 42px; }
 #classPanel .btn:disabled, #classPanel .btn-sm:disabled, #classBar .btn-sm:disabled { opacity: 0.35; }
 .class-wide { width: 100%; margin-top: 10px; }
+.class-ready { margin: 14px 0 6px; font-size: 13px; color: var(--text-dim); }
 .class-hint { margin: 4px 0 10px; font-size: 13px; color: var(--text-dim); }
 .class-status { min-height: 18px; margin: 10px 2px 0; font-size: 12px; color: #7ee2a8; }
 .class-status.bad { color: #ff9f8a; }

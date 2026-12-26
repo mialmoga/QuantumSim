@@ -199,7 +199,7 @@ function _cleanScene(s) {
         note:  String(s.note ?? '').slice(0, 2000),
         atoms: s.atoms.map(a => {
             if (!ElementLoader.getMeta(a.el)) throw new Error('elemento');
-            return { el: a.el, p: v3(a.p), v: a.v && v3(a.v), warm: a.warm ? 1 : 0, q: Math.sign(num(a.q)), frozen: a.frozen ? 1 : 0,
+            return { el: a.el, p: v3(a.p), v: a.v && v3(a.v), warm: a.warm ? 1 : 0, q: Math.max(-4, Math.min(4, Math.round(num(a.q)))), frozen: a.frozen ? 1 : 0,
                 iso: /^[A-Z][a-z]?-\d{1,3}m?$/.test(a.iso ?? '') && a.iso.split('-')[0] === a.el ? a.iso : undefined,
                 look: cleanLook(a.look), angles: refs(a.angles), lattice: refs(a.lattice) };
         }),

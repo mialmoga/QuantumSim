@@ -9,7 +9,7 @@
 
 import * as THREE from 'three';
 import { atomColor } from './palette.js';
-import { STUDIO }    from './studio.js';
+import { METAL_MONO } from './metalMono.js';
 import { NET }       from '../physics/Redox.js';
 
 const NEAR = 420, TAIL = 6, MAX_E = 360;               // pm a la cámara · puntos por estela · electrones
@@ -56,12 +56,11 @@ export class MetalView {
                 void main() { vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
                 vN = normalMatrix * mat3(instanceMatrix) * normal; vV = -mv.xyz; vC = instanceColor;
                 gl_Position = projectionMatrix * mv; }`,
-            // El metal refleja con su propio color: por eso el oro da reflejos amarillos
-            fragmentShader: STUDIO + `uniform float uFar; varying vec3 vN, vV, vC;
-                void main() { vec3 n = normalize(vN), v = normalize(vV), l = normalize(vec3(-0.45, 0.75, 0.55));
-                float dif = 0.5 + 0.5 * dot(n, l), rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);
-                float spec = pow(max(dot(n, normalize(l + v)), 0.0), 45.0);
-                gl_FragColor = vec4(vC * (0.14 + 0.62 * dif * dif) * mix(0.8, 0.45, uFar) + vC * spec * 0.8 + vC * studio(reflect(-v, n)) * mix(0.55, 1.5, uFar) + mix(vC, vec3(0.45, 0.65, 1.0), 0.6) * rim * 0.28, 1.0); }`,
+            // De cerca un poco más mate, para que manden los electrones y no el brillo
+            fragmentShader: METAL_MONO + `uniform float uFar; varying vec3 vN, vV, vC;
+                void main() { vec3 n = normalize(vN), v = normalize(vV);
+                vec3 mate = vC * (0.2 + 0.7 * pow(0.5 + 0.5 * dot(n, normalize(vec3(-0.45, 0.75, 0.55))), 2.0));
+                gl_FragColor = vec4(mix(mate, metalMono(vC, n, v, mix(0.55, 1.0, uFar)), mix(0.85, 1.0, uFar)), 1.0); }`,
         });
         this.cores = null;
     }
@@ -83,7 +82,7 @@ export class MetalView {
         // Qué tan lejos está la pieza completa, medida con su propio tamaño
         _box.makeEmpty();
         for (const a of this._near.keys()) _box.expandByPoint(a.position);
-        const size = _box.getSize(_p).length() + 260, away = _box.getCenter(_p).distanceTo(this._camera.position) / size;
+        const size = Math.max(1300, _box.getSize(_p).length() + 260), away = _box.getCenter(_p).distanceTo(this._camera.position) / size;
         const f = Math.max(0, Math.min(1, (away - POLISH[0]) / (POLISH[1] - POLISH[0]))), far = f * f * (3 - 2 * f);
         this._mat.uniforms.uFar.value = far;
         this.sea.material.uniforms.uSee.value = 1 - far;

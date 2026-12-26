@@ -13,7 +13,7 @@ import { Looks }      from '../data/Looks.js';
 import { t }          from '../data/i18n.js';
 
 const $ = id => document.getElementById(id);
-let _ctx = null, _class = null, _at = -1, _busy = false, _before = null, _saving = null;
+let _ctx = null, _class = null, _at = -1, _busy = false, _before = null, _saving = null, _ready = null;
 
 export const ClassPanel = {
 
@@ -149,6 +149,25 @@ async function _drawLibrary() {
         return row;
     }));
     $('classNone').hidden = all.length > 0;
+    _drawReady(all);
+}
+
+/** Las que vienen con QSim (carpeta clases/). Al abrir una se guarda copia aquí, para poder cambiarla */
+async function _drawReady(mine) {
+    try { _ready ??= await (await fetch('./clases/index.json')).json(); } catch { return; }
+    const left = _ready.filter(c => !mine.some(m => m.id === c.id));
+    $('classReadyBox').hidden = !left.length;
+    $('classReady').replaceChildren(...left.map(c => {
+        const row = el('div', 'class-item'), open = el('button', 'class-item__open');
+        open.append(el('b', '', c.title), el('span', '', _count(c.scenes)));
+        open.addEventListener('click', async () => {
+            open.disabled = true;
+            try { _class = parseClass(await (await fetch(`./clases/${c.file}`)).text()); _at = -1; _save(); _flush(); _draw(); }
+            catch (err) { console.info('[ClassPanel]', err.message); open.disabled = false; _note(t('class.cant_ready'), true); }
+        });
+        row.append(open);
+        return row;
+    }));
 }
 
 // ── Escenas ─────────────────────────────────────────────────────────────────

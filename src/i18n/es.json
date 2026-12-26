@@ -478,6 +478,8 @@
     "bad_file": "Ese archivo no es una apariencia ni un shader de ShaderLab"
   },
   "class": {
+    "ready": "Clases listas",
+    "cant_ready": "No se pudo abrir. Revisa tu conexión",
     "tab": "Clase",
     "mine": "Mis clases",
     "none": "Aún no hay clases en este dispositivo.",
