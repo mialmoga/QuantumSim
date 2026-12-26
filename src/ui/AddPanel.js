@@ -10,10 +10,12 @@
  *   AddPanel.init(world, qr);
  */
 
+import { RECIPES } from '../physics/Catalyst.js';
+import { initCatalystCard } from './CatalystCard.js';
 import * as THREE from 'three';
 import { MoleculeFactory }  from '../structures/MoleculeFactory.js';
 import { CrystalFactory }   from '../structures/CrystalFactory.js';
-import { addWater, saltWater, dissolve, setSlider } from '../structures/Stage.js';
+import { addWater, saltWater, dissolve, catalysis, setSlider } from '../structures/Stage.js';
 import { SnowflakeFactory }  from '../structures/SnowflakeFactory.js';
 import { t, getLanguage }    from '../data/i18n.js';
 
@@ -148,21 +150,37 @@ function _connectCrystalControls() {
 const WATERS = 40, MAX_ATOMS = 400;
 
 function _connectWater(clear) {
-    const run = (id, fn) => document.getElementById(id)?.addEventListener('click', async e => {
-        const btn = e.currentTarget;
+    const run = (id, fn) => document.getElementById(id)?.addEventListener('click', e => go(e.currentTarget, fn));
+    const go  = async (btn, fn) => {
         btn.disabled = true;
         document.getElementById('modeDesign')?.click();
+        // Las de catalizador ponen su temperatura y barreras reales: que no se queden para la siguiente
+        if (_world.params.recipe) { _world.params.recipe = ''; setSlider('tempSlider', 300); document.getElementById('modeDidactic')?.click(); }
         try { _showHint(t('solution.ready').replace('{n}', await fn())); }
         catch (err) { console.error('[AddPanel]', err); _showHint(t('messages.load_error').replace('{msg}', err.message)); }
         finally { btn.disabled = false; }
         const cb = document.getElementById('freezeCrystalToggle');
         if (cb) cb.checked = false;
         document.getElementById('addPanel')?.classList.add('hidden');
-    });
+    };
     run('saltWater', () => { clear(); setSlider('timeSpeedSlider', 3.7); /* 5 ps/s: a 100 fs/s tardaría media hora */ return saltWater(_world, _qr, _factory, _crystals, WATERS); });
     for (const [id, mix] of [['acidWater', { HCl: 4 }], ['baseWater', { NaOH: 4 }], ['weakWater', { 'CH₃COOH': 3 }], ['acidBase', { HCl: 3, NaOH: 3 }],
         ['solidAgCl', { 'AgNO₃': 4, NaCl: 4 }], ['solidPbI2', { 'Pb(NO₃)₂': 3, KI: 6 }], ['solidCuOH', { 'CuSO₄': 3, NaOH: 6 }], ['solidCaCO3', { 'CaCl₂': 4, 'Na₂CO₃': 4 }]])
         run(id, () => { clear(); setSlider('timeSpeedSlider', 3.7); return dissolve(_world, _qr, _factory, mix, WATERS); });
+    run('volcano', () => { clear(); setSlider('timeSpeedSlider', 3.7); return dissolve(_world, _qr, _factory, { 'NaHCO₃': 4, 'CH₃COOH': 4 }, WATERS); });
+    const catalyst = (id, on) => {
+        clear();
+        _world.params.recipe = id;
+        setSlider('timeSpeedSlider', 3.7);
+        setSlider('tempSlider', RECIPES[id].T);
+        document.getElementById('modeRealistic')?.click();
+        return catalysis(_world, _qr, _factory, _crystals, id, on);
+    };
+    for (const [btn, id] of [['catH2O2', 'h2o2'], ['catNox', 'nox'], ['catEthene', 'c2h4']]) run(btn, () => catalyst(id, true));
+    initCatalystCard(_world, async (id, on) => {
+        await go(document.getElementById(on ? 'catWith' : 'catWithout'), () => catalyst(id, on));
+        document.getElementById('modeSim')?.click();
+    });
     run('addWater',  () => {
         if (_world.atoms.size > MAX_ATOMS) throw new Error(t('equation.too_many').replace('{x}', MAX_ATOMS));
         return addWater(_world, _qr, _factory, WATERS);

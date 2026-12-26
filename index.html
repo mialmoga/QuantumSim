@@ -493,6 +493,10 @@
         <button class="btn btn--panel" id="solidPbI2">🌟 <span data-i18n="solid.scene_pb">Lluvia de oro</span> <small>PbI₂</small></button>
         <button class="btn btn--panel" id="solidCuOH">💙 <span data-i18n="solid.scene_cu">Sólido azul</span> <small>Cu(OH)₂</small></button>
         <button class="btn btn--panel" id="solidCaCO3">🚿 <span data-i18n="solid.scene_ca">Sarro</span> <small>CaCO₃</small></button>
+        <button class="btn btn--panel" id="volcano">🌋 <span data-i18n="cat.volcano">Volcán</span> <small>CO₂</small></button>
+        <button class="btn btn--panel" id="catH2O2">🫧 <span data-i18n="cat.scene_h2o2">Agua oxigenada</span></button>
+        <button class="btn btn--panel" id="catNox">🚗 <span data-i18n="cat.scene_nox">Escape de auto</span></button>
+        <button class="btn btn--panel" id="catEthene">🧈 <span data-i18n="cat.scene_c2h4">Margarina</span> <small>H₂ + Ni</small></button>
     </div>
     <div class="seg-ctrl seg-ctrl--3" class="mb-md">
         <button class="seg-btn seg-btn--active" id="showMolecules">⚗️ <span data-i18n="add.molecules">Moléculas</span></button>
@@ -601,6 +605,17 @@
         <button id="solidMore" aria-expanded="false"><span id="solidList"></span><i>ⓘ</i></button>
         <div id="solidWhy" class="hidden temp-hud__why"><p id="solidIonic"></p><p id="solidFree"></p><p data-i18n="solid.why">La tabla de solubilidad dice cuáles se hacen sólido.</p>
             <label class="check-row"><input type="checkbox" id="solidMarks" checked><span data-i18n="acid.marks">Ver + y − en los iones</span></label></div>
+    </div>
+    <div class="temp-hud__acid hidden" id="hudGas"><span class="solid-one">🫧 <span id="gasList"></span></span></div>
+    <div class="temp-hud__acid hidden" id="hudCat">
+        <button id="catMore" aria-expanded="true"><span class="solid-one" id="catName"></span><span id="catCount"></span><i>ⓘ</i></button>
+        <div id="catSpent" class="cat-spent"></div>
+        <div class="seg-ctrl cat-seg" id="catSeg">
+            <button class="seg-btn" id="catWith" data-i18n="cat.with">Con placa</button>
+            <button class="seg-btn" id="catWithout" data-i18n="cat.without">Sin placa</button>
+        </div>
+        <div id="catHill"></div>
+        <div id="catWhy" class="hidden temp-hud__why"><p id="catNet"></p><p data-i18n="cat.why">El catalizador baja la montaña.</p></div>
     </div>
     <div class="temp-hud__row" id="hudMode"><span class="temp-hud__label">🎓 <span data-i18n="reactions.hud">Barreras al 30%</span></span></div>
 </div>

@@ -25,11 +25,13 @@ import { bondData } from './BondData.js';
 import { IONS }     from './Engine.js';
 import { Acids, watersNear } from './Acids.js';
 import { Grains }   from './Grains.js';
+import { Catalyst } from './Catalyst.js';
 import { ANIONS, solidOf, saltName, inSalt } from './Solubility.js';
 
 export const DIDACTIC_BARRIER = 0.3;
 
 const NU       = 0.1;                                    // 1/fs
+const CARBONIC = 3000;                                    // fs que dura el H₂CO₃ en agua, en promedio
 const E0       = { split: 0, radical: 0.35, exchange: 1.6, ionic: 0.25 };   // eV
 const TOUCH    = 0.85;                                   // fracción de la suma de radios VdW
 const MULTIPLE = new Set(['C', 'N', 'O', 'S', 'P']);     // forman dobles
@@ -52,6 +54,7 @@ export class Reactions {
         this.world = world;
         this.acids = new Acids(world, nameOf);
         this.grains = new Grains(world);
+        this.catalyst = new Catalyst(world, nameOf);
         this.onReaction = null;      // ({ before, after, dH }) — kJ/mol, negativo = libera
     }
 
@@ -59,6 +62,7 @@ export class Reactions {
     update(fs) {
         this._raiseOrders();
         this._dissolve();
+        this._carbonic(fs);
         for (const r of this.grains.scan()) this.onReaction?.(r);
         const p = this.world.params, T = this.world.engine.temperature;
         if (!p.reactionsEnabled || T < 20 || !(fs > 0)) return;
@@ -66,6 +70,8 @@ export class Reactions {
         this.kT    = 8.617333e-5 * (this.world.bathTemperature() ?? T);
         this.scale = p.reactionMode === 'realistic' ? 1 : DIDACTIC_BARRIER;
         this.fs    = fs;
+        const step = this.catalyst.update(fs, this.kT);
+        if (step) { this.onReaction?.(step); return; }
         const moved = this.acids.update(fs, this.kT);
         if (moved) { if (moved !== true) this.onReaction?.(moved); return; }
         this._split();
@@ -120,6 +126,31 @@ export class Reactions {
             const after = [], seen = new Set();
             for (const a of all) if (!seen.has(a)) { const g = w.getMoleculeAtoms(a); g.forEach(x => seen.add(x)); after.push(nameOf(g)); }
             this.onReaction?.({ before: [name], after, dH });
+            return;
+        }
+    }
+
+    /**
+     * H₂CO₃ → CO₂ + H₂O. En agua de verdad tarda como un segundo: aquí, unos ps.
+     * No sale de las barreras del motor, así que va aparte y vale también en modo realista.
+     */
+    _carbonic(fs) {
+        const w = this.world;
+        for (const C of w.atoms.values()) {
+            if (C.symbol !== 'C' || C.bonds.size !== 3) continue;
+            const ties = [...C.bonds], arms = ties.filter(b => b.order === 1 && b.targetProgress > 0 && other(b, C).symbol === 'O');
+            if (arms.length !== 2 || !ties.some(b => b.order === 2 && other(b, C).symbol === 'O')) continue;
+            const OH = arms.map(b => { const O = other(b, C), h = [...O.bonds].find(k => k !== b && other(k, O).symbol === 'H'); return h && !O.charge && O.bonds.size === 2 ? { b, O, h, H: other(h, O) } : null; });
+            if (OH.some(x => !x) || watersNear(w, C.position, 450) < 3 || Math.random() > fs / CARBONIC) continue;
+            const [out, stay] = OH, before = [nameOf(w.getMoleculeAtoms(C))];
+            w.cutBond(stay.h); w.cutBond(out.b);
+            const u = stay.H.position.clone().sub(out.O.position).setLength(bondData(out.O, stay.H).pm);
+            stay.H.position.copy(out.O.position).add(u);
+            const b = w.formBond(out.O, stay.H);
+            if (b) b.ageFs = 200;
+            w.setBondOrder(stay.b, 2);
+            w.engine.ban(stay.O, stay.H); w.engine.ban(C, out.O);
+            this.onReaction?.({ before, after: [nameOf(w.getMoleculeAtoms(C)) + '↑', nameOf(w.getMoleculeAtoms(out.O))], dH: null });
             return;
         }
     }

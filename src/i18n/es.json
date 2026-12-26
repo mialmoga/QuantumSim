@@ -304,6 +304,21 @@
     "spectators": "Iones espectadores",
     "why": "Cuáles se hacen sólido lo dice la tabla de solubilidad, igual que en clase; cómo se encuentran y crecen es física.\nEl color es el del sólido real: sale de muchísimos átomos juntos, no de uno. Y cae más rápido que de verdad."
   },
+  "cat": {
+    "volcano": "Volcán",
+    "scene_h2o2": "Agua oxigenada",
+    "scene_nox": "Escape de auto",
+    "scene_c2h4": "Margarina",
+    "with": "Con placa",
+    "without": "Sin placa",
+    "none": "Sin catalizador",
+    "metal_Pt": "Platino",
+    "metal_Pd": "Paladio",
+    "metal_Ni": "Níquel",
+    "spent": "Metal gastado",
+    "hill": "Barrera de energía con y sin catalizador",
+    "why": "El catalizador no se gasta ni cambia el calor que sale: solo baja la montaña que hay que subir. El * marca lo que está pegado al metal.\nLos pasos y las barreras son medidas. Con ellas tardaría de microsegundos a horas, así que el reloj de la reacción va acelerado, igual con placa que sin ella."
+  },
   "acid": {
     "scene_acid": "Ácido en agua",
     "scene_base": "Base en agua",

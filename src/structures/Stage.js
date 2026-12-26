@@ -9,6 +9,7 @@
  */
 
 import * as THREE from 'three';
+import { RECIPES } from '../physics/Catalyst.js';
 
 const WATER_A3 = 30;       // Å³ por molécula de agua líquida
 const ROOM     = 1.35;     // aire de más para que se puedan mover
@@ -82,6 +83,32 @@ export async function dissolve(world, qr, factory, mix, count = 40) {
         await factory.create(m.index, new THREE.Vector3(r * Math.cos(a), 1500 + (k % 3 - 1) * 260, r * Math.sin(a)));
     }
     return addWater(world, qr, factory, count);
+}
+
+const PLATE_MIX = { h2o2: { 'H₂O₂': 8, 'H₂O': 24 }, nox: { NO: 6, CO: 6 }, c2h4: { 'C₂H₄': 5, 'H₂': 6 } };
+
+/** Una reacción con su placa de metal, o la misma sin ella */
+export async function catalysis(world, qr, factory, crystals, id, withPlate) {
+    const r = RECIPES[id], list = factory.getList(), floor = world.params.floorY;
+    const { side, top } = withPlate ? await crystals.generatePlate(r.metal)
+        : { side: 4 * { Pt: 277.5, Ni: 249.2 }[r.metal], top: floor };
+    const L = Math.ceil(side / 100) * 100, wet = !!PLATE_MIX[id]['H₂O'], H = Math.ceil((top - floor + (wet ? 1200 : 1100)) / 100) * 100;
+    // Repartidos al azar sin encimarse, encima de la placa
+    const all = Object.entries(PLATE_MIX[id]).flatMap(([f, n]) => Array(n).fill(list.find(m => m.formula === f)));
+    const spots = [];
+    for (let gap = 380, tries = 0; spots.length < all.length && gap > 200; tries++) {
+        if (tries > 4000) { tries = 0; gap -= 12; }
+        const half = L / 2 - 130, p = new THREE.Vector3((Math.random() * 2 - 1) * half, top + 230 + Math.random() * (floor + H - top - 380), (Math.random() * 2 - 1) * half);
+        if (spots.every(q => q.distanceTo(p) > gap)) spots.push(p);
+    }
+    for (const [k, p] of spots.entries()) {
+        const { atoms } = await factory.create(all[k].index, p), q = new THREE.Quaternion().random();
+        for (const a of atoms) a.position.sub(p).applyQuaternion(q).add(p);
+    }
+    setBox(world, L, H);
+    world.relax(300);
+    frame(world, qr, L, H);
+    return spots.length;
 }
 
 export async function saltWater(world, qr, factory, crystals, count = 40) {

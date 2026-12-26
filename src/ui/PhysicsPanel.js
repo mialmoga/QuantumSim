@@ -17,6 +17,7 @@
 
 import * as THREE from 'three';
 import { t } from '../data/i18n.js';
+import { tickCatalystCard } from './CatalystCard.js';
 import { acidity, basicity } from '../physics/Acids.js';
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -746,6 +747,10 @@ function _updateTempReadouts() {
     if (ions.length) set('hudIonsValue', `${ions.filter(i => !ions.some(j => j.charge * i.charge < 0 && i.position.distanceTo(j.position) < TOGETHER)).length} / ${ions.length}`);
     _updateAcid();
     _updateSolid();
+    tickCatalystCard();
+    const gas = Object.entries(_world.reactions.grains.gas ?? {});
+    document.getElementById('hudGas')?.classList.toggle('hidden', !gas.length);
+    set('gasList', gas.map(([g, n]) => `${g}↑ ×${n}`).join('  '));
     set('hudCeilingTemp',   _wall.ceiling.on ? `${_wall.ceiling.T} K` : '—');
     set('pressureValue',    P > 0 ? `${P >= 100 ? P.toFixed(0) : P.toFixed(1)} atm` : '—');
     const asked = _world.params.fsPerSecond, got = _world.timeRate;

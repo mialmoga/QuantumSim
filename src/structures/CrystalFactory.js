@@ -142,6 +142,22 @@ export class CrystalFactory {
         return atoms;
     }
 
+    /**
+     * Placa (100) de un metal cúbico centrado en las caras, en el suelo. Sin dibujar enlaces:
+     * los átomos se tocan. @returns {Promise<{atoms: Atom[], side: number, top: number}>} pm
+     */
+    async generatePlate(element = 'Pt', n = 4, layers = 2) {
+        const a = { Pt: 392.4, Pd: 389.1, Ni: 352.4 }[element], d = a / Math.SQRT2, atoms = [];
+        // Treinta esferas de metal juntas se suman hasta deslumbrar: con menos brillo se ven los átomos
+        const look = { color: element === 'Ni' ? '#b9b39a' : '#a9b4c6', tuning: { global: { bright: 0.5 } } };
+        const y0 = this._world.params.floorY + d / 2;
+        for (let k = 0; k < layers; k++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+            const s = (layers - 1 - k) % 2 ? 0.25 : -0.25;          // capas alternadas, centradas
+            atoms.push(await this._world.addAtom(element, { x: (i - (n - 1) / 2 + s) * d, y: y0 + k * a / 2, z: (j - (n - 1) / 2 + s) * d }, { frozen: true, look: structuredClone(look) }));
+        }
+        return { atoms, side: n * d, top: y0 + (layers - 1) * a / 2 + d / 2 };
+    }
+
     // ═══════════════════════════════════════════════════════════════════════
     //  Diamante
     // ═══════════════════════════════════════════════════════════════════════

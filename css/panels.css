@@ -1969,3 +1969,12 @@ body[data-mode="design"] #temp-hud { display: none; }
 
 .solid-dot { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 50%; vertical-align: -1px; border: 1px solid rgba(255,255,255,0.35); }
 .solid-one { margin-right: 10px; font-weight: 700; white-space: nowrap; }
+
+/* ── Catalizador ── */
+.cat-spent { font-size: 11px; color: #7ddc8a; padding-bottom: 4px; }
+.cat-spent:empty { display: none; }
+.cat-seg { pointer-events: auto; margin: 2px 0 4px; }
+.temp-hud__acid .cat-seg button { display: block; width: auto; padding: 6px 8px; text-align: center; }
+#catHill svg { display: block; width: 214px; max-width: 100%; }
+#catCount { font-family: var(--font-mono); }
+.temp-hud__acid .cat-seg button.seg-btn--active { background: rgba(125,220,138,0.18); color: #7ddc8a; }

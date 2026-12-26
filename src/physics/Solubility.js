@@ -70,7 +70,7 @@ export function inSalt(b) {
     const { atomA: A, atomB: B } = b;
     if (isOxo(A) || isOxo(B)) return true;
     const M = CHARGE[A.symbol] ? A : CHARGE[B.symbol] ? B : null;
-    return !!M && isFull(M) && (CHARGE[M.symbol] > 1 || mates(M === A ? B : A).some(isOxo));
+    return !!M && isFull(M) && (CHARGE[M.symbol] > 1 || mates(M === A ? B : A).some(x => CENTER.has(x.symbol)));
 }
 
 const SUB = '₀₁₂₃₄₅₆₇₈₉', gcd = (a, b) => b ? gcd(b, a % b) : a;

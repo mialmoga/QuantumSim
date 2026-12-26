@@ -304,6 +304,21 @@
     "spectators": "Spectator ions",
     "why": "Which ones turn solid comes from the solubility table, just like in class; how they meet and grow is physics.\nThe color is that of the real solid: it comes from a huge number of atoms together, not from one. And it sinks faster than in real life."
   },
+  "cat": {
+    "volcano": "Volcano",
+    "scene_h2o2": "Hydrogen peroxide",
+    "scene_nox": "Car exhaust",
+    "scene_c2h4": "Margarine",
+    "with": "With plate",
+    "without": "Without plate",
+    "none": "No catalyst",
+    "metal_Pt": "Platinum",
+    "metal_Pd": "Palladium",
+    "metal_Ni": "Nickel",
+    "spent": "Metal used up",
+    "hill": "Energy barrier with and without a catalyst",
+    "why": "The catalyst is not used up and does not change the heat released: it only lowers the hill to climb. The * marks what is stuck to the metal.\nThe steps and barriers are measured values. With them it would take from microseconds to hours, so the reaction clock is sped up, equally with and without the plate."
+  },
   "acid": {
     "scene_acid": "Acid in water",
     "scene_base": "Base in water",

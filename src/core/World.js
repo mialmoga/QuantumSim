@@ -24,6 +24,7 @@
  */
 
 import { isFull } from '../physics/Solubility.js';
+import { isPlateMetal, shyWith } from '../physics/Catalyst.js';
 import * as THREE from 'three';
 import { Atom } from './Atom.js';
 import { Bond } from './Bond.js';
@@ -164,6 +165,7 @@ export class World {
             pauliEnabled:     true,
             autoBond:         true,       // detección automática de bonds
             reactionsEnabled: true,       // ⚗️ reacciones (src/physics/Reactions.js)
+            recipe:           '',         // escena de catalizador en curso (Catalyst.js)
             reactionMode:     'didactic', // 'didactic' baja las barreras a 30% | 'realistic'
             pauliStrength:    500.0,      // repulsión de contacto; 500 = real
             gravityMultiplier: DEFAULT_GRAVITY_MULTIPLIER,
@@ -799,7 +801,7 @@ export class World {
 
     /** Lugares libres de `a` para unirse a `b`. S y P abren más con O y halógenos */
     freeValence(a, b) {
-        if (a.charge || isFull(a)) return 0;
+        if (a.charge || a.ads || b.ads || isFull(a) || (a.frozen && isPlateMetal(a)) || shyWith(a, b)) return 0;
         let max = a.maxBonds;
         if (/^(F|Cl|Br|I)$/.test(a.symbol)) max = 1;
         else if (a.symbol === 'S') max = /^(O|F)$/.test(b.symbol) && ![...a.bonds].some(k => k.order > 1 && (k.atomA.symbol === 'C' || k.atomB.symbol === 'C')) ? 6 : 2;

@@ -29,7 +29,27 @@ export class Grains {
         this._at    = -1e9;
         this.changed = new Set(); // átomos que cambiaron de color; los vacía quien pinta
         this._first  = null;
-        this.world.engine.sinkers = [];
+        this.world.engine.sinkers = []; this.world.engine.floaters = [];
+        this.gas = {};            // { 'CO₂': 3 } burbujas
+    }
+
+    /** Gases disueltos: suben. Solo donde hay agua líquida de por medio */
+    _bubbles() {
+        const w = this.world, up = [], gas = {};
+        let water = 0;
+        for (const a of w.atoms.values()) if (a.symbol === 'O' && !a.charge && a.bonds.size === 2 && [...a.bonds].every(b => (b.atomA === a ? b.atomB : b.atomA).symbol === 'H')) water++;
+        if (water >= 15 && w.engine.temperature < 420) for (const a of w.atoms.values()) {
+            const n = a.bonds.size;
+            if (a.charge || a.frozen || n < 1 || n > 2 || !/^[CON]$/.test(a.symbol)) continue;
+            const ties = [...a.bonds], to = ties.map(b => b.atomA === a ? b.atomB : b.atomA);
+            const name = n === 2 ? (a.symbol === 'C' && ties.every(b => b.order === 2) && to.every(x => x.symbol === 'O') ? 'CO₂' : null)
+                : to[0].symbol === a.symbol && to[0].bonds.size === 1 && a.id < to[0].id && ties[0].order > 1 ? a.symbol + '₂' : null;
+            if (!name) continue;
+            gas[name] = (gas[name] ?? 0) + 1;
+            up.push(a, ...to);
+        }
+        w.engine.floaters = up;
+        this.gas = gas;
     }
 
     /** @returns {Array<{before, after, dH}>} lo que se acaba de formar */
@@ -41,6 +61,7 @@ export class Grains {
         if (!force && Math.abs(now - this._at) < EVERY) return [];
         this._at = now;
 
+        this._bubbles();
         const metals = [], anions = [], unit = new Map();
         for (const a of w.atoms.values()) {
             if (a.charge > 0 && IONS[a.symbol]) metals.push(a);

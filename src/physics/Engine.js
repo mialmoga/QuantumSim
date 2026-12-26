@@ -28,6 +28,7 @@
  */
 
 import { ANIONS, anionOf, solidOf } from './Solubility.js';
+import { isPlateMetal } from './Catalyst.js';
 
 export const KB  = 8.617333e-5;      // eV/K
 export const ACC = 96.4853;          // (pm/fs²) por (eV/pm)/u
@@ -73,6 +74,7 @@ const SHIELD = { 2: 0.75, 3: 0.6 };
 const STICK = 0.35;                  // eV
 const SEEK  = 1.5, SEEK_R = 1000;    // eV, pm
 const SINK  = 1.2e-4;                // eV/pm — peso exagerado de un sólido dentro del agua
+const LIFT  = 2.0e-4;                // y el empuje, igual de exagerado, de un gas: una burbuja sube
 const WATER_O   = { r: 176.8, e: 0.152 * KCAL };
 // Núcleo duro del H polar: sin él, el agua apretada mete su H dentro del O vecino.
 // U = CORE_EV·(r0/r)^12 con r0 donde ya estorba, antes de la distancia normal
@@ -139,6 +141,7 @@ export class Engine {
         this.owed        = false;      // el próximo cambio es un protón que saltó: la energía se cobra siempre
         this._debt       = 0;          // eV que esos saltos deben
         this._goal       = null;       // { T, until } — a dónde lleva una reacción cuyo calor es de tabla
+        this.floaters    = [];         // átomos de un gas dentro del agua (Grains.js)
         this.sinkers     = [];         // átomos de un sólido en el agua (Grains.js)
         this._bans       = [];         // pares recién separados, no se buscan por un rato
     }
@@ -419,7 +422,7 @@ export class Engine {
             const a = list[i], bonded = nb[i].length > 0;
             const polar = a.symbol === 'H' && nb[i].some(([j]) => /^(N|O|F)$/.test(list[j].symbol));
             const open  = a.canBond();
-            const k = `${a.symbol}|${bonded}|${polar}|${open ? a.usedValence() : '-'}|${a.charge || 0}|${anionOf(a) ?? ''}`;
+            const k = `${a.symbol}|${bonded}|${polar}|${open ? a.usedValence() : '-'}|${a.charge || 0}|${anionOf(a) ?? ''}|${a.grip ?? 0}`;
             if (!kinds.has(k)) { kinds.set(k, rep.length); rep.push({ a, bonded, polar, open }); }
             kind[i] = kinds.get(k);
             this.r[i] = a.radius;
@@ -454,13 +457,25 @@ export class Engine {
                     this._pu[o] = SEEK;
                 }
             }
+            // Placa de metal (Catalyst.js): sostiene átomos sueltos, retiene un rato lo que va a
+            // reaccionar y suelta lo demás
+            const onPlate = isPlateMetal(A.a) ? B.a : isPlateMetal(B.a) ? A.a : null;
+            if (onPlate && !onPlate.charge && !isPlateMetal(onPlate)) {
+                const g = onPlate.grip ?? 0, M = onPlate === A.a ? B.a : A.a;
+                if (g === 2) { this._rm[o] = (M.radius + onPlate.radius) * 1.08; this._ep[o] = onPlate.symbol === 'H' ? 0.14 : 0.3; this._so[o] = 0.75;
+                    if (onPlate.symbol === 'H') this._dtSlow = Math.min(this._dtSlow, DT_H);      // tan ligero que vibra contra el metal en ~10 fs
+                }
+                else if (g === 1) { this._ep[o] = 0.05; this._pu[o] = 0.045; this._so[o] = 0.9; }
+                else { this._ep[o] = Math.min(this._ep[o], 0.004); this._so[o] = 0.8; }   // lo recién hecho nace pegado al metal: que salga sin patada
+            } else if (A.a.grip === 2 && B.a.grip) this._pu[o] = B.a.grip === 2 ? 0.4 : 0.2;
+            else if (B.a.grip === 2 && A.a.grip) this._pu[o] = 0.2;
             const core = (h, o) => !h.polar ? 0 : o.a.charge && CORE_ION[o.a.symbol] ? CORE_ION[o.a.symbol] : hetero(o) ? (o.a.charge < 0 ? CORE_OMINUS : CORE_O) : 0;
             this._co[o] = Math.max(core(A, B), core(B, A));
             if (A.open && B.open && env.autoBond && env.canPair(A.a, B.a)) {
                 // Todavía pueden enlazarse: se atraen como lo haría ese enlace
                 this._De[o] = env.pairEnergy(A.a, B.a);
                 this._re[o] = env.pairLength(A.a, B.a);
-                this._dtSlow = DT_REACT;
+                this._dtSlow = Math.min(this._dtSlow, DT_REACT);
             }
         }
         this.dirty = false;
@@ -562,6 +577,11 @@ export class Engine {
             f[j] += gx; f[j + 1] += gy; f[j + 2] += gz;
         }
 
+        for (const a of this.floaters) {
+            const i = this._at.get(a);
+            if (i === undefined) continue;
+            f[i * 3 + 1] += LIFT; U -= LIFT * x[i * 3 + 1];
+        }
         for (const a of this.sinkers) {
             const i = this._at.get(a);
             if (i === undefined) continue;
