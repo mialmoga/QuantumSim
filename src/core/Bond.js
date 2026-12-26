@@ -30,6 +30,9 @@
 import * as THREE from 'three';
 import { POINT_ASPECT } from '../renderer/pointScale.js';
 import { bondData } from '../physics/BondData.js';
+import { atomColor } from '../renderer/palette.js';
+import { ionicPair } from '../renderer/IonView.js';
+import { Looks }     from '../data/Looks.js';
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -265,6 +268,8 @@ let _nextBondId = 0;
 // ── Clase Bond ─────────────────────────────────────────────────────────────
 export class Bond {
 
+    static cpk = false;                                 // paleta activa; la pone World
+
     constructor(atomA, atomB, opts = {}) {
         this.id    = _nextBondId++;
         this.atomA = atomA;
@@ -349,8 +354,8 @@ export class Bond {
 
     updateMesh() {
         if (!this.mesh || this.broken) return;
-        // El metal y los puentes de hidrógeno se dibujan aparte: MetalView.js y HBondView.js
-        if (this.type === 'metallic' || (this.type === 'vdw' && (this.atomA.symbol === 'H' || this.atomB.symbol === 'H'))) { this.mesh.visible = false; return; }
+        // Lo que no es compartir se dibuja aparte: MetalView.js, IonView.js y HBondView.js
+        if (this.type === 'metallic' || ionicPair(this) || (this.type === 'vdw' && (this.atomA.symbol === 'H' || this.atomB.symbol === 'H'))) { this.mesh.visible = false; return; }
 
         const posA = this.atomA.position;
         const posB = this.atomB.position;
@@ -398,8 +403,14 @@ export class Bond {
             u.uTime.value    = t;
             u.uBondT.value   = uBondT;
             u.uPiOff.value.set(p[0], p[1], p[2]);
-            u.uColorA.value.set(this.atomA._color ?? 0xffffff);
-            u.uColorB.value.set(this.atomB._color ?? 0xffffff);
+        }
+
+        // Los mismos colores que sus átomos: aparentes o CPK, y la apariencia que les hayan puesto
+        const key = `${Looks.rev}|${Bond.cpk}|${this.atomA.solid ?? ''}|${this.atomB.solid ?? ''}`;
+        if (key !== this._colorKey) {
+            this._colorKey = key;
+            const a = atomColor(this.atomA, Bond.cpk), b = atomColor(this.atomB, Bond.cpk);
+            for (const sb of subs) if (sb) { sb.mat.uniforms.uColorA.value.copy(a); sb.mat.uniforms.uColorB.value.copy(b); }
         }
 
         this.mesh.visible = this.visible && (this.progress > 0.005);
@@ -443,6 +454,7 @@ export class Bond {
         this.ageFs    = 0;
         this.ruptureLength = pm + MORSE_RUPTURE_FACTOR / this.morseA;
         this._disposeMesh();
+        this._colorKey = null;
         this._pi1 = this._pi2 = null;
         this._buildMesh();
         this.updateMesh();

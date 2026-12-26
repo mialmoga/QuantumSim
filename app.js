@@ -41,6 +41,7 @@ import { ChargeMarks }                from './src/renderer/ChargeMarks.js';
 import { ElectronView }               from './src/renderer/ElectronView.js';
 import { MetalView }                  from './src/renderer/MetalView.js';
 import { HBondView }                  from './src/renderer/HBondView.js';
+import { IonView, ionicPair }         from './src/renderer/IonView.js';
 import { initHudPanel }               from './src/ui/HudPanel.js';
 import { GestureIntegration }         from './src/input/GestureIntegration.js';
 import * as THREE                     from 'three';
@@ -969,6 +970,7 @@ async function init() {
         const electrons = new ElectronView(qr.scene);
         const metals = new MetalView({ scene: qr.scene, world, camera: qr.camera });
         const hbonds = new HBondView({ scene: qr.scene, world });
+        const ions = new IonView({ scene: qr.scene, world });
         const hbondBox = document.getElementById('hbondsToggle');
         if (hbondBox) { hbondBox.checked = hbonds.enabled; hbondBox.addEventListener('change', () => hbonds.setEnabled(hbondBox.checked)); }
         document.addEventListener('electrons', e => electrons.add(e.detail));
@@ -1010,7 +1012,14 @@ async function init() {
         // ── SoundEngine — Lenguaje Sonoro de Materia ─────────────────────────
         SoundEngine.init(world, qr.camera, { radius: pool.activeRadius });
         // Bond flash sonoro — callback desde World.addBond
-        world._onBondCreated = (a, b) => SoundEngine.bondFlash(a, b);
+        world._onBondCreated = (a, b) => {
+            SoundEngine.bondFlash(a, b);
+            // Se acaba de formar un enlace iónico: el electrón pasa del metal al otro
+            const bond = [...a.bonds].find(k => k.atomA === b || k.atomB === b);
+            if (!bond || bond.lattice || (bond.designed && !world.mirror) || !ionicPair(bond)) return;
+            const [m, n] = a.electronegativity < b.electronegativity ? [a, b] : [b, a];
+            electrons.add(Array.from({ length: bond.order }, () => [...m.position.toArray(), ...n.position.toArray()]));
+        };
         // Activar con primer gesto (requerido por navegadores)
         const _activateAudio = () => {
             SoundEngine.enable();
@@ -1254,6 +1263,7 @@ async function init() {
             pool.tick(nearby, elapsed, dt).catch(err => DevConsole.warn('Pool: ' + err.message));
             surfaces.tick(dt, _clouds.active);
             metals.tick(dt, qr.renderer.domElement.height, _clouds.active);
+            ions.tick(dt, _clouds.active);
             hbonds.tick(dt, qr.renderer.domElement.height, _clouds.active);
             marks.tick(dt, world._running || (!!world.mirror && document.body.dataset.mode === 'sim'));
             electrons.tick(dt, qr.renderer.domElement.height);

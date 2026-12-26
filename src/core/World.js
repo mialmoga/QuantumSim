@@ -913,6 +913,7 @@ export class World {
             }
         }
 
+        Bond.cpk = !!this.params.cpkColors;
         for (const bond of this.bonds.values()) {
             bond.updateMesh();
             const u = bond.mesh?.material?.uniforms;
@@ -925,6 +926,7 @@ export class World {
     // Bond meshes únicamente — llamado por WorldBridge mientras espera posiciones del worker
     _syncBondMeshes() {
         const t = this._elapsed;
+        Bond.cpk = !!this.params.cpkColors;
         for (const bond of this.bonds.values()) {
             bond.updateMesh();
             const u = bond.mesh?.material?.uniforms;

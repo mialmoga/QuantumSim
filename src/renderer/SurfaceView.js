@@ -20,12 +20,16 @@ import { bakeSurface, paintSurface } from './MolecularSurface.js';
 import { MaterialLibrary }           from './MaterialLibrary.js';
 import { atomColor }                 from './palette.js';
 import { blinkAt }                   from './lookShader.js';
+import { STUDIO }                    from './studio.js';
+import { ionicPair }                 from './IonView.js';
+import { IONS }                      from '../physics/Engine.js';
 import { Looks, tune }               from '../data/Looks.js';
 
 const NEAR      = 650;   // wu al átomo más cercano: aquí empieza a aparecer
 const FAR       = 900;   // aquí ya es solo superficie
 const MAX_ATOMS = 64;
 const MAX_WARP  = 45;    // pm de deformación antes de recalcular la malla
+const WET       = 12;    // aguas juntas para que se vea como líquido: una sola molécula no moja
 const KEY       = 'qsim_surface';
 
 const VERT = /* glsl */`
@@ -54,7 +58,8 @@ const VERT = /* glsl */`
 // Luz de estudio fija a la cámara. La transición es por puntos descartados
 // (no transparencia): sin problemas de orden y barata.
 // vM = material del átomo que manda en ese punto, ver _material()
-const FRAG = /* glsl */`
+const FRAG = STUDIO + /* glsl */`
+    uniform vec2  uWet;        // cuánto parece agua · cuánto se tiñe de azul (menos con colores CPK)
     uniform float uFade, uTime, uSolid;   // uSolid < 1: agua transparente, para ver lo que tiene disuelto
     uniform vec2  uPulse;      // frecuencia (masa) y amplitud (punto de fusión)
     varying vec3 vN, vC, vV;
@@ -72,6 +77,11 @@ const FRAG = /* glsl */`
         vec3 col = vC * (0.16 + 0.62 * dif * dif) * mix(0.75, 1.15, light) * mix(1.0, 0.6, metal);
         col += mix(vec3(1.0), vC * 1.6, metal) * spec * mix(1.0, 2.2, metal);
         col += mix(vC, vec3(0.45, 0.65, 1.0), 0.6) * rim * mix(0.7, 0.3, body);
+        if (uWet.x > 0.0) {
+            vec3 deep = vec3(0.10, 0.34, 0.55) * (0.55 + 0.75 * dif) + vec3(0.12, 0.42, 0.50) * pow(0.5 - 0.5 * dot(n, l), 3.0);   // la luz que la cruza
+            col = mix(col, deep, 0.8 * uWet.y);
+            col += (studio(reflect(-v, n)) * (0.10 + 0.75 * rim) + vec3(1.0) * pow(max(dot(n, normalize(l + v)), 0.0), 160.0) * 0.9) * uWet.x;
+        }
         col *= (1.0 + 0.12 * uPulse.y * sin(uTime * uPulse.x)) * vGlow;
         gl_FragColor = vec4(col, uSolid + (1.0 - uSolid) * 0.7 * rim);
     }`;
@@ -100,6 +110,8 @@ function _material(atom) {
         amp:  get('sphere_pulse', 'amp', 0.3),
     };
 }
+
+const atomsAlone = mol => mol.atoms.length === 1;
 
 // Zero-alloc por frame
 const _c = new THREE.Vector3(), _v = new THREE.Vector3(), _w = new THREE.Vector3();
@@ -157,12 +169,14 @@ export class SurfaceView {
             mol.fade = goal ? Math.min(1, mol.fade + dt * 2.5) : Math.max(0, mol.fade - dt * 2.5);
             if (mol.mesh) {
                 mol.mesh.visible = mol.fade > 0;
-                const mat = mol.mesh.material, veil = this._solid && !mol.solid ? (mol.water ? 0.09 : 0.3) : solute && mol.water ? 0.22 : 1, clear = veil < 1;
+                const mat = mol.mesh.material, veil = this._solid && !mol.solid ? (mol.water ? 0.09 : 0.3) : solute && mol.water ? 0.22 : mol.water && this._wet ? 0.5 : 1, clear = veil < 1;
                 mat.uniforms.uFade.value = mol.fade;
                 if (mat.transparent !== clear) {
                     mat.transparent = clear; mat.depthWrite = !clear; mat.needsUpdate = true;
                 }
                 mat.uniforms.uSolid.value = veil;
+                const wet = mol.water && this._wet ? 1 : 0;
+                mat.uniforms.uWet.value.set(wet, wet * (this._cpk ? 0.25 : 1));
                 // Con el tiempo acelerado puede dar varias vueltas entre cuadros: realinear antes de rehacer
                 if (mol.fade > 0 && this._pose(mol, 2) > MAX_WARP && this._align(mol) > MAX_WARP && !baked) { this._rebake(mol); baked = true; }
             }
@@ -188,28 +202,30 @@ export class SurfaceView {
         this._byAtom.clear();
         for (const start of this._world.atoms.values()) {
             if (seen.has(start.id)) continue;
-            const atoms = [start], bonds = new Set();
+            const atoms = [start], bonds = new Set(), tied = new Set();
             let ok = true;
             seen.add(start.id);
             for (let i = 0; i < atoms.length; i++) for (const b of atoms[i].bonds) {
                 if (b.type === 'vdw' || !b.isActive()) continue;
+                if (ionicPair(b)) { tied.add(atoms[i]); continue; }        // no comparten: cada quien su superficie (IonView.js)
                 if (b.type !== 'covalent') ok = false;
                 bonds.add(b);
                 const o = b.atomA === atoms[i] ? b.atomB : b.atomA;
                 if (!seen.has(o.id)) { seen.add(o.id); atoms.push(o); }
             }
-            if (!ok || (atoms.length < 2 && !start.ionCharge) || atoms.length > MAX_ATOMS
+            if (!ok || (atoms.length < 2 && !start.ionCharge && !tied.size) || atoms.length > MAX_ATOMS
                 || atoms.some(a => !a.sphereMesh) || (!start.ionCharge && atoms.every(a => a.frozen))) continue;
 
             atoms.sort((a, b) => a.id - b.id);
             const at  = new Map(atoms.map((a, i) => [a, i]));
-            const key = atoms.map(a => a.symbol).join('') + ':'
+            const key = atoms.map(a => a.symbol + (tied.has(a) && !a.charge ? '*' : '')).join('') + ':'
                 + [...bonds].map(b => [at.get(b.atomA), at.get(b.atomB)].sort((x, y) => x - y).join('-')).sort().join(',')
                 + atoms.map((a, i) => { const l = Looks.of(a), m = l?.materials?.sphere, tint = l?.color ?? a.solid ?? ''; return tint || m ? `|${i}${tint}${m ? m.created + m.name : ''}` : ''; }).join('');
             const id  = key + '#' + atoms[0].id;
             const mol = old.get(id) ?? { key, atoms, bonds: [], mesh: null, fade: 0, on: false, quat: new THREE.Quaternion() };
             old.delete(id);
             mol.bonds = [...bonds];
+            mol.tied  = tied;
             mol.water = key.startsWith('HHO:') || key.startsWith('OHH:') || key.startsWith('HOH:');
             mol.solid = atoms.some(a => a.solid);
             this._mols.push(mol);
@@ -219,6 +235,7 @@ export class SurfaceView {
         // Con algo disuelto, el agua se vuelve transparente para poder verlo
         this._solid = this._mols.some(m => m.solid);                // y si ya hay un sólido, que se vea él
         const waters = this._mols.filter(m => m.water).length;
+        this._wet = waters >= WET;
         this._solute = this._mols.some(m => m.atoms.some(a => a.charge)) || (waters >= 20 && waters < this._mols.length);
     }
 
@@ -228,7 +245,7 @@ export class SurfaceView {
         this._center(mol.atoms);
         const rest = mol.atoms.map(a => a.position.clone().sub(_c));
         const spec = mol.atoms.map((a, i) => ({ x: rest[i].x, y: rest[i].y, z: rest[i].z,
-            r: a.ionCharge ? a.radius : a.elementData?.atomic_structure?.vanderwaals_radius_pm ?? a.radius * 1.7 }));
+            r: a.ionCharge ? a.radius : mol.tied?.has(a) && atomsAlone(mol) && IONS[a.symbol] ? IONS[a.symbol].radius : a.elementData?.atomic_structure?.vanderwaals_radius_pm ?? a.radius * 1.7 }));
         const s = bakeSurface(spec);
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(s.positions, 3));
@@ -271,6 +288,7 @@ export class SurfaceView {
             uniforms: {
                 uFade:   { value: 0 },
                 uSolid:  { value: 1 },
+                uWet:    { value: new THREE.Vector2() },
                 uTime:   this._time,
                 uPulse:  { value: shape.pulse },
                 uRot:    { value: new THREE.Matrix3() },

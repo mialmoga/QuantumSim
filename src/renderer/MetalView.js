@@ -9,16 +9,18 @@
 
 import * as THREE from 'three';
 import { atomColor } from './palette.js';
+import { STUDIO }    from './studio.js';
 import { NET }       from '../physics/Redox.js';
 
 const NEAR = 420, TAIL = 6, MAX_E = 360;               // pm a la cámara · puntos por estela · electrones
 const CORE = 0.62;                                     // Fe²⁺ mide 78 pm y el átomo de hierro 126
+const POLISH = [3.1, 4.0];                             // de lejos (veces su tamaño) deja de verse por dentro: pieza pulida
 const HOP  = 0.9;                                      // s de un vecino al siguiente
 const SEA  = { Cu: 1, Ag: 1, Au: 1, Cr: 1, Mo: 1, Pt: 1, Al: 3, Ga: 3, In: 3, Tl: 3, Sn: 4, Pb: 4, Bi: 5 };
 const GIVE = { alkali_metal: 1, alkaline_earth: 2 };
 const shared = a => SEA[a.symbol] ?? GIVE[a.meta?.group] ?? 2;
 
-const _m = new THREE.Matrix4(), _p = new THREE.Vector3();
+const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _box = new THREE.Box3();
 
 export class MetalView {
 
@@ -34,14 +36,14 @@ export class MetalView {
         geo.setAttribute('aGlow', new THREE.BufferAttribute(new Float32Array(n), 1));
         this.sea = new THREE.Points(geo, new THREE.ShaderMaterial({
             transparent: true, depthWrite: false, toneMapped: false,
-            uniforms: { uH: { value: 800 } },
+            uniforms: { uH: { value: 800 }, uSee: { value: 1 } },
             vertexShader: `attribute float aGlow; uniform float uH; varying float vG;
                 void main() { vG = aGlow; vec4 m = modelViewMatrix * vec4(position, 1.0);
                 gl_Position = projectionMatrix * m; gl_PointSize = uH * 62.0 * (0.35 + 0.65 * aGlow) / -m.z; }`,
-            fragmentShader: `varying float vG;
+            fragmentShader: `uniform float uSee; varying float vG;
                 void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard;
                 float core = smoothstep(0.55, 0.2, d), halo = pow(1.0 - d, 2.0);
-                gl_FragColor = vec4(mix(vec3(0.2, 0.68, 1.0), vec3(0.85, 0.97, 1.0), core), max(core, halo * 0.6) * vG); }`,
+                gl_FragColor = vec4(mix(vec3(0.2, 0.68, 1.0), vec3(0.85, 0.97, 1.0), core), max(core, halo * 0.6) * vG * uSee); }`,
         }));
         this.sea.name = 'electronSea';
         this.sea.frustumCulled = this.sea.visible = false;
@@ -49,16 +51,17 @@ export class MetalView {
         scene.add(this.sea);
         this._geo = new THREE.SphereGeometry(1, 24, 16);
         this._mat = new THREE.ShaderMaterial({
+            uniforms: { uFar: { value: 0 } },
             vertexShader: `varying vec3 vN, vV, vC;
                 void main() { vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
                 vN = normalMatrix * mat3(instanceMatrix) * normal; vV = -mv.xyz; vC = instanceColor;
                 gl_Position = projectionMatrix * mv; }`,
-            // La misma luz de estudio que SurfaceView, con brillo de metal
-            fragmentShader: `varying vec3 vN, vV, vC;
+            // El metal refleja con su propio color: por eso el oro da reflejos amarillos
+            fragmentShader: STUDIO + `uniform float uFar; varying vec3 vN, vV, vC;
                 void main() { vec3 n = normalize(vN), v = normalize(vV), l = normalize(vec3(-0.45, 0.75, 0.55));
                 float dif = 0.5 + 0.5 * dot(n, l), rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);
                 float spec = pow(max(dot(n, normalize(l + v)), 0.0), 45.0);
-                gl_FragColor = vec4(vC * (0.14 + 0.62 * dif * dif) + vC * spec * 0.8 + mix(vC, vec3(0.45, 0.65, 1.0), 0.6) * rim * 0.28, 1.0); }`,
+                gl_FragColor = vec4(vC * (0.14 + 0.62 * dif * dif) * mix(0.8, 0.45, uFar) + vC * spec * 0.8 + vC * studio(reflect(-v, n)) * mix(0.55, 1.5, uFar) + mix(vC, vec3(0.45, 0.65, 1.0), 0.6) * rim * 0.28, 1.0); }`,
         });
         this.cores = null;
     }
@@ -77,6 +80,15 @@ export class MetalView {
         this.sea.visible = on && this._world.params.bondsVisible !== false;
         if (!on) { for (const a of [...this._hid]) this._show(a); return; }
 
+        // Qué tan lejos está la pieza completa, medida con su propio tamaño
+        _box.makeEmpty();
+        for (const a of this._near.keys()) _box.expandByPoint(a.position);
+        const size = _box.getSize(_p).length() + 260, away = _box.getCenter(_p).distanceTo(this._camera.position) / size;
+        const f = Math.max(0, Math.min(1, (away - POLISH[0]) / (POLISH[1] - POLISH[0]))), far = f * f * (3 - 2 * f);
+        this._mat.uniforms.uFar.value = far;
+        this.sea.material.uniforms.uSee.value = 1 - far;
+        if (far >= 1) this.sea.visible = false;
+
         let i = 0;
         for (const a of this._near.keys()) {
             const d = a.position.distanceTo(this._camera.position), solid = d > (this._hid.has(a) ? NEAR - 30 : NEAR + 30);
@@ -85,7 +97,7 @@ export class MetalView {
                 if (a.sphereMesh) a.sphereMesh.visible = false;
                 if (a._cagePts)   a._cagePts.visible   = false;
             } else if (this._hid.has(a)) this._show(a);
-            const r = solid ? a.radius * CORE : 0;
+            const r = solid ? a.radius * (CORE + (1.32 - CORE) * far) : 0;
             _m.makeScale(r, r, r).setPosition(a.position);
             this.cores.setMatrixAt(i++, _m);
         }
