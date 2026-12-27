@@ -2057,5 +2057,10 @@ body[data-mode="design"] #temp-hud { display: none; }
 #zoom.arrived iframe { pointer-events: auto; }
 .zoom__say { position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%); padding: 9px 16px; border-radius: 20px; background: rgba(6, 12, 28, 0.8); color: #e8f4ff; font-size: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .zoom__back { position: absolute; left: 16px; top: 84px; min-height: 42px; padding: 0 16px; border-radius: 21px; border: 0; background: rgba(6, 12, 28, 0.8); color: #e8f4ff; font: 600 14px var(--font, inherit); }
-.zoom__back[hidden], .zoom__say[hidden] { display: none; }
+.zoom__back[hidden], .zoom__say[hidden], .zoom__row[hidden] { display: none; }
+#zoom.under { pointer-events: none; }
+#zoom.under .zoom__say { top: 186px; bottom: auto; width: max-content; max-width: 86vw; white-space: normal; text-align: center; }
+.zoom__row { position: absolute; left: 50%; top: 132px; transform: translateX(-50%); display: flex; gap: 8px; pointer-events: auto; }
+.zoom__row button { min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: rgba(6, 12, 28, 0.85); color: #e8f4ff; font: 600 14px var(--font, inherit); white-space: nowrap; }
+@media (max-height: 500px) { .zoom__row { top: 64px; } #zoom.under .zoom__say { top: 118px; } }
 body.zooming #canvasHint, body.zooming > :not(canvas):not(:has(> canvas)):not(#zoom):not(script) { visibility: hidden; }

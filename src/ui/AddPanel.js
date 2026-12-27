@@ -239,6 +239,19 @@ function _connectWater(clear) {
         const { zoomOut } = await import('../zoom/ZoomOut.js');
         zoomOut(_world, _qr);
     });
+    // Sin run(): lo que haya en pantalla se guarda tal cual, y solo se toca si de verdad entran al agua
+    document.getElementById('zoomIn')?.addEventListener('click', async () => {
+        document.getElementById('addPanel')?.classList.add('hidden');
+        const { zoomIn } = await import('../zoom/ZoomIn.js');
+        zoomIn({ world: _world, qr: _qr, clear }, async () => {
+            document.getElementById('modeDesign')?.click();
+            clear();
+            if (_world.params.recipe) { _world.params.recipe = ''; document.getElementById('modeDidactic')?.click(); }
+            setSlider('tempSlider', 300);
+            setSlider('timeSpeedSlider', 3);           // 1 ps/s: el mismo superlento de la película
+            await addWater(_world, _qr, _factory, 64);
+        });
+    });
     run('addWater',  () => {
         if (_world.atoms.size > MAX_ATOMS) throw new Error(t('equation.too_many').replace('{x}', MAX_ATOMS));
         return addWater(_world, _qr, _factory, WATERS);
