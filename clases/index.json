@@ -1,5 +1,11 @@
 [
  {
+  "id": "quetanchica01",
+  "file": "que-tan-chiquita.qsim",
+  "title": "¿Qué tan chiquita es una molécula?",
+  "scenes": 6
+ },
+ {
   "id": "atomosyelem01",
   "file": "atomos-y-elementos.qsim",
   "title": "Átomos y elementos",

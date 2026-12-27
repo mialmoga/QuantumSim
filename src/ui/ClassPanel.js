@@ -11,6 +11,7 @@ import { captureScene, restoreScene, newClass, parseClass, downloadClass } from 
 import { ClassStore } from '../data/ClassStore.js';
 import { Looks }      from '../data/Looks.js';
 import { t }          from '../data/i18n.js';
+import { AddPanel }   from './AddPanel.js';
 
 const $ = id => document.getElementById(id);
 let _ctx = null, _class = null, _at = -1, _busy = false, _before = null, _saving = null, _ready = null;
@@ -42,6 +43,7 @@ export const ClassPanel = {
 
         $('barPrev').addEventListener('click', () => _show(_at - 1, true));
         $('barNext').addEventListener('click', () => _show(_at + 1, true));
+        $('barTrip').addEventListener('click', () => { const s = _class?.scenes[_at]; if (s?.trip && !_busy) AddPanel.trip(s.trip); });
         $('barReset').addEventListener('click', () => _show(_at, true));
         $('barText').addEventListener('click', () => { $('classBar').classList.toggle('class-bar--short'); });
         $('barEdit').addEventListener('click', () => { ctx.close(); $('classPanel').classList.remove('hidden'); _draw(); });
@@ -218,6 +220,8 @@ function _bar() {
     $('barCount').textContent = `${_at + 1}/${_class.scenes.length}`;
     $('barTitle').textContent = _name(s, _at);
     $('barNote').textContent  = s.note;
+    $('barTrip').hidden = !s.trip;
+    if (s.trip) $('barTrip').textContent = t(`class.trip_${s.trip}`);
     $('barPrev').disabled = _at === 0;
     $('barNext').disabled = _at === _class.scenes.length - 1;
 }

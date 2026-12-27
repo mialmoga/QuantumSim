@@ -1859,6 +1859,9 @@ body[data-mode="design"] #temp-hud { display: none; }
 #barNote:empty, .class-bar--short #barNote, .class-bar--short .class-bar__tools { display: none; }
 .class-bar__tools { grid-column: 1 / -1; display: flex; justify-content: center; gap: 6px; }
 .class-bar__tools .btn-sm { min-height: 32px; }
+#barTrip { grid-column: 1 / -1; min-height: 46px; border: 0; border-radius: 12px; background: var(--accent); color: #04121f; font: 650 15px var(--font, inherit); cursor: pointer; }
+#barTrip[hidden] { display: none; }
+body:has(#zoom.under) #classBar { visibility: hidden; }
 .class-bar--busy { opacity: 0.55; pointer-events: none; }
 .presenting #temp-hud { transform: translateY(var(--class-h, 0)); }
 .presenting #qv-tab   { transform: translateY(var(--class-h, 0)); }

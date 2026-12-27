@@ -606,6 +606,8 @@
     "bad_file": "Ese archivo no es una apariencia ni un shader de ShaderLab"
   },
   "class": {
+    "trip_out": "🐻 Viajar hasta el tardígrado",
+    "trip_in": "🫧 Viajar adentro de una burbuja",
     "guide": "Guía del maestro",
     "ready": "Clases listas",
     "cant_ready": "No se pudo abrir. Revisa tu conexión",

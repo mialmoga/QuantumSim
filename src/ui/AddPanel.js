@@ -60,6 +60,23 @@ export const AddPanel = {
         document.addEventListener('languageChanged', () => _buildMoleculeButtons());
         console.log('[AddPanel] ✅ Conectado (moléculas + cristales + copos)');
     },
+
+    /** 'out': del agua que ya hay al tardígrado · 'in': de una burbuja al agua. También los lanza una clase */
+    async trip(way) {
+        if (way === 'out') {
+            const { zoomOut } = await import('../zoom/ZoomOut.js');
+            return zoomOut(_world, _qr);
+        }
+        const { zoomIn } = await import('../zoom/ZoomIn.js');
+        return zoomIn({ world: _world, qr: _qr, clear: _clear }, async () => {
+            document.getElementById('modeDesign')?.click();
+            _clear();
+            if (_world.params.recipe) { _world.params.recipe = ''; document.getElementById('modeDidactic')?.click(); }
+            setSlider('tempSlider', 300);
+            setSlider('timeSpeedSlider', 3);           // 1 ps/s: el mismo superlento de la película
+            await addWater(_world, _qr, _factory, 64);
+        });
+    },
 };
 
 // ── Generar botones de moléculas ────────────────────────────────────────
@@ -236,21 +253,12 @@ function _connectWater(clear) {
     run('zoomOut', async () => {
         clear();
         await addWater(_world, _qr, _factory, WATERS);
-        const { zoomOut } = await import('../zoom/ZoomOut.js');
-        zoomOut(_world, _qr);
+        AddPanel.trip('out');
     });
     // Sin run(): lo que haya en pantalla se guarda tal cual, y solo se toca si de verdad entran al agua
-    document.getElementById('zoomIn')?.addEventListener('click', async () => {
+    document.getElementById('zoomIn')?.addEventListener('click', () => {
         document.getElementById('addPanel')?.classList.add('hidden');
-        const { zoomIn } = await import('../zoom/ZoomIn.js');
-        zoomIn({ world: _world, qr: _qr, clear }, async () => {
-            document.getElementById('modeDesign')?.click();
-            clear();
-            if (_world.params.recipe) { _world.params.recipe = ''; document.getElementById('modeDidactic')?.click(); }
-            setSlider('tempSlider', 300);
-            setSlider('timeSpeedSlider', 3);           // 1 ps/s: el mismo superlento de la película
-            await addWater(_world, _qr, _factory, 64);
-        });
+        AddPanel.trip('in');
     });
     run('addWater',  () => {
         if (_world.atoms.size > MAX_ATOMS) throw new Error(t('equation.too_many').replace('{x}', MAX_ATOMS));
