@@ -390,6 +390,13 @@
     "settings_title": "Settings",
     "settings": "Sound, resolution and display. If it runs slowly, lower the resolution.\nAnd you can see this guide again here: ❓ How to use it."
   },
+  "zoom": {
+    "name": "From water to a tardigrade",
+    "wait": "Focusing the microscope…",
+    "see": "You are seeing {n} across",
+    "back": "Back to the molecules",
+    "fail": "The microscope could not open on this phone."
+  },
   "rx": {
     "scene_cell": "Battery",
     "anode": "Zinc · anode (−)",

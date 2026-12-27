@@ -77,3 +77,5 @@ QSim simplifica todos estos trabajos. Si algo está mal, el error es nuestro, no
 ## Quién hizo QSim
 
 Brujito, con Éter (Gemini), Velvet (GPT) y Ámbar (Claude). Éter hizo la base de datos de los elementos.
+
+El tardígrado al microscopio (`src/zoom/tardigrado.html`) también es de casa: Brujito con Ámbar (Claude).

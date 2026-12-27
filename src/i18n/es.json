@@ -390,6 +390,13 @@
     "settings_title": "Ajustes",
     "settings": "Sonido, resolución y pantalla. Si va lento, baja la resolución.\nY aquí puedes volver a ver esta guía: ❓ Cómo se usa."
   },
+  "zoom": {
+    "name": "Del agua al tardígrado",
+    "wait": "Enfocando el microscopio…",
+    "see": "Ves {n} de ancho",
+    "back": "Volver a las moléculas",
+    "fail": "No se pudo abrir el microscopio en este teléfono."
+  },
   "rx": {
     "scene_cell": "Pila",
     "anode": "Zinc · ánodo (−)",

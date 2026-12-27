@@ -233,6 +233,12 @@ function _connectWater(clear) {
         return jars(_world, _qr, _factory);
     });
     initJarsCard(_world);
+    run('zoomOut', async () => {
+        clear();
+        await addWater(_world, _qr, _factory, WATERS);
+        const { zoomOut } = await import('../zoom/ZoomOut.js');
+        zoomOut(_world, _qr);
+    });
     run('addWater',  () => {
         if (_world.atoms.size > MAX_ATOMS) throw new Error(t('equation.too_many').replace('{x}', MAX_ATOMS));
         return addWater(_world, _qr, _factory, WATERS);

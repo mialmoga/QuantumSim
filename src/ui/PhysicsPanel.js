@@ -412,6 +412,7 @@ function _drawBox() {
         new THREE.LineBasicMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.45 }));
     box.dispose();
     _boxLines.position.y = q.floorY + h / 2;
+    _boxLines.name = 'waterBox';
     _scene.add(_boxLines);
 }
 

@@ -2049,3 +2049,13 @@ body[data-mode="design"] #temp-hud { display: none; }
     #ghost-bar > span { flex: 1 0 100%; text-align: center; }
     #ghost-bar > button { flex: 1; min-height: 38px; }
 }
+
+/* ── Del agua al tardígrado (ZoomOut.js) ─────────────────── */
+#zoom { position: fixed; inset: 0; z-index: 950; }
+#zoom canvas, #zoom iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; }
+#zoom iframe { pointer-events: none; }
+#zoom.arrived iframe { pointer-events: auto; }
+.zoom__say { position: absolute; left: 50%; bottom: 15%; transform: translateX(-50%); padding: 9px 16px; border-radius: 20px; background: rgba(6, 12, 28, 0.8); color: #e8f4ff; font-size: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.zoom__back { position: absolute; left: 16px; top: 84px; min-height: 42px; padding: 0 16px; border-radius: 21px; border: 0; background: rgba(6, 12, 28, 0.8); color: #e8f4ff; font: 600 14px var(--font, inherit); }
+.zoom__back[hidden], .zoom__say[hidden] { display: none; }
+body.zooming #canvasHint, body.zooming > :not(canvas):not(:has(> canvas)):not(#zoom):not(script) { visibility: hidden; }

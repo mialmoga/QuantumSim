@@ -1202,6 +1202,7 @@ async function init() {
         // ── Loop externo ──────────────────────────────────────────────────────
         const timer = new THREE.Timer();
         qr.renderer.setAnimationLoop(() => {
+            if (qr.covered) return;                       // ZoomOut.js: otra escena tapa todo
             timer.update();
             const elapsed = timer.getElapsed();
             const real    = timer.getDelta?.() ?? (1 / 60);
