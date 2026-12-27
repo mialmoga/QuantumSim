@@ -54,6 +54,12 @@ export const DecayPanel = {
         _show();
     },
 
+    /** Desde una clase: con el primer átomo de la cadena que haya, sin tener que elegirlo */
+    open() {
+        const atom = [..._ctx.world.atoms.values()].find(a => nextStep(a));
+        if (atom) this.toggle(atom);
+    },
+
     close() {
         _auto = false;
         if (_test) _test.on = false;

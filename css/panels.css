@@ -1862,6 +1862,7 @@ body[data-mode="design"] #temp-hud { display: none; }
 #barTrip { grid-column: 1 / -1; min-height: 46px; border: 0; border-radius: 12px; background: var(--accent); color: #04121f; font: 650 15px var(--font, inherit); cursor: pointer; }
 #barTrip[hidden] { display: none; }
 body:has(#zoom.under) #classBar { visibility: hidden; }
+body:has(#decayPanel:not(.hidden)) #barTrip { display: none; }
 .class-bar--busy { opacity: 0.55; pointer-events: none; }
 .presenting #temp-hud { transform: translateY(var(--class-h, 0)); }
 .presenting #qv-tab   { transform: translateY(var(--class-h, 0)); }

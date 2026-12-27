@@ -607,6 +607,7 @@
   },
   "class": {
     "trip_out": "🐻 Viajar hasta el tardígrado",
+    "trip_decay": "⏳ Abrir el decaimiento",
     "trip_in": "🫧 Viajar adentro de una burbuja",
     "guide": "Guía del maestro",
     "ready": "Clases listas",

@@ -18,6 +18,12 @@
   "scenes": 9
  },
  {
+  "id": "decaimiento01",
+  "file": "uranio-a-plomo.qsim",
+  "title": "¿Por qué el uranio se vuelve plomo?",
+  "scenes": 6
+ },
+ {
   "id": "tresenlaces01",
   "file": "tres-enlaces.qsim",
   "title": "Los tres enlaces",

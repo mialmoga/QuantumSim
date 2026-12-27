@@ -12,9 +12,10 @@ import { ClassStore } from '../data/ClassStore.js';
 import { Looks }      from '../data/Looks.js';
 import { t }          from '../data/i18n.js';
 import { AddPanel }   from './AddPanel.js';
+import { DecayPanel } from './DecayPanel.js';
 
 const $ = id => document.getElementById(id);
-let _ctx = null, _class = null, _at = -1, _busy = false, _before = null, _saving = null, _ready = null;
+let _ctx = null, _class = null, _at = -1, _busy = false, _before = null, _saving = null, _ready = null, _folded = false;
 
 export const ClassPanel = {
 
@@ -43,7 +44,12 @@ export const ClassPanel = {
 
         $('barPrev').addEventListener('click', () => _show(_at - 1, true));
         $('barNext').addEventListener('click', () => _show(_at + 1, true));
-        $('barTrip').addEventListener('click', () => { const s = _class?.scenes[_at]; if (s?.trip && !_busy) AddPanel.trip(s.trip); });
+        $('barTrip').addEventListener('click', () => { const s = _class?.scenes[_at]; if (s?.trip && !_busy) {
+            if (s.trip !== 'decay') return AddPanel.trip(s.trip);
+            _folded ||= !$('classBar').classList.contains('class-bar--short');
+            $('classBar').classList.add('class-bar--short');         // deja ver; tocando el título vuelve la nota
+            DecayPanel.open();
+        } });
         $('barReset').addEventListener('click', () => _show(_at, true));
         $('barText').addEventListener('click', () => { $('classBar').classList.toggle('class-bar--short'); });
         $('barEdit').addEventListener('click', () => { ctx.close(); $('classPanel').classList.remove('hidden'); _draw(); });
@@ -190,6 +196,8 @@ async function _show(i, present) {
     const s = _class?.scenes[i];
     if (!s || _busy) return;
     _busy = true;
+    DecayPanel.close();
+    if (_folded) { $('classBar').classList.remove('class-bar--short'); _folded = false; }
     $('classBar').classList.add('class-bar--busy');
     // Lo que había antes de abrir la clase se devuelve al salir
     if (_at < 0 && !_before && _ctx.world.atoms.size) _before = captureScene(_ctx);
