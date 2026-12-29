@@ -13,6 +13,7 @@ import { Looks }      from '../data/Looks.js';
 import { t }          from '../data/i18n.js';
 import { AddPanel }   from './AddPanel.js';
 import { DecayPanel } from './DecayPanel.js';
+import { PhotoPanel } from './PhotoPanel.js';
 
 const $ = id => document.getElementById(id);
 let _ctx = null, _class = null, _at = -1, _busy = false, _before = null, _saving = null, _ready = null, _folded = false;
@@ -45,10 +46,11 @@ export const ClassPanel = {
         $('barPrev').addEventListener('click', () => _show(_at - 1, true));
         $('barNext').addEventListener('click', () => _show(_at + 1, true));
         $('barTrip').addEventListener('click', () => { const s = _class?.scenes[_at]; if (s?.trip && !_busy) {
-            if (s.trip !== 'decay') return AddPanel.trip(s.trip);
+            const panel = { decay: DecayPanel, photo: PhotoPanel }[s.trip];
+            if (!panel) return AddPanel.trip(s.trip);
             _folded ||= !$('classBar').classList.contains('class-bar--short');
             $('classBar').classList.add('class-bar--short');         // deja ver; tocando el título vuelve la nota
-            DecayPanel.open();
+            panel.open();
         } });
         $('barReset').addEventListener('click', () => _show(_at, true));
         $('barText').addEventListener('click', () => { $('classBar').classList.toggle('class-bar--short'); });
@@ -62,7 +64,7 @@ export const ClassPanel = {
     hide: () => _hide(),
     note: (text, bad) => _note(text, bad),
     /** Al entrar a un salón: se cierra lo que hubiera abierto */
-    close() { _flush(); _class = null; _at = -1; _before = null; document.body.classList.remove('presenting'); Looks.useScene(null); _hide(); },
+    close() { PhotoPanel.close(); _flush(); _class = null; _at = -1; _before = null; document.body.classList.remove('presenting'); Looks.useScene(null); _hide(); },
 
     // Para el salón
     rev: 0,                                            // sube cuando cambia la clase que se presenta
@@ -197,11 +199,13 @@ async function _show(i, present) {
     if (!s || _busy) return;
     _busy = true;
     DecayPanel.close();
+    PhotoPanel.close();
     if (_folded) { $('classBar').classList.remove('class-bar--short'); _folded = false; }
     $('classBar').classList.add('class-bar--busy');
     // Lo que había antes de abrir la clase se devuelve al salir
     if (_at < 0 && !_before && _ctx.world.atoms.size) _before = captureScene(_ctx);
     try {
+        if (s.trip === 'photo') PhotoPanel.hush();
         await restoreScene(_ctx, s);
         _at = i;
         if (present) {
@@ -236,6 +240,8 @@ function _bar() {
 
 async function _exit() {
     if (_busy) return;
+    DecayPanel.close();
+    PhotoPanel.close();
     document.body.classList.remove('presenting');
     _at = -1;
     const back = _before;

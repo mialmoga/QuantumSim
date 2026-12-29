@@ -449,6 +449,22 @@
     "fail": "The bubble could not open on this phone.",
     "real": "This water is computed: every molecule really moves"
   },
+  "photo": {
+    "take_1": "📸 1 photo",
+    "take_100": "100 photos",
+    "take_1000": "1,000 photos",
+    "clear": "Clear",
+    "cloud_on": "Show the cloud",
+    "cloud_off": "Hide the cloud",
+    "one": "1 photo",
+    "count": "{n} photos · {p} dots",
+    "none": "No photos yet. Where do you think the first dot will land?",
+    "few": "They land at random: nobody can know where the next one will be.",
+    "some": "A single one cannot be guessed, but you can already see where more of them land.",
+    "many": "This is where the cloud comes from: it is the drawing of thousands of photos. Compare them.",
+    "full": "No room for more dots. Compare it with the cloud, or clear and start again.",
+    "note": "Each photo is of a new, identical atom, because measuring it disturbs it."
+  },
   "rx": {
     "scene_cell": "Battery",
     "anode": "Zinc · anode (−)",
@@ -608,6 +624,7 @@
   "class": {
     "trip_out": "🐻 Travel out to the tardigrade",
     "trip_decay": "⏳ Open the decay panel",
+    "trip_photo": "📸 Take photos of the atom",
     "trip_in": "🫧 Travel into a bubble",
     "guide": "Teacher's guide (in Spanish)",
     "ready": "Ready-made classes",
@@ -849,6 +866,7 @@
     "load_error": "❌ {msg}"
   },
   "quantum": {
+    "dots_note": "Each dot is a place where the electron could be found, not an electron. Where there are more, it is more likely.",
     "tune_title": "Fine tuning",
     "layers": "Layers",
     "bloom_section": "Bloom",

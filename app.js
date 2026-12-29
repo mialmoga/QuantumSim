@@ -34,6 +34,7 @@ import { ClassPanel }                 from './src/ui/ClassPanel.js';
 import { Window }                     from './src/ui/Window.js';
 import { initClear }                  from './src/ui/Clear.js';
 import { DecayPanel }                 from './src/ui/DecayPanel.js';
+import { PhotoPanel }                 from './src/ui/PhotoPanel.js';
 import { RoomPanel }                  from './src/ui/RoomPanel.js';
 import { Smooth }                     from './src/ui/Smooth.js';
 import { LookPanel }                  from './src/ui/LookPanel.js';
@@ -1119,10 +1120,11 @@ async function init() {
             ClassPanel.hide();
         } });
         gesture.onHand = (points, atom) => RoomPanel.hand(points, atom);
-        const lowEls = ['nuclear-tuner-panel', 'decayPanel'].map(id => document.getElementById(id));
+        const lowEls = ['nuclear-tuner-panel', 'decayPanel', 'photoPanel'].map(id => document.getElementById(id));
         Smooth.init(qr, () => RoomPanel.meeting || !world.atoms.size || pool._busy
             || lowEls.some(el => !el.classList.contains('hidden')));
         world._onAtomBecame = (old, atom) => { qr.transmuting = pool.primaryAtom === old; state._became(old, atom); };
+        PhotoPanel.init({ world, qr, pool });
         DecayPanel.init({ world, qr, pool, clear: clearAll, tell: d => RoomPanel.decay(d) })
             .catch(err => DevConsole.warn('DecayPanel: ' + err.message));
         // Con el panel abierto, la vista se centra en lo que queda libre de pantalla
@@ -1192,7 +1194,8 @@ async function init() {
         function drawVignette(alpha) {
             if (alpha < 0.005) { vigCtx.clearRect(0, 0, vigCanvas.width, vigCanvas.height); return; }
             const w = vigCanvas.width, h = vigCanvas.height;
-            const cx = w / 2, cy = h / 2;
+            const view = qr.camera.view;                // con un panel abajo, la vista se recorre
+            const cx = w / 2, cy = h / 2 - (view?.enabled ? view.offsetY * h / view.height : 0);
             const r  = Math.max(w, h) * 0.5;
             vigCtx.clearRect(0, 0, w, h);
             const grad = vigCtx.createRadialGradient(cx, cy, r * (0.3 - alpha * 0.15), cx, cy, r);
@@ -1302,6 +1305,7 @@ async function init() {
             for (const atom of blinkers) qr.blinkAtom(atom, elapsed);
             _clouds.tick(elapsed);
             DecayPanel.tick(dt);
+            PhotoPanel.tick(dt);
 
             // ── Sonido atómico — LOD sonoro con mismos nearby ────────────
             SoundEngine.tick(nearby);

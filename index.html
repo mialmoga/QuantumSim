@@ -119,9 +119,6 @@
 
 <!-- Visor slider ahora dentro del panel ⚙️ -->
 
-<!-- ☰ Aparece junto a ▲ cuando el dock se esconde solo, y lo trae de vuelta -->
-<button id="ui-restore-btn">☰ <span data-i18n="tooltips.menu">Menú</span></button>
-
 <!-- ═══════════════════════════════════════════════════════
      CANVAS AREA
 ═══════════════════════════════════════════════════════ -->
@@ -613,10 +610,13 @@
 </div>
 
 <!-- Grupos lateral + Consola -->
-<button class="collapse-side collapse-side--groups" id="collapseGroups">◀ <span data-i18n="groups.title">Grupos</span></button>
-<button class="collapse-side collapse-side--class" id="collapseClass">🎓 <span data-i18n="class.tab">Clase</span></button>
-<button class="collapse-side collapse-side--console" id="collapseConsole">⌨️</button>
-<button class="collapse-side collapse-side--clear hidden" id="clearScene" title="Limpiar la escena" data-i18n-title="tooltips.clear">🧹</button>
+<div id="sideTabs">
+    <button class="collapse-side collapse-side--class" id="collapseClass">🎓 <span data-i18n="class.tab">Clase</span></button>
+    <button class="collapse-side collapse-side--groups" id="collapseGroups">◀ <span data-i18n="groups.title">Grupos</span></button>
+    <button class="collapse-side collapse-side--menu" id="menuTab" aria-controls="dock" aria-expanded="true">⚗️ <span data-i18n="tooltips.menu">Menú</span></button>
+    <button class="collapse-side collapse-side--icon" id="collapseConsole">⌨️</button>
+    <button class="collapse-side collapse-side--icon empty" id="clearScene" title="Limpiar la escena" data-i18n-title="tooltips.clear">🧹</button>
+</div>
 <div id="clearedBar" class="hidden" role="status"><span data-i18n="messages.cleared">Escena limpia</span><button class="btn-sm" id="clearedUndo">↩ <span data-i18n="messages.undo">Deshacer</span></button></div>
 
 <!-- ═══════════════════════════════════════════════════════
@@ -835,7 +835,7 @@
 (function() {
     const header       = document.getElementById('app-header');
     const dock         = document.getElementById('dock');
-    const restoreBtn   = document.getElementById('ui-restore-btn');
+    const menuTab      = document.getElementById('menuTab');
     const settingsBtn  = document.getElementById('settingsBtn');
     const settingsDrop = document.getElementById('settingsDropdown');
     const visorSliderWrap = document.getElementById('visorSliderWrap');
@@ -857,14 +857,14 @@
         faded = true;
         header.classList.add('ui-faded');
         dock.classList.add('ui-faded');
-        restoreBtn.classList.add('visible');
+        menuTab.setAttribute('aria-expanded', 'false');
     }
 
     function restoreUI() {
         faded = false;
         header.classList.remove('ui-faded');
         dock.classList.remove('ui-faded');
-        restoreBtn.classList.remove('visible');
+        menuTab.setAttribute('aria-expanded', 'true');
         resetIdleTimer();
     }
 
@@ -873,10 +873,10 @@
         idleTimer = setTimeout(fadeUI, IDLE_MS);
     }
 
-    // ☰ restore button
-    restoreBtn.addEventListener('click', (e) => {
+    // ⚗️ La pestaña muestra y esconde el dock
+    menuTab.addEventListener('click', (e) => {
         e.stopPropagation();
-        restoreUI();
+        faded ? restoreUI() : fadeUI();
     });
 
     // Stats buttons (atom/molecule mode) still work when faded
@@ -972,6 +972,25 @@
         </div>
         <pre class="nt-json hidden" id="ntJson"></pre>
     </div>
+</div>
+
+<!-- 📸 Una foto a la vez — src/ui/PhotoPanel.js -->
+<div id="photoPanel" class="decay hidden">
+    <div class="dk-head">
+        <b id="photoCount"></b>
+        <button type="button" class="nt-close" id="photoClose">✕</button>
+    </div>
+    <p id="photoSaid"></p>
+    <div class="btn-row">
+        <button type="button" class="btn dk-main" id="photo1" data-i18n="photo.take_1">📸 1 foto</button>
+        <button type="button" class="btn" id="photo100" data-i18n="photo.take_100">100 fotos</button>
+        <button type="button" class="btn" id="photo1000" data-i18n="photo.take_1000">1,000 fotos</button>
+    </div>
+    <div class="btn-row">
+        <button type="button" class="btn" id="photoClear" data-i18n="photo.clear">Borrar</button>
+        <button type="button" class="btn" id="photoCloud"></button>
+    </div>
+    <p class="dk-note" data-i18n="photo.note">Cada foto es de un átomo nuevo e idéntico, porque medirlo lo altera.</p>
 </div>
 
 <!-- ⏳ Decaimiento radiactivo — src/ui/DecayPanel.js -->

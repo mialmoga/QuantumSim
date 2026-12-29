@@ -130,6 +130,7 @@ export class QuantumRenderer {
         this._lodState     = 'far';
         this._lodFade      = 1.0;   // esfera: 1=visible, 0=oculta
         this._orbitFade    = 0.0;   // orbitales: 0=oculto, 1=visible
+        this.cloudLevel    = 1;     // 0: sin nube, aunque se esté cerca (PhotoPanel.js)
         this._loadedLayers = new Set();
 
         // ── Estado LOD Nuclear ─────────────────────────────────────────────
@@ -1061,7 +1062,7 @@ export class QuantumRenderer {
         // Orbitales
         for (const [, pts] of this._byKey) {
             if (pts.material?.uniforms?.uLodFade)
-                pts.material.uniforms.uLodFade.value = this._orbitFade;
+                pts.material.uniforms.uLodFade.value = this._orbitFade * this.cloudLevel;
         }
     }
 

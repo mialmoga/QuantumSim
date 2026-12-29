@@ -40,7 +40,7 @@ export function startTour() {
     if (_n >= 0) return;
     if (document.body.classList.contains('presenting')) document.getElementById('barExit')?.click();
     _close();
-    $('ui-restore-btn')?.click();                          // que se vean los botones
+    if ($('dock').classList.contains('ui-faded')) $('menuTab').click();                          // que se vean los botones
     _root = document.createElement('div');
     _root.id = 'tour';
     _root.innerHTML = `<div class="tour__block"></div><svg class="tour__dim" aria-hidden="true"></svg>

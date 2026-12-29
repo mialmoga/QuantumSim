@@ -49,16 +49,15 @@
 html, body {
     width: 100%; height: 100%;
     overflow: hidden;
-    background: transparent;
     color: var(--text);
     font-family: var(--font-ui);
     font-size: 13px;
     -webkit-font-smoothing: antialiased;
 }
 
-body {
-    background: transparent;
-}
+html { background: #01030b; }              /* el color de la escena: que en ninguna orilla se asome el blanco del navegador */
+body { background: transparent; }
+#canvas-wrap > canvas { width: 100% !important; height: 100% !important; }
 
 button { font-family: inherit; cursor: pointer; }
 
@@ -522,6 +521,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 #dock .dock-btn.dock-btn--center {
+    justify-content: center;
     width: 40px; height: 40px;
     min-width: 40px;
     border-radius: 50%;
@@ -542,12 +542,13 @@ button { font-family: inherit; cursor: pointer; }
 .dock-label { font-size: 10px; font-weight: 500; letter-spacing: 0.02em; }
 
 /* Grupos lateral */
+#sideTabs {
+    position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 155;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+    pointer-events: none;
+}
 .collapse-side {
-    position: fixed;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 155;
+    pointer-events: auto;
     background: var(--bg-panel-alt);
     border: 1px solid var(--border);
     border-right: none;
@@ -1209,14 +1210,18 @@ button { font-family: inherit; cursor: pointer; }
 }
 .dev-console__input::placeholder { color: rgba(255,255,255,0.18); }
 
-/* Botón consola en collapse-side */
-.collapse-side--console {
-    top: calc(50% + 60px);
+/* Pestañas de puro ícono: consola y limpiar */
+.collapse-side--icon {
     font-size: 15px;
     padding: 10px 6px;
     writing-mode: horizontal-tb;
-    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
     letter-spacing: 0;
+}
+.collapse-side--menu[aria-expanded="true"] { background: var(--accent-dim); }
+@media (max-height: 480px) {
+    #sideTabs { gap: 3px; }
+    .collapse-side { padding-block: 5px; }
+    .collapse-side--menu span { display: none; }
 }
 
 /* Loading config panel — estilos en css/loader.css */
@@ -1362,28 +1367,6 @@ button { font-family: inherit; cursor: pointer; }
 #canvas-wrap.placing canvas {
     cursor: crosshair;
 }
-
-/* ═══════════════════════════════════════════════════════════
-   ☰ MENÚ — junto a ▲ cuando el dock se esconde
-   ═══════════════════════════════════════════════════════════ */
-#ui-restore-btn {
-    position: fixed;
-    left: calc(50% + 32px); bottom: calc((var(--dock-h) - 40px) / 2);
-    z-index: 201;
-    height: 40px; padding: 0 16px;
-    border-radius: 20px;
-    border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(6, 8, 16, 0.7);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    color: var(--text);
-    font-size: 13px; font-weight: 600;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.4s ease;
-}
-#ui-restore-btn.visible { opacity: 1; pointer-events: auto; }
-.mirroring #ui-restore-btn { display: none; }
 
 /* ═══════════════════════════════════════════════════════════
    SETTINGS ⚙️ DROPDOWN
@@ -1787,7 +1770,6 @@ button { font-family: inherit; cursor: pointer; }
 body[data-mode="design"] #temp-hud { display: none; }
 
 /* ── Clase ── */
-.collapse-side--class { top: calc(50% - 86px); }
 #classPanel {
     width: min(460px, 100vw);
     max-width: 100vw;
@@ -1849,7 +1831,7 @@ body[data-mode="design"] #temp-hud { display: none; }
 #barTrip { grid-column: 1 / -1; min-height: 46px; border: 0; border-radius: 12px; background: var(--accent); color: #04121f; font: 650 15px var(--font, inherit); cursor: pointer; }
 #barTrip[hidden] { display: none; }
 body:has(#zoom.under) #classBar { visibility: hidden; }
-body:has(#decayPanel:not(.hidden)) #barTrip { display: none; }
+body:has(.decay:not(.hidden)) #barTrip { display: none; }
 .class-bar--busy { opacity: 0.55; pointer-events: none; }
 .presenting #temp-hud { transform: translateY(var(--class-h, 0)); }
 .presenting #qv-tab   { transform: translateY(var(--class-h, 0)); }
@@ -1954,9 +1936,11 @@ body:has(#decayPanel:not(.hidden)) #barTrip { display: none; }
 .decay.brief #decayWait, .decay.brief #decayChain, .decay.brief .btn-row + .btn-row, .decay.brief #decayGo { display: none; }
 .dk-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
 .dk-head b { font-size: 19px; color: var(--gold); }
+.dk-head .nt-close { margin-left: auto; }
 .dk-head span { flex: 1; color: var(--text-dim); }
 .decay p { margin: 0 0 6px; }
 .decay p:empty { display: none; }
+.decay .dk-note { margin: 10px 0 0; color: var(--text-dim); font-size: 11px; }
 #decayWait { color: var(--text-dim); }
 #decayChain { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 4px; margin: 2px 0 8px; font-size: 10.5px; }
 .dk-chip { padding: 1px 5px; border-radius: 6px; background: rgba(255, 255, 255, 0.05); color: var(--text-dim); }
@@ -2058,8 +2042,8 @@ body:has(#groupPanel:not(.hidden)) .collapse-side { opacity: 0; pointer-events: 
 body.zooming #canvasHint, body.zooming > :not(canvas):not(:has(> canvas)):not(#zoom):not(script) { visibility: hidden; }
 
 /* ── 🧹 Limpiar ── */
-.collapse-side--clear { top: calc(50% + 104px); font-size: 15px; padding: 10px 6px; writing-mode: horizontal-tb; }
-.collapse-side--clear.hidden, .presenting .collapse-side--clear { display: none; }
+#clearScene.empty { visibility: hidden; }          /* guarda su lugar: las demás pestañas no brincan */
+.presenting #clearScene { display: none; }
 #clearedBar {
     position: fixed; left: 50%; bottom: calc(var(--dock-h) + 16px); transform: translateX(-50%); z-index: 182;
     display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; white-space: nowrap;

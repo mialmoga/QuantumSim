@@ -449,6 +449,22 @@
     "fail": "No se pudo abrir la burbuja en este teléfono.",
     "real": "Esta agua sí se calcula: cada molécula se mueve de verdad"
   },
+  "photo": {
+    "take_1": "📸 1 foto",
+    "take_100": "100 fotos",
+    "take_1000": "1,000 fotos",
+    "clear": "Borrar",
+    "cloud_on": "Ver la nube",
+    "cloud_off": "Quitar la nube",
+    "one": "1 foto",
+    "count": "{n} fotos · {p} puntos",
+    "none": "Todavía no hay fotos. ¿Dónde crees que salga el primer punto?",
+    "few": "Salen al azar: nadie puede saber dónde caerá el siguiente.",
+    "some": "Uno solo no se puede adivinar, pero ya se nota dónde caen más.",
+    "many": "De ahí sale la nube: es el dibujo de miles de fotos. Compárala.",
+    "full": "Ya no caben más puntos. Compárala con la nube, o borra y empieza otra vez.",
+    "note": "Cada foto es de un átomo nuevo e idéntico, porque medirlo lo altera."
+  },
   "rx": {
     "scene_cell": "Pila",
     "anode": "Zinc · ánodo (−)",
@@ -608,6 +624,7 @@
   "class": {
     "trip_out": "🐻 Viajar hasta el tardígrado",
     "trip_decay": "⏳ Abrir el decaimiento",
+    "trip_photo": "📸 Tomar fotos al átomo",
     "trip_in": "🫧 Viajar adentro de una burbuja",
     "guide": "Guía del maestro",
     "ready": "Clases listas",
@@ -849,6 +866,7 @@
     "load_error": "❌ {msg}"
   },
   "quantum": {
+    "dots_note": "Cada punto es un lugar donde se podría encontrar al electrón, no un electrón. Donde hay más, es más probable.",
     "tune_title": "Ajuste fino",
     "layers": "Capas",
     "bloom_section": "Bloom",

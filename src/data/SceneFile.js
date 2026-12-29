@@ -197,7 +197,7 @@ function _cleanScene(s) {
     return {
         title: String(s.title ?? '').slice(0, 120),
         note:  String(s.note ?? '').slice(0, 2000),
-        trip:  ['out', 'in', 'decay'].includes(s.trip) ? s.trip : undefined, // botón en la barra: un viaje (src/zoom) o el panel ⏳
+        trip:  ['out', 'in', 'decay', 'photo'].includes(s.trip) ? s.trip : undefined, // botón en la barra: un viaje (src/zoom) o los paneles ⏳ y 📸
         atoms: s.atoms.map(a => {
             if (!ElementLoader.getMeta(a.el)) throw new Error('elemento');
             return { el: a.el, p: v3(a.p), v: a.v && v3(a.v), warm: a.warm ? 1 : 0, q: Math.max(-4, Math.min(4, Math.round(num(a.q)))), frozen: a.frozen ? 1 : 0,

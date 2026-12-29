@@ -30,7 +30,7 @@ export function initClear(ctx) {
     // Solo aparece si hay algo que limpiar
     setInterval(() => {
         const n = ctx.world.atoms.size;
-        button.classList.toggle('hidden', !n);
+        button.classList.toggle('empty', !n);
         if (n && before) forget();                     // ya se puso algo nuevo: deshacer lo borraría
     }, 300);
 }
