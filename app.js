@@ -21,6 +21,7 @@ import { QuantumRendererPool, QUANTUM_RADIUS } from './src/renderer/QuantumRende
 import { FPSJoystick }                from './src/ui/FPSJoystick.js';
 import { World }                      from './src/core/World.js';
 import { initI18n, t, updateDOM, getLanguage } from './src/data/i18n.js';
+import { commands }                   from './src/ui/Commands.js';
 import { DevConsole as Console }      from './src/ui/Console.js';
 import { initTour, firstTour }        from './src/ui/Tour.js';
 import { SessionSetup }               from './src/ui/SessionSetup.js';
@@ -1176,7 +1177,7 @@ async function init() {
             target.add(step);
         };
 
-        window.QSim = { surfaces, world, qr, pool, joystick, DevConsole, SoundEngine, gesture };
+        window.QSim = { surfaces, world, qr, pool, joystick, DevConsole, SoundEngine, gesture, ...commands({ world }) };
         DevConsole.sys('window.QSim ✅');
         SessionSetup.set(t('app.ready'), '', 100);
 

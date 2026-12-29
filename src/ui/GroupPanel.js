@@ -4,7 +4,7 @@
  */
 
 import { ElementSelector } from './ElementSelector.js';
-import { t } from '../data/i18n.js';
+import { t, getLanguage } from '../data/i18n.js';
 
 const GROUPS = [
     { key: 'nonmetals',         elemKey: 'nonmetal',         name_es: 'No Metales',            name_en: 'Nonmetals',         color: '#00d2ff' },
@@ -27,7 +27,6 @@ class _GroupPanel {
     constructor() {
         this._container = null;
         this._state     = {};
-        this._lang      = 'es';
     }
 
     init() {
@@ -36,12 +35,7 @@ class _GroupPanel {
         this._loadState();
         this._render();
         this._applyAll();
-        document.addEventListener('languageChanged', e => this.setLang(e.detail.lang));
-    }
-
-    setLang(lang) {
-        this._lang = lang;
-        this._render();
+        document.addEventListener('languageChanged', () => this._render());
     }
 
     _loadState() {
@@ -90,7 +84,7 @@ class _GroupPanel {
         const header = document.createElement('div');
         header.className = 'group-panel__header';
         header.innerHTML = `
-            <span class="group-panel__title" data-i18n="groups.title">Grupos</span>
+            <span class="group-panel__title" data-i18n="groups.title">${t('groups.title')}</span>
             <div class="group-panel__actions">
                 <button class="btn-sm" id="gpAll">${t('controls.all')}</button>
                 <button class="btn-sm" id="gpNone">${t('controls.none')}</button>
@@ -109,7 +103,7 @@ class _GroupPanel {
 
         GROUPS.forEach(g => {
             const active = this._state[g.key];
-            const name   = this._lang === 'en' ? g.name_en : g.name_es;
+            const name   = getLanguage() === 'en' ? g.name_en : g.name_es;
 
             const item = document.createElement('button');
             item.className = `group-item${active ? '' : ' group-item--off'}`;

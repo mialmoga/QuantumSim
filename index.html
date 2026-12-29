@@ -569,15 +569,16 @@
     <div class="dev-console__header">
         <span class="dev-console__title">⌨️ <span data-i18n="console.title">Consola</span></span>
         <div class="dev-console__actions">
+            <button id="consoleHelp" class="btn-sm" title="Comandos" data-i18n-title="console.help">?</button>
             <button id="consoleClear" class="btn-sm" title="Limpiar" data-i18n-title="console.clear">🗑</button>
             <button id="consoleClose" class="btn-close-panel">✕</button>
         </div>
     </div>
     <div class="dev-console__log" id="consoleLog"></div>
     <div class="dev-console__input-row">
-        <span class="dev-console__prompt">❯</span>
+        <button id="consoleTab" class="btn-sm dev-console__tab" title="Completar" data-i18n-title="console.complete">TAB</button>
         <input type="search" id="consoleInput" class="dev-console__input"
-               placeholder="QSim.world.addAtom('Fe') · Tab para completar" data-i18n-placeholder="console.input_placeholder"
+               placeholder="QSim.add('H2O')" data-i18n-placeholder="console.input_placeholder"
                autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
                enterkeyhint="go">
         <button id="consoleRun" class="btn btn--blue btn--compact" data-i18n="console.run">Run</button>

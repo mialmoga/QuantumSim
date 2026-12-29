@@ -24,6 +24,7 @@ import { initSyringeCard }   from './SyringeCard.js';
 import { initFilterCard }    from './FilterCard.js';
 import { initJarsCard }      from './JarsCard.js';
 import { t, getLanguage }    from '../data/i18n.js';
+import { ElementLoader }     from '../data/ElementLoader.js';
 
 let _world    = null;
 let _qr       = null;
@@ -60,6 +61,18 @@ export const AddPanel = {
         document.addEventListener('languageChanged', () => _buildMoleculeButtons());
         console.log('[AddPanel] ✅ Conectado (moléculas + cristales + copos)');
     },
+
+    /** Por fórmula, nombre o símbolo: 'H2O', 'agua', 'Fe'. Así, 'Co' es cobalto y 'CO' monóxido */
+    async add(name) {
+        const text = String(name ?? '').trim(), q = _plain(text), pos = _spawnPosition();
+        if (ElementLoader.getMeta(text)) return _world.addAtom(text, _spawnPosition(1500));   // más lejos: a 400 quedas dentro de su nube
+        const list = _factory.getList(), flat = s => (s ?? '').normalize('NFKD');
+        const mol = q && (list.find(m => flat(m.formula) === flat(text)) ?? list.find(m => [m.name, m.name_en, m.formula].some(s => _plain(s ?? '') === q)));
+        if (!mol) throw new Error(t('console.not_found').replace('{x}', text));
+        const { atoms } = await _factory.create(mol.index, pos);
+        return `${mol.icon} ${mol.formula} · ${atoms.length}`;
+    },
+    formulas: () => _factory.getList().map(m => m.formula).join('  '),
 
     /** 'out': del agua que ya hay al tardígrado · 'in': de una burbuja al agua. También los lanza una clase */
     async trip(way) {
@@ -400,15 +413,14 @@ function _removeSnowflakeAtoms() {
 
 // ── Posición de spawn — frente a la cámara, cerca del suelo ─────────
 
-function _spawnPosition() {
+function _spawnPosition(ahead = 400) {
     if (!_qr?.camera) return new THREE.Vector3(0, 0, 0);
 
     const cam = _qr.camera;
     const dir = new THREE.Vector3();
     cam.getWorldDirection(dir);
 
-    // Proyectar 400wu frente a la cámara
-    const pos = cam.position.clone().addScaledVector(dir, 400);
+    const pos = cam.position.clone().addScaledVector(dir, ahead);
 
     // Añadir un poco de variación para no apilar moléculas
     pos.x += (Math.random() - 0.5) * 200;

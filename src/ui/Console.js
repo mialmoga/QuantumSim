@@ -3,6 +3,8 @@
  *
  * Panel flotante con:
  *   - Log coloreado por tipo (INFO / WARN / ERROR / CMD / RESULT / SYS)
+ *   - ? lista de comandos (Commands.js), TAB en pantalla: completa sin teclado físico
+ *   - Tocar un comando, del log o de la lista, lo pone en el input
  *   - Input para ejecutar JS arbitrario contra window.QSim
  *   - Historial de comandos (↑↓)
  *   - Intercepta console.log / warn / error del motor (opcional)
@@ -14,6 +16,7 @@
  */
 
 import { t } from '../data/i18n.js';
+import { HELP } from './Commands.js';
 
 const MAX_ENTRIES = 300;
 const BADGE_LABELS = {
@@ -51,7 +54,7 @@ class _DevConsole {
         this._bindUI();
         this._ready = true;
 
-        this.sys('DevConsole lista · escribe QSim para acceder al motor');
+        this.sys('DevConsole ✅ · ?');
     }
 
     // ── Bind de UI ──────────────────────────────────────────────────────
@@ -66,6 +69,20 @@ class _DevConsole {
             if (e.key === 'ArrowUp')   { e.preventDefault(); this._historyNav(-1); return; }
             if (e.key === 'ArrowDown') { e.preventDefault(); this._historyNav(+1); return; }
             if (e.key === 'Tab')       { e.preventDefault(); this._autocomplete(); return; }
+        });
+
+        // ? y TAB: que tocar no abra ni cierre el teclado
+        const tap = (id, fn) => {
+            const b = document.getElementById(id);
+            b?.addEventListener('mousedown', e => e.preventDefault());
+            b?.addEventListener('click', fn);
+        };
+        tap('consoleHelp', () => this.help());
+        tap('consoleTab',  () => this._autocomplete());
+        this._log.addEventListener('mousedown', e => { if (e.target.closest('[data-put]')) e.preventDefault(); });
+        this._log.addEventListener('click', e => {
+            const put = e.target.closest('[data-put]')?.dataset.put;
+            if (put) this._put(put);
         });
 
         // Limpiar
@@ -84,10 +101,12 @@ class _DevConsole {
         const raw = this._input.value.trim();
         if (!raw) return;
 
-        this._addEntry('cmd', raw);
-        this._historyPush(raw);
         this._input.value = '';
         this._histIdx = -1;
+        if (/^(\?|help|ayuda)(\(\))?$/i.test(raw)) return this.help(true);
+
+        this._addEntry('cmd', raw).querySelector('.log-entry__msg').dataset.put = raw;
+        this._historyPush(raw);
 
         try {
             // eslint-disable-next-line no-new-func
@@ -109,10 +128,14 @@ class _DevConsole {
         if (v === undefined) return 'undefined';
         if (v === null)      return 'null';
         if (typeof v === 'function') return `[Function: ${v.name || 'anonymous'}]`;
+        if (typeof v === 'string') return v;
+        const short = x => (x?.symbol && x.id !== undefined ? `${x.symbol} #${x.id}` : null);
+        if (short(v)) return short(v);
+        if (v instanceof Map) return `Map(${v.size}) ${[...v.values()].slice(0, 40).map(x => short(x) ?? x?.constructor?.name ?? x).join(', ')}${v.size > 40 ? '…' : ''}`;
         try {
             return JSON.stringify(v, null, 2);
         } catch {
-            return String(v);
+            return `${v.constructor?.name ?? 'Object'} { ${Object.keys(v).filter(k => k[0] !== '_').join(', ')} }`;   // se contiene a sí mismo
         }
     }
 
@@ -134,34 +157,65 @@ class _DevConsole {
         });
     }
 
-    // ── Autocompletado básico ───────────────────────────────────────────
+    // ── Autocompletado ──────────────────────────────────────────────────
 
+    _put(text) {
+        this._input.value = text;
+        this._input.setSelectionRange(text.length, text.length);
+        this._input.scrollLeft = this._input.scrollWidth;
+    }
+
+    /** Completa la última palabra: 'QSim.world.at' → 'QSim.world.atoms'. Con varias opciones, las lista para tocarlas */
     _autocomplete() {
-        const v = this._input.value;
-        if (!v) { this._input.value = 'QSim.'; return; }
+        const v = this._input.value, word = v.match(/([A-Za-z_$][\w$]*(\.[\w$]*)*)?$/)[0], before = v.slice(0, v.length - word.length);
+        const path = word.split('.'), typed = path.pop(), prefix = typed.toLowerCase();
+        if (!path.length) {
+            if ('qsim'.startsWith(prefix)) this._put(before + 'QSim.');
+            return;
+        }
+        if (path[0] !== 'QSim') return;
+        let obj = window.QSim;
+        for (const k of path.slice(1)) obj = obj?.[k];
+        if (obj === null || typeof obj !== 'object') return;
 
-        // Resolver el objeto raíz para listar propiedades
-        const parts = v.split('.');
-        if (parts.length < 2) return;
+        const names = new Set();
+        for (let o = obj; o && o !== Object.prototype; o = Object.getPrototypeOf(o)) for (const k of Object.getOwnPropertyNames(o)) names.add(k);
+        const keys = [...names].filter(k => k !== 'constructor' && /^[A-Za-z_$][\w$]*$/.test(k) && (typed[0] === '_' || k[0] !== '_') && k.toLowerCase().startsWith(prefix)).sort();
+        if (!keys.length) return;
 
-        const objPath = parts.slice(0, -1).join('.');
-        const prefix  = parts[parts.length - 1].toLowerCase();
+        const root = before + path.join('.') + '.';
+        const full = k => root + k + (typeof obj[k] === 'function' ? '(' : '');
+        if (keys.length === 1) return this._put(full(keys[0]));
+        let common = keys[0];
+        for (const k of keys) while (!k.startsWith(common)) common = common.slice(0, -1);
+        if (common.length > typed.length) this._put(root + common);
+        const msg = this._addEntry('result', '').querySelector('.log-entry__msg');
+        msg.classList.add('log-keys');
+        msg.append(...keys.map(k => {
+            const b = Object.assign(document.createElement('button'), { className: 'log-key', textContent: k + (typeof obj[k] === 'function' ? '()' : '') });
+            b.dataset.put = full(k);
+            return b;
+        }));
+        this._log.scrollTop = this._log.scrollHeight;
+    }
 
-        try {
-            // eslint-disable-next-line no-new-func
-            const obj = new Function('QSim', `"use strict"; return ${objPath}`)(window.QSim);
-            if (!obj) return;
+    // ── Lista de comandos ───────────────────────────────────────────────
 
-            const keys = Object.getOwnPropertyNames(Object.getPrototypeOf(obj) || {})
-                .concat(Object.keys(obj))
-                .filter(k => k.toLowerCase().startsWith(prefix));
-
-            if (keys.length === 1) {
-                this._input.value = objPath + '.' + keys[0];
-            } else if (keys.length > 1) {
-                this._addEntry('result', keys.join('  '));
-            }
-        } catch { /* no-op */ }
+    /** El botón ? la pone y la quita */
+    help(keep = false) {
+        const old = this._log.querySelector('.log-help');
+        old?.remove();
+        if (old && !keep) return;
+        const box = Object.assign(document.createElement('div'), { className: 'log-help' });
+        box.append(Object.assign(document.createElement('p'), { textContent: t('console.help_how') }));
+        for (const [key, code] of HELP) {
+            const b = Object.assign(document.createElement('button'), { className: 'log-help__row' });
+            b.dataset.put = code;
+            b.append(Object.assign(document.createElement('code'), { textContent: code }), Object.assign(document.createElement('span'), { textContent: t(`console.help_${key}`) }));
+            box.append(b);
+        }
+        this._log.append(box);
+        this._log.scrollTop += box.getBoundingClientRect().top - this._log.getBoundingClientRect().top - 4;
     }
 
     // ── DOM: agregar entrada ────────────────────────────────────────────
@@ -196,6 +250,7 @@ class _DevConsole {
 
         // Scroll al fondo
         this._log.scrollTop = this._log.scrollHeight;
+        return row;
     }
 
     _escapeHtml(s) {
