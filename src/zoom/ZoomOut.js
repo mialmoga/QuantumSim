@@ -7,7 +7,7 @@
  */
 
 import * as THREE from 'three';
-import { t } from '../data/i18n.js';
+import { t, getLanguage } from '../data/i18n.js';
 
 const TIME = 9;                                        // s
 const PM   = 1e8;                                      // pm por unidad del microscopio (100 µm)
@@ -29,8 +29,9 @@ export async function zoomOut(world, qr) {
     const { camera, controls } = qr, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const root = document.createElement('div');
     root.id = 'zoom';
-    root.innerHTML = '<canvas></canvas><iframe title="Tardígrado al microscopio"></iframe><div class="zoom__say" role="status"></div><button class="zoom__back" hidden></button>';
+    root.innerHTML = '<canvas></canvas><iframe></iframe><div class="zoom__say" role="status"></div><button class="zoom__back" hidden></button>';
     const [haze, frame, say, back] = root.children;
+    frame.title = t('zoom.name');
     say.textContent = t('zoom.wait');
     back.textContent = `💧 ${t('zoom.back')}`;
     document.body.append(root);
@@ -106,7 +107,7 @@ export async function zoomOut(world, qr) {
 function open(frame) {
     return new Promise((ok, no) => {
         const limit = performance.now() + 20000;
-        frame.src = new URL('./tardigrado.html', import.meta.url).href;
+        frame.src = new URL(`./tardigrado.html#${getLanguage()}`, import.meta.url).href;
         const look = setInterval(() => {
             const bug = frame.contentWindow?.tardi;
             if (bug) {

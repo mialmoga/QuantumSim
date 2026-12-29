@@ -398,7 +398,7 @@
     "fail": "The microscope could not open on this phone."
   },
   "bubble": {
-    "scale": "colour by thickness",
+    "scale": "color by thickness",
     "liquid": "Soapy liquid",
     "gain": "Microphone sensitivity",
     "lasting": "Never pop by itself",
@@ -434,7 +434,7 @@
     "air": "air",
     "soap": "soap",
     "width": "diameter",
-    "thick": "thickness at centre",
+    "thick": "thickness at center",
     "thick_here": "thickness here",
     "tap": "Tap it to go down to its molecules",
     "blow_mic": "Blow into the microphone",
@@ -626,7 +626,8 @@
     "trip_decay": "⏳ Open the decay panel",
     "trip_photo": "📸 Take photos of the atom",
     "trip_in": "🫧 Travel into a bubble",
-    "guide": "Teacher's guide (in Spanish)",
+    "guide": "Teacher’s guide",
+    "guide_url": "./clases/guia-en.html",
     "ready": "Ready-made classes",
     "cant_ready": "Could not open it. Check your connection",
     "tab": "Class",
@@ -803,7 +804,7 @@
   "tooltips": {
     "menu": "Menu",
     "clear": "Clear the scene",
-    "center": "Centre",
+    "center": "Center",
     "surface": "From afar, each molecule shows as one smooth surface",
     "play_pause": "Tap to play/pause. Slide to change speed.",
     "console_open": "Open console",

@@ -627,6 +627,7 @@
     "trip_photo": "📸 Tomar fotos al átomo",
     "trip_in": "🫧 Viajar adentro de una burbuja",
     "guide": "Guía del maestro",
+    "guide_url": "./clases/guia.html",
     "ready": "Clases listas",
     "cant_ready": "No se pudo abrir. Revisa tu conexión",
     "tab": "Clase",

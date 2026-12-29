@@ -46,9 +46,15 @@ button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
 import * as T from "three";
 {
 const $=i=>document.getElementById(i), cv=$('c');
+const EN=location.hash==='#en'?{"Panza":"Belly","Alga":"Algae","Nadar":"Swim","Oscuro":"Dark","Tardígrado":"Tardigrade","Preparando la muestra":"Preparing the sample","Enfocando el microscopio…":"Focusing the microscope…","Secar":"Dry out","Secando…":"Drying…","Echar gota":"Add a drop","Reviviendo…":"Reviving…","Buscando algas":"Looking for algae","Encontró un alga":"Found some algae","Acomodando la boca":"Getting its mouth in place","Perforando con los estiletes":"Piercing it with its stylets","Succionando el alga":"Sucking out the algae","Digiriendo":"Digesting","Nadando a su manera":"Swimming its own way","Bajando al vidrio":"Coming down to the glass","Se está yendo el agua":"The water is going away","Haciéndose tun":"Curling into a tun","Criptobiosis: ":"Cryptobiosis: ","Absorbiendo agua":"Soaking up water","Sacando las patas":"Putting its legs out","Estirándose":"Stretching"," día":" day"," días":" days"," meses":" months"," años":" years","Este navegador no pudo abrir WebGL 2.":"This browser could not open WebGL 2.","No se pudo cargar Three.js. Revisa la conexión y recarga.":"Three.js could not load. Check your connection and reload."}:null, L=s=>EN?.[s]??s;   // sin #en se queda en español
+if(EN){
+  document.documentElement.lang='en';document.title='Tardigrade under the microscope';
+  $('c').setAttribute('aria-label','Animated 3D tardigrade. Drag to turn, pinch to zoom, tap the water to drop some algae.');
+  document.querySelectorAll('h1,#estado,#aviso,footer button').forEach(e=>e.textContent=L(e.textContent));
+}
 let ren=null;
 try{ ren=T&&new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'}); }catch(e){}
-if(!ren) $('aviso').textContent=T?'Este navegador no pudo abrir WebGL 2.':'No se pudo cargar Three.js. Revisa la conexión y recarga.';
+if(!ren) $('aviso').textContent=L(T?'Este navegador no pudo abrir WebGL 2.':'No se pudo cargar Three.js. Revisa la conexión y recarga.');
 else iniciar();
 
 function iniciar(){
@@ -615,8 +621,8 @@ function cripto(dt){
 const baraja=()=>K.orden.sort(()=>Math.random()-.5);
 function seca(){if(K.m!=='agua')return;K.m='seca';K.t=0;baraja();met=null;B.fase=0;cambia('busca');botones()}
 function moja(x,z){if(K.m!=='tun')return;K.m='gota';K.t=0;baraja();U.uCen.value.set(x,z);botones()}
-function botones(){const a=K.m==='agua',b=$('bSeco');$('bAlga').hidden=$('bNadar').hidden=!a;b.disabled=K.m==='seca'||K.m==='gota';b.textContent={agua:'Secar',seca:'Secando…',tun:'Echar gota',gota:'Reviviendo…'}[K.m]}
-const lapso=d=>d<60?floor(d)+(d<2?' día':' días'):d<730?floor(d/30.4)+' meses':floor(d/365)+' años';
+function botones(){const a=K.m==='agua',b=$('bSeco');$('bAlga').hidden=$('bNadar').hidden=!a;b.disabled=K.m==='seca'||K.m==='gota';b.textContent=L({agua:'Secar',seca:'Secando…',tun:'Echar gota',gota:'Reviviendo…'}[K.m])}
+const lapso=d=>d<60?floor(d)+L(d<2?' día':' días'):d<730?floor(d/30.4)+L(' meses'):floor(d/365)+L(' años');
 function mundo(dt){
   for(const f of fil)for(const c of f.cel)if(c.crece&&B.t>c.crece){c.F[c.i]=min(1,c.F[c.i]+dt/12);if(c.F[c.i]>=1)c.crece=0}
   for(let i=bolas.length-1;i>=0;i--){const b=bolas[i];b.esc=min(1,b.esc+dt*2);
@@ -686,8 +692,8 @@ function paso(dt){
   cripto(dt);conducta(dt);columna();patas(dt);digiere(dt*B.vida);mundo(dt*B.vida);camara(dt);
   U.uT.value=reloj;U.uTv.value=B.t;U.uPos.value.copy(B.p);U.uPos.value.y=max(0,B.p.y-.56);U.uDir.value.set(cos(B.yaw),-sin(B.yaw));
   let s=TXT[B.est];if(Array.isArray(s))s=s[B.fase||0];if(B.est!=='nada'&&B.nada>.25)s='Bajando al vidrio';
-  if(K.m==='seca')s=K.t<5?'Se está yendo el agua':'Haciéndose tun';else if(K.m==='tun')s='Criptobiosis: '+lapso(K.dias);else if(K.m==='gota')s=K.t<5?'Absorbiendo agua':K.t<13?'Sacando las patas':'Estirándose';
-  if(s!==txt)$('estado').textContent=txt=s;
+  if(K.m==='seca')s=K.t<5?'Se está yendo el agua':'Haciéndose tun';else if(K.m==='tun')s=L('Criptobiosis: ')+lapso(K.dias);else if(K.m==='gota')s=K.t<5?'Absorbiendo agua':K.t<13?'Sacando las patas':'Estirándose';
+  s=L(s);if(s!==txt)$('estado').textContent=txt=s;
 }
 
 /* ---------- Controles ---------- */

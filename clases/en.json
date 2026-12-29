@@ -1,0 +1,872 @@
+{
+ "quetanchica01": [
+  [
+   "¿Qué tan chiquita es una molécula?",
+   "How tiny is a molecule?"
+  ],
+  [
+   "Una sola",
+   "Just one"
+  ],
+  [
+   "Esta es una molécula de agua, dibujada enorme.\nImagina que las pones en fila, una junto a otra. ¿Cuántas caben en un milímetro? Apuesta un número y anótalo.",
+   "This is a water molecule, drawn huge.\nImagine lining them up, side by side. How many fit in one millimeter? Bet on a number and write it down."
+  ],
+  [
+   "Hasta el tardígrado",
+   "All the way to the tardigrade"
+  ],
+  [
+   "Un tardígrado es un animalito que vive en el musgo mojado. Casi no se ve a simple vista.\nToca el botón y fíjate en el número de abajo: es el ancho de lo que ves. ¿Cuántas veces creció, del principio al final?",
+   "A tardigrade is a tiny animal that lives in wet moss. You can barely see one with the naked eye.\nTap the button and watch the number at the bottom: it is the width of what you see. How many times did it grow, from start to finish?"
+  ],
+  [
+   "Si fuera una canica",
+   "If it were a marble"
+  ],
+  [
+   "Imagina que cada una de estas moléculas crece hasta el tamaño de una canica, y que todo lo demás crece igual.\n¿De qué tamaño sería el tardígrado? ¿Y tú?",
+   "Imagine each of these molecules growing to the size of a marble, and everything else growing just as much.\nHow big would the tardigrade be? And you?"
+  ],
+  [
+   "Adentro de una burbuja",
+   "Inside a bubble"
+  ],
+  [
+   "Una burbuja es una capa de agua con jabón de los dos lados. Toca el botón, sóplale, tócala y baja hasta el agua.\nFíjate en el grosor. Si cada agua mide 0.3 nanómetros, ¿cuántas caben de una cara a la otra?",
+   "A bubble is a layer of water with soap on both sides. Tap the button, blow it up, tap it and go down into the water.\nLook at the thickness. If each water is 0.3 nanometers wide, how many fit from one side to the other?"
+  ],
+  [
+   "¿Y con un microscopio?",
+   "What about a microscope?"
+  ],
+  [
+   "El microscopio de la escuela usa luz, y la luz son ondas. Con él se ve un tardígrado muy bien.\nEntonces, ¿por qué no se ven estas moléculas aunque le pongas más aumento?",
+   "A school microscope uses light, and light is waves. It shows a tardigrade just fine.\nSo why can’t it show these molecules, even with more magnification?"
+  ],
+  [
+   "Contar una gota",
+   "Counting a drop"
+  ],
+  [
+   "Aquí hay 40 moléculas de agua. Una gota de verdad tiene muchísimas más.\nSi todas las personas del mundo contaran una por segundo, sin dormir, ¿cuánto tardarían en acabar una gota?",
+   "There are 40 water molecules here. A real drop has vastly more.\nIf everyone in the world counted one per second, without sleeping, how long would it take to finish one drop?"
+  ]
+ ],
+ "atomosyelem01": [
+  [
+   "Átomos y elementos",
+   "Atoms and elements"
+  ],
+  [
+   "Un átomo de cerca",
+   "An atom up close"
+  ],
+  [
+   "Es un carbono. Los puntos muestran dónde es más probable encontrar a sus electrones: no giran como planetas, forman nubes. Acércate y dale vueltas.\n¿Dónde hay más puntos y dónde casi no hay?",
+   "This is a carbon atom. The dots show where its electrons are most likely to be found: they don’t orbit like planets, they form clouds. Move in and look around.\nWhere are there more dots, and where are there almost none?"
+  ],
+  [
+   "Hacia abajo crecen",
+   "Down the column, they grow"
+  ],
+  [
+   "Litio, sodio y potasio, de la misma columna de la tabla periódica. A cada uno se le agrega una capa de electrones.\n¿Cuál suelta más fácil su último electrón, el chico o el grande?",
+   "Lithium, sodium and potassium, from the same column of the periodic table. Each one adds a new shell of electrons.\nWhich one gives up its last electron more easily, the small one or the big one?"
+  ],
+  [
+   "Hacia la derecha se encogen",
+   "Across the row, they shrink"
+  ],
+  [
+   "Sodio, silicio y cloro, del mismo renglón. El cloro tiene más electrones que el sodio y aun así es más chico.\n¿Qué más aumenta en el núcleo que los jala hacia adentro?",
+   "Sodium, silicon and chlorine, from the same row. Chlorine has more electrons than sodium, and yet it is smaller.\nWhat else is growing in the nucleus that pulls them in?"
+  ],
+  [
+   "Unos buscan pareja y otros no",
+   "Some look for a partner, some don’t"
+  ],
+  [
+   "Hay hidrógenos y helios sueltos. Toca ▶ y espera.\n¿Quiénes se juntaron y quiénes siguen solos? ¿Qué tiene el helio que no necesita a nadie?",
+   "There are loose hydrogens and heliums here. Tap ▶ and wait.\nWho paired up and who is still alone? What does helium have that makes it need no one?"
+  ],
+  [
+   "El mismo carbono",
+   "The same carbon"
+  ],
+  [
+   "Está en el diamante, en el gas del refresco (CO₂) y en el de la estufa (CH₄). El átomo es el mismo; cambia con quién se junta.\n¿Puedes encontrar los carbonos en los tres?",
+   "It is in diamond, in the gas in your soda (CO₂) and in the gas in your stove (CH₄). The atom is the same; what changes is who it teams up with.\nCan you find the carbons in all three?"
+  ]
+ ],
+ "viajeatomo01": [
+  [
+   "Viaje al centro del átomo",
+   "Journey to the center of the atom"
+  ],
+  [
+   "1. Una gota, muy de cerca",
+   "1. A drop, very close up"
+  ],
+  [
+   "Veinticuatro moléculas de agua. Desde lejos se ven lisas, como una sola forma.\n\nEn cada parada nos vamos a acercar más. Denle ▶ para verlas moverse.",
+   "Twenty-four water molecules. From far away they look smooth, like a single shape.\n\nAt each stop we will move in closer. Press ▶ to see them move."
+  ],
+  [
+   "2. Una molécula",
+   "2. One molecule"
+  ],
+  [
+   "H₂O: un oxígeno y dos hidrógenos, en ángulo de unos 104°.\n\nMide como un cuarto de millonésima de milímetro. Ahora nos quedamos solo con el oxígeno.",
+   "H₂O: one oxygen and two hydrogens, at an angle of about 104°.\n\nIt is about a quarter of a millionth of a millimeter across. Now we keep only the oxygen."
+  ],
+  [
+   "3. Adentro del oxígeno",
+   "3. Inside the oxygen"
+  ],
+  [
+   "Los puntos no son electrones: cada nube marca dónde es más probable encontrarlos.\n\nOxígeno: 1s² 2s² 2p⁴, ocho electrones. Los colores y el brillo los pusimos nosotros.",
+   "The dots are not electrons: each cloud shows where they are most likely to be found.\n\nOxygen: 1s² 2s² 2p⁴, eight electrons. The colors and the brightness are our choice."
+  ],
+  [
+   "4. Una foto a la vez",
+   "4. One photo at a time"
+  ],
+  [
+   "Mientras nadie lo mide, el electrón está repartido como una onda. Al medirlo aparece entero en un solo lugar.\nTomen una foto: sale un punto por cada electrón de la capa 1s, que son dos. ¿Pueden adivinar dónde saldrán los siguientes? Ahora tomen mil.",
+   "While nobody measures it, the electron is spread out like a wave. When you measure it, it shows up whole, in a single place.\nTake a photo: you get one dot for each electron in the 1s shell, which has two. Can you guess where the next ones will land? Now take a thousand."
+  ],
+  [
+   "5. La nube 1s",
+   "5. The 1s cloud"
+  ],
+  [
+   "La más pegada al núcleo: una esfera pequeña, con dos electrones.\n\nEl núcleo los atrae tanto que casi no participan en los enlaces.",
+   "The closest to the nucleus: a small sphere, with two electrons.\n\nThe nucleus pulls on them so hard that they hardly take part in bonds."
+  ],
+  [
+   "6. La nube 2s",
+   "6. The 2s cloud"
+  ],
+  [
+   "También es redonda: un centro muy denso y una capa esponjada que llega mucho más lejos. Otros dos electrones.\n\nGiren la vista: se ve igual desde cualquier lado.",
+   "This one is round too: a very dense center and a fluffy layer that reaches much farther out. Two more electrons.\n\nTurn it around: it looks the same from every side."
+  ],
+  [
+   "7. Una nube 2p",
+   "7. A 2p cloud"
+  ],
+  [
+   "Esta ya no es una esfera: son dos lóbulos, uno arriba y otro abajo del núcleo.\n\nEn medio hay un plano donde el electrón nunca está. Y no hay una sola nube así, sino tres.",
+   "This one is no longer a sphere: it has two lobes, one above the nucleus and one below.\n\nIn between there is a plane where the electron is never found. And there is not just one cloud like this, but three."
+  ],
+  [
+   "8. Las tres nubes 2p",
+   "8. The three 2p clouds"
+  ],
+  [
+   "La misma forma, apuntando en tres direcciones: una por color.\n\nAquí hay cuatro electrones, y dos están solos. Por eso el oxígeno forma dos enlaces: H₂O.",
+   "The same shape, pointing in three directions: one per color.\n\nThere are four electrons here, and two of them are alone. That is why oxygen forms two bonds: H₂O."
+  ],
+  [
+   "9. El núcleo",
+   "9. The nucleus"
+  ],
+  [
+   "8 protones y 8 neutrones: aquí está casi toda la masa.\n\nEs un dibujo, y agrandado más de cien veces: si el átomo fuera un estadio, el núcleo sería un chícharo en el centro.",
+   "8 protons and 8 neutrons: almost all the mass is here.\n\nThis is a drawing, enlarged more than a hundred times: if the atom were a stadium, the nucleus would be a pea in the middle."
+  ],
+  [
+   "10. Bonus: el trébol del hierro",
+   "10. Bonus: iron’s four-leaf clover"
+  ],
+  [
+   "El hierro tiene 26 electrones y le toca otro tipo de nube: las 3d. Son cinco; esta es una, con forma de trébol.\n\nPor sus electrones 3d solitarios, el hierro puede ser un imán.",
+   "Iron has 26 electrons and gets another kind of cloud: the 3d. There are five; this is one of them, shaped like a four-leaf clover.\n\nBecause of its unpaired 3d electrons, iron can be a magnet."
+  ]
+ ],
+ "decaimiento01": [
+  [
+   "¿Por qué el uranio se vuelve plomo?",
+   "Why does uranium turn into lead?"
+  ],
+  [
+   "Un núcleo apretado",
+   "A crowded nucleus"
+  ],
+  [
+   "Este átomo es uranio. En su núcleo hay 92 protones apretados, y todos se empujan porque tienen la misma carga.\nToca el botón y luego «Entrar al núcleo». ¿Qué crees que pase con un núcleo tan lleno?",
+   "This atom is uranium. Its nucleus has 92 protons packed together, all pushing each other away because they have the same charge.\nTap the button and then “Dive into the nucleus”. What do you think happens to a nucleus this full?"
+  ],
+  [
+   "Sale un pedazo",
+   "A piece comes out"
+  ],
+  [
+   "Toca el botón, dale a «Decaer» y cuenta qué sale: rojo es protón y azul es neutrón.\nAl uranio le quedan 90 protones. ¿Sigue siendo uranio?",
+   "Tap the button, press “Decay” and count what comes out: red is a proton and blue is a neutron.\nThe uranium is left with 90 protons. Is it still uranium?"
+  ],
+  [
+   "Un neutrón cambia",
+   "A neutron changes"
+  ],
+  [
+   "Este es el torio que quedó. Dale a «Decaer» y fíjate bien, porque ahora sale otra cosa.\nEl núcleo pesa casi lo mismo, pero ya es otro elemento. ¿Qué cambió adentro?",
+   "This is the thorium that was left. Press “Decay” and look closely, because something different comes out this time.\nThe nucleus weighs almost the same, but it is already another element. What changed inside?"
+  ],
+  [
+   "¿Cuál sigue?",
+   "Which one is next?"
+  ],
+  [
+   "Son 100 átomos de radón, todos iguales. Escoge uno y apuesta cuánto va a durar. Luego dale a «Empezar».\n¿Alguien le atinó? ¿Cuántos quedan cada 8 segundos?",
+   "These are 100 radon atoms, all identical. Pick one and bet on how long it will last. Then press “Start”.\nDid anyone get it right? How many are left every 8 seconds?"
+  ],
+  [
+   "Hasta el plomo",
+   "All the way to lead"
+  ],
+  [
+   "Toca «Cadena completa» y cuenta los saltos: cada uno es otro núcleo.\n¿Por qué se detiene en el plomo?",
+   "Tap “Full chain” and count the steps: each one is a different nucleus.\nWhy does it stop at lead?"
+  ],
+  [
+   "La edad de una piedra",
+   "The age of a rock"
+  ],
+  [
+   "Cuando esta piedra se formó tenía uranio, pero nada de plomo. Ahora tiene 50 átomos de uranio (amarillos) y 50 de plomo (azules).\nLa mitad del uranio tarda 4,470 millones de años en cambiar. ¿Cuántos años tiene la piedra?",
+   "When this rock formed, it had uranium but no lead at all. Now it has 50 uranium atoms (yellow) and 50 lead atoms (blue).\nHalf of the uranium takes 4.47 billion years to change. How old is the rock?"
+  ]
+ ],
+ "tresenlaces01": [
+  [
+   "Los tres enlaces",
+   "The three bonds"
+  ],
+  [
+   "Un electrón cambia de dueño",
+   "An electron changes hands"
+  ],
+  [
+   "Toca ▶. El sodio le da un electrón al cloro. Uno queda + y el otro −, y por eso se atraen: es el enlace iónico.\n¿Por qué el sodio lo suelta y el cloro lo toma?",
+   "Tap ▶. Sodium gives an electron to chlorine. One ends up + and the other −, and that is why they attract: this is the ionic bond.\nWhy does sodium let it go, and why does chlorine take it?"
+  ],
+  [
+   "La sal: todos jalan a todos",
+   "Salt: everyone pulls on everyone"
+  ],
+  [
+   "En un cristal de sal nadie tiene pareja fija. Cada + atrae a todos los − que toca, y al revés.\nEscoge un ion de en medio. ¿Cuántos vecinos contrarios tiene?",
+   "In a salt crystal nobody has a fixed partner. Each + attracts every − it touches, and the other way around.\nPick an ion in the middle. How many opposite neighbors does it have?"
+  ],
+  [
+   "Compartir: enlace covalente",
+   "Sharing: the covalent bond"
+  ],
+  [
+   "Aquí nadie regala electrones: los comparten. Por eso los átomos se ven fundidos en una sola pieza. Acércate a uno para ver la nube.\nN₂ comparte 3 pares. ¿Cuántos comparte cada H del agua con el oxígeno?",
+   "Nobody gives electrons away here: they share them. That is why the atoms look melted into a single piece. Move in on one to see the cloud.\nN₂ shares 3 pairs. How many does each H in water share with the oxygen?"
+  ],
+  [
+   "Un mar de electrones: enlace metálico",
+   "A sea of electrons: the metallic bond"
+  ],
+  [
+   "Cada hierro pone 2 electrones para todos y ninguno se queda quieto. Aléjate y verás la pieza pulida.\nSi los electrones andan libres, ¿qué pasa cuando conectas un cable de metal a una pila?",
+   "Each iron puts in 2 electrons for everyone, and none of them stays still. Move back and you will see the polished piece.\nIf the electrons roam free, what happens when you connect a metal wire to a battery?"
+  ],
+  [
+   "¿Cuál es cuál?",
+   "Which is which?"
+  ],
+  [
+   "Hay un enlace iónico, uno covalente y uno metálico. Fíjate en tres pistas: líneas entre + y −, piezas fundidas, o puntos azules paseando.\n¿Quién es quién, y qué los delató?",
+   "One of these bonds is ionic, one is covalent and one is metallic. Look for three clues: lines between + and −, pieces melted together, or blue dots wandering around.\nWho is who, and what gave them away?"
+  ],
+  [
+   "El agua contra la sal",
+   "Water versus salt"
+  ],
+  [
+   "Toca ▶ y dale unos segundos. Las aguas rodean a los iones y los van arrancando del cristal.\nEl agua puede con la sal. ¿Por qué no disuelve una cuchara de metal?",
+   "Tap ▶ and give it a few seconds. The waters surround the ions and pull them off the crystal.\nWater can beat salt. Why doesn’t it dissolve a metal spoon?"
+  ]
+ ],
+ "aguaypuentes01": [
+  [
+   "El agua y sus puentes",
+   "Water and its hydrogen bonds"
+  ],
+  [
+   "Una molécula",
+   "One molecule"
+  ],
+  [
+   "Una sola molécula, formada por 2 átomos de hidrógeno y uno de oxígeno.\nEstá doblada, no derecha. ¿A qué se te parece?",
+   "A single molecule, made of 2 hydrogen atoms and one oxygen.\nIt is bent, not straight. What does it look like to you?"
+  ],
+  [
+   "Más cerca",
+   "Closer"
+  ],
+  [
+   "Si nos acercamos podemos ver los átomos individuales.\nEl oxígeno jala más a los electrones. ¿Qué lado queda un poco negativo?",
+   "If we move in, we can see the individual atoms.\nOxygen pulls harder on the electrons. Which side ends up slightly negative?"
+  ],
+  [
+   "Tres moléculas",
+   "Three molecules"
+  ],
+  [
+   "Aquí ya podemos darle ▶ para ver cómo interactúan. Fíjate en la línea punteada: es un puente de hidrógeno.\n¿Qué átomo de una busca a cuál de la otra?",
+   "Now we can press ▶ to see how they interact. Look at the dotted line: it is a hydrogen bond.\nWhich atom of one is looking for which atom of the other?"
+  ],
+  [
+   "Muchas juntas",
+   "Lots of them together"
+  ],
+  [
+   "Toca ▶. En el agua líquida los puentes se rompen y se vuelven a formar todo el tiempo.\nSigue una sola línea punteada con el dedo. ¿Cuánto dura?",
+   "Tap ▶. In liquid water, hydrogen bonds keep breaking and forming again.\nFollow a single dotted line with your finger. How long does it last?"
+  ],
+  [
+   "Congeladas: el hielo",
+   "Frozen: ice"
+  ],
+  [
+   "Aquí cada molécula se queda en su lugar, sostenida por sus puentes. Al ordenarse quedan huecos entre ellas.\nSi el hielo tiene más huecos que el agua, ¿por qué flota?",
+   "Here each molecule stays in its place, held by its hydrogen bonds. When they line up, they leave gaps between them.\nIf ice has more gaps than water, why does it float?"
+  ]
+ ],
+ "copoagota01": [
+  [
+   "Del copo a la gota",
+   "From snowflake to drop"
+  ],
+  [
+   "Nace con seis lados",
+   "Born with six sides"
+  ],
+  [
+   "Así se acomoda el agua al congelarse: en anillos de seis. Un copo empieza chiquito, como una plaquita.\nCuenta las moléculas de un anillo. ¿Siempre son seis?",
+   "This is how water arranges itself when it freezes: in rings of six. A snowflake starts out tiny, like a little plate.\nCount the molecules in one ring. Are there always six?"
+  ],
+  [
+   "Los huecos",
+   "The gaps"
+  ],
+  [
+   "De cerca se ve que cada anillo tiene un hueco en medio. Los puentes no dejan que las moléculas se junten más.\n¿Qué ocupa más espacio: el agua líquida o la misma agua hecha hielo?",
+   "Up close you can see that each ring has a hole in the middle. The hydrogen bonds keep the molecules from packing any closer.\nWhich takes up more space: liquid water, or the same water turned to ice?"
+  ],
+  [
+   "Le salen ramas",
+   "It grows branches"
+  ],
+  [
+   "Con mucho vapor, las puntas atrapan más agua y crecen brazos. Es una miniatura: uno real tiene trillones de moléculas.\n¿Por qué crees que sus seis brazos se parecen tanto?",
+   "With plenty of vapor, the tips catch more water and grow arms. This is a miniature: a real one has quintillions of molecules.\nWhy do you think its six arms look so much alike?"
+  ],
+  [
+   "Derrítelo",
+   "Melt it"
+  ],
+  [
+   "Toca ▶. Ya está a temperatura ambiente: las moléculas vibran tanto que los puentes no aguantan y se pierde el orden.\n¿Qué se rompe: las moléculas o los puentes entre ellas?",
+   "Tap ▶. It is already at room temperature: the molecules shake so much that the hydrogen bonds cannot hold, and the order is lost.\nWhat breaks: the molecules, or the hydrogen bonds between them?"
+  ],
+  [
+   "La gota",
+   "The drop"
+  ],
+  [
+   "Es la misma agua que estaba en el copo. No se perdió ni cambió ninguna molécula, solo se desacomodaron.\n¿Derretirse es un cambio físico o químico? ¿Cómo lo sabes?",
+   "This is the same water that was in the snowflake. Not a single molecule was lost or changed; they just fell out of order.\nIs melting a physical change or a chemical one? How do you know?"
+  ]
+ ],
+ "disolversal01": [
+  [
+   "Disolver sal",
+   "Dissolving salt"
+  ],
+  [
+   "Un cubito de sal",
+   "A little cube of salt"
+  ],
+  [
+   "Cuatro iones de sodio (+) y cuatro de cloro (−). Aquí no hay moléculas: cada uno se agarra de sus vecinos contrarios.\n¿Qué crees que pasaría si algo jalara más fuerte que ellos?",
+   "Four sodium ions (+) and four chloride ions (−). There are no molecules here: each one holds on to its opposite neighbors.\nWhat do you think would happen if something pulled harder than they do?"
+  ],
+  [
+   "El agua tiene dos lados",
+   "Water has two sides"
+  ],
+  [
+   "El oxígeno es un poco negativo y los hidrógenos un poco positivos. Por eso el agua le da una cara distinta a cada ion.\n¿Cuál es el sodio y cuál el cloro? Fíjate qué lado le da el agua.",
+   "The oxygen is slightly negative and the hydrogens slightly positive. That is why water shows a different face to each ion.\nWhich one is the sodium and which is the chloride? Look at which side the water shows it."
+  ],
+  [
+   "Sal en agua",
+   "Salt in water"
+  ],
+  [
+   "Toca ▶ y dale unos segundos. Las aguas jalan a los iones hasta que se sueltan del cubito.\n¿Quién se suelta primero, un sodio o un cloro? Reinicia la escena y ve si siempre es igual.",
+   "Tap ▶ and give it a few seconds. The waters pull on the ions until they come off the cube.\nWho comes off first, a sodium or a chloride? Restart the scene and see if it is always the same."
+  ],
+  [
+   "Ya disuelta",
+   "Already dissolved"
+  ],
+  [
+   "La sal no desapareció: sus iones andan por ahí, cada uno rodeado de agua. Toca ▶ y sigue a uno.\nSi se evapora toda el agua, ¿qué queda en el vaso?",
+   "The salt did not disappear: its ions are out there, each one surrounded by water. Tap ▶ and follow one.\nIf all the water evaporates, what is left in the glass?"
+  ],
+  [
+   "No todo se disuelve",
+   "Not everything dissolves"
+  ],
+  [
+   "Mismo vaso, misma agua, pero ahora con hierro. Toca ▶ y espera.\n¿Por qué el agua puede con la sal y con este metal no?",
+   "Same glass, same water, but now with iron. Tap ▶ and wait.\nWhy can water beat salt but not this metal?"
+  ]
+ ],
+ "acidosybases01": [
+  [
+   "Ácidos y bases",
+   "Acids and bases"
+  ],
+  [
+   "Tres parientes",
+   "Three relatives"
+  ],
+  [
+   "En medio está el agua. A la izquierda le sobra un H: es H₃O⁺, lo que hace ácida a una sustancia. A la derecha le falta uno: es OH⁻, lo que la hace básica.\n¿Cuál es + y cuál −? ¿Por qué?",
+   "Water is in the middle. On the left it has one H too many: that is H₃O⁺, which makes a substance acidic. On the right it is missing one: that is OH⁻, which makes it basic.\nWhich one is + and which is −? Why?"
+  ],
+  [
+   "Un ácido suelta su H",
+   "An acid lets go of its H"
+  ],
+  [
+   "Es ácido clorhídrico, HCl, el del estómago. Toca ▶: cada HCl le regala su H a un agua que pasa cerca.\n¿En qué se convierte el agua que lo recibe?",
+   "This is hydrochloric acid, HCl, the one in your stomach. Tap ▶: each HCl gives its H to a water passing by.\nWhat does the water that receives it turn into?"
+  ],
+  [
+   "El vinagre es más tímido",
+   "Vinegar is shyer"
+  ],
+  [
+   "Toca ▶. El ácido del vinagre también puede soltar un H, pero casi nunca lo hace, y seguido lo recupera.\nCon la misma cantidad de los dos, ¿cuál deja el agua más ácida?",
+   "Tap ▶. The acid in vinegar can let go of an H too, but it almost never does, and it often takes it back.\nWith the same amount of each, which one makes the water more acidic?"
+  ],
+  [
+   "Una base",
+   "A base"
+  ],
+  [
+   "Es sosa, NaOH, la de destapar caños. Se separa en Na⁺ y OH⁻. Toca ▶ y sigue a un OH⁻.\n¿Qué le haría un OH⁻ a un H₃O⁺ si se encontraran?",
+   "This is lye, NaOH, the stuff in drain cleaner. It splits into Na⁺ and OH⁻. Tap ▶ and follow an OH⁻.\nWhat would an OH⁻ do to an H₃O⁺ if they met?"
+  ],
+  [
+   "Se encuentran",
+   "They meet"
+  ],
+  [
+   "Ácido y base en el mismo vaso. Toca ▶: el H₃O⁺ le da su H al OH⁻, y los dos se vuelven agua.\n¿Qué quedó flotando que no es agua? Pista: la usas en la cocina.",
+   "An acid and a base in the same glass. Tap ▶: the H₃O⁺ gives its H to the OH⁻, and both turn into water.\nWhat is left floating that is not water? Hint: you use it in the kitchen."
+  ]
+ ],
+ "precipitados01": [
+  [
+   "Precipitados",
+   "Precipitates"
+  ],
+  [
+   "Plata con sal",
+   "Silver with salt"
+  ],
+  [
+   "Nitrato de plata y sal en el mismo vaso. Toca ▶: primero se disuelven, y luego la plata y el cloro se encuentran y se quedan juntos.\n¿Qué ves aparecer en el agua?",
+   "Silver nitrate and salt in the same glass. Tap ▶: first they dissolve, and then the silver and the chloride find each other and stay together.\nWhat do you see appearing in the water?"
+  ],
+  [
+   "Los que se quedaron juntos",
+   "The ones that stayed together"
+  ],
+  [
+   "La plata y el cloro formaron un sólido blanco: AgCl, un precipitado. El sodio y el nitrato siguen nadando.\n¿Quiénes reaccionaron y quiénes solo estaban mirando?",
+   "The silver and the chloride formed a white solid: AgCl, a precipitate. The sodium and the nitrate are still swimming.\nWho reacted and who was just watching?"
+  ],
+  [
+   "Lluvia de oro",
+   "Golden rain"
+  ],
+  [
+   "Plomo con yodo. Disueltos no tienen color; juntos hacen un sólido amarillo. Toca ▶.\n¿Cuántos yodos necesita cada plomo? Cuenta los signos.",
+   "Lead with iodide. Dissolved, they have no color; together they make a yellow solid. Tap ▶.\nHow many iodides does each lead need? Count the signs."
+  ],
+  [
+   "Un sólido azul",
+   "A blue solid"
+  ],
+  [
+   "Cobre con OH⁻. Toca ▶ y espera a que se junten.\nAntes de juntarse, ¿quién era + y quién era −?",
+   "Copper with OH⁻. Tap ▶ and wait for them to come together.\nBefore they joined, who was + and who was −?"
+  ],
+  [
+   "El sarro de tu regadera",
+   "The scale in your shower"
+  ],
+  [
+   "Calcio con carbonato: es lo que tapa la regadera y deja manchas blancas en la cafetera. Toca ▶.\nEl vinagre lo quita. ¿Qué tiene el vinagre que le hace algo al sarro?",
+   "Calcium with carbonate: this is what clogs the shower head and leaves white stains in the coffee maker. Tap ▶.\nVinegar removes it. What does vinegar have that does something to the scale?"
+  ],
+  [
+   "Y aquí no pasa nada",
+   "And here nothing happens"
+  ],
+  [
+   "Cloruro de potasio con nitrato de sodio. Toca ▶ y espera lo que quieras: nadie se queda con nadie.\nSi todos siguen nadando, ¿hubo reacción?",
+   "Potassium chloride with sodium nitrate. Tap ▶ and wait as long as you like: nobody ends up with anybody.\nIf they are all still swimming, was there a reaction?"
+  ]
+ ],
+ "reaccionemos01": [
+  [
+   "Reaccionemos",
+   "Let’s react"
+  ],
+  [
+   "Los ingredientes",
+   "The ingredients"
+  ],
+  [
+   "2 H₂ + O₂ → 2 H₂O\n\nBlanco: hidrógeno. Rojo: oxígeno.\nCada forma es una molécula de dos átomos. En total: 4 de hidrógeno y 2 de oxígeno. ¿Para cuántas moléculas de agua alcanza?",
+   "2 H₂ + O₂ → 2 H₂O\n\nWhite: hydrogen. Red: oxygen.\nEach shape is a molecule of two atoms. In total: 4 hydrogens and 2 oxygens. How many water molecules can you make?"
+  ],
+  [
+   "En frío no pasa nada",
+   "Cold, nothing happens"
+  ],
+  [
+   "Ocho H₂ y cuatro O₂ a 300 K, la temperatura de un cuarto. Denle ▶.\n\nChocan y rebotan. ¿Por qué no reaccionan? Les falta energía para romper sus enlaces.",
+   "Eight H₂ and four O₂ at 300 K, room temperature. Press ▶.\n\nThey collide and bounce off. Why don’t they react? They don’t have enough energy to break their bonds."
+  ],
+  [
+   "Ahora con calor",
+   "Now with heat"
+  ],
+  [
+   "2 H₂ + O₂ → 2 H₂O   (libera energía)\n\nLa misma mezcla, a 1500 K. Denle ▶ y no parpadeen.\n\nAl final cuenten: ¿cuántas aguas salieron? ¿Sobró algo? Para repetirla, reinicien la escena.",
+   "2 H₂ + O₂ → 2 H₂O   (releases energy)\n\nThe same mixture, at 1500 K. Press ▶ and don’t blink.\n\nCount at the end: how many waters came out? Was anything left over? To do it again, restart the scene."
+  ],
+  [
+   "El gas de la estufa",
+   "The gas in your stove"
+  ],
+  [
+   "CH₄ + 2 O₂ → CO₂ + 2 H₂O\n\nMetano con oxígeno: lo que arde en una estufa de gas natural. Denle ▶.\n\nNo ocurre de un solo golpe: aparecen moléculas raras a medio camino. Si alguna se queda sin terminar, es una combustión incompleta: reinicien y prueben otra vez.",
+   "CH₄ + 2 O₂ → CO₂ + 2 H₂O\n\nMethane with oxygen: what burns in a natural gas stove. Press ▶.\n\nIt does not happen all at once: strange molecules show up halfway. If one never finishes, that is incomplete combustion: restart and try again."
+  ],
+  [
+   "Reto: adivinen antes",
+   "Challenge: guess first"
+  ],
+  [
+   "H₂ + Cl₂ → ? HCl\n\nCinco H₂ (blanco) y cinco Cl₂ (verde). Antes de darle ▶, cada quien diga cuántos HCl van a salir.\n\nPista: ningún átomo se pierde.",
+   "H₂ + Cl₂ → ? HCl\n\nFive H₂ (white) and five Cl₂ (green). Before pressing ▶, everyone says how many HCl will come out.\n\nHint: no atom gets lost."
+  ]
+ ],
+ "reacciones01": [
+  [
+   "Reacciones y catalizadores",
+   "Reactions and catalysts"
+  ],
+  [
+   "Juntos y no pasa nada",
+   "Together, and nothing happens"
+  ],
+  [
+   "Hidrógeno y oxígeno a temperatura ambiente. Toca ▶: chocan todo el tiempo y rebotan.\nSi juntos pueden hacer agua, ¿qué les falta para empezar?",
+   "Hydrogen and oxygen at room temperature. Tap ▶: they collide all the time and bounce off.\nIf together they can make water, what are they missing to get started?"
+  ],
+  [
+   "Un empujón",
+   "A push"
+  ],
+  [
+   "Los mismos gases, pero muy calientes. Toca ▶: ahora los choques sí rompen enlaces, y se arman otros nuevos.\nHabía 8 H₂ y 4 O₂. ¿Cuántas aguas salen? Cuéntalas.",
+   "The same gases, but very hot. Tap ▶: now the collisions do break bonds, and new ones form.\nThere were 8 H₂ and 4 O₂. How many waters come out? Count them."
+  ],
+  [
+   "El volcán",
+   "The volcano"
+  ],
+  [
+   "Bicarbonato y vinagre. Toca ▶ y dale su tiempo: no hizo falta fuego.\n¿Qué gas sale? Es el mismo del refresco.",
+   "Baking soda and vinegar. Tap ▶ and give it time: no fire needed.\nWhich gas comes out? It is the same one as in soda."
+  ],
+  [
+   "Agua oxigenada, sola",
+   "Hydrogen peroxide, alone"
+  ],
+  [
+   "El agua oxigenada se rompe en agua y oxígeno, pero sola tarda muchísimo. Toca ▶.\n¿Por qué dura meses en su botella?",
+   "Hydrogen peroxide breaks down into water and oxygen, but on its own it takes a very long time. Tap ▶.\nWhy does it last for months in its bottle?"
+  ],
+  [
+   "Con ayuda",
+   "With help"
+  ],
+  [
+   "La misma agua oxigenada sobre una placa de platino. Toca ▶: la placa le baja la barrera y al final queda igual que al principio.\nEn una herida hace espuma. ¿Qué crees que hace de placa ahí?",
+   "The same hydrogen peroxide on a platinum plate. Tap ▶: the plate lowers the barrier, and at the end it is just as it was at the start.\nIt foams on a cut. What do you think plays the part of the plate there?"
+  ],
+  [
+   "El escape de un auto",
+   "A car’s exhaust"
+  ],
+  [
+   "Dos gases venenosos, NO y CO, entran al catalizador. Toca ▶ y mira en qué se convierten.\n¿Qué sale? ¿Se gastó la placa?",
+   "Two poisonous gases, NO and CO, enter the catalytic converter. Tap ▶ and see what they turn into.\nWhat comes out? Was the plate used up?"
+  ]
+ ],
+ "oxidoypila01": [
+  [
+   "Óxido y pila",
+   "Rust and batteries"
+  ],
+  [
+   "El clavo se viste de cobre",
+   "The nail dresses in copper"
+  ],
+  [
+   "Un pedazo de hierro en sulfato de cobre. Toca ▶: el hierro suelta electrones y el cobre del agua los toma.\n¿A dónde se fue el hierro que falta?",
+   "A piece of iron in copper sulfate. Tap ▶: the iron lets go of electrons and the copper in the water takes them.\nWhere did the missing iron go?"
+  ],
+  [
+   "Con plata no pasa",
+   "With silver it doesn’t happen"
+  ],
+  [
+   "La misma agua, pero con plata en vez de hierro. Toca ▶ y espera.\n¿Quién sujeta más fuerte sus electrones, la plata o el cobre?",
+   "The same water, but with silver instead of iron. Tap ▶ and wait.\nWho holds on to its electrons more tightly, silver or copper?"
+  ],
+  [
+   "El árbol de plata",
+   "The silver tree"
+  ],
+  [
+   "Ahora cobre en nitrato de plata. Toca ▶ y mira crecer la plata.\nCompáralo con el paso anterior. ¿Por qué ahora sí?",
+   "Now copper in silver nitrate. Tap ▶ and watch the silver grow.\nCompare it with the previous step. Why does it work now?"
+  ],
+  [
+   "El óxido",
+   "Rust"
+  ],
+  [
+   "Hierro con agua y oxígeno. Toca ▶: el oxígeno le quita electrones al hierro y se forma óxido.\n¿Por qué pintamos las rejas?",
+   "Iron with water and oxygen. Tap ▶: the oxygen takes electrons from the iron and rust forms.\nWhy do we paint iron gates?"
+  ],
+  [
+   "La pila",
+   "The battery"
+  ],
+  [
+   "Zinc y cobre en vasos separados: los electrones solo pueden pasar por el cable, y prenden el foco. Toca ▶.\nAbre la tarjeta y quita el puente. ¿Por qué se detiene?",
+   "Zinc and copper in separate glasses: the electrons can only go through the wire, and they light the bulb. Tap ▶.\nOpen the card and remove the bridge. Why does it stop?"
+  ]
+ ],
+ "frascos01": [
+  [
+   "¿Por qué se seca un charco y una botella cerrada no?",
+   "Why does a puddle dry up, but not a closed bottle?"
+  ],
+  [
+   "Un charco y una botella",
+   "A puddle and a bottle"
+  ],
+  [
+   "Dos frascos con la misma agua y el mismo calor. Solo uno tiene tapa. Aquí hace muchísimo calor, para no esperar horas.\nAntes de tocar ▶, apuesta: ¿qué va a pasar en cada uno?",
+   "Two jars with the same water and the same heat. Only one has a lid. It is extremely hot here, so we don’t have to wait for hours.\nBefore you tap ▶, place your bet: what will happen in each one?"
+  ],
+  [
+   "Un rato después",
+   "A while later"
+  ],
+  [
+   "Mira cuánta agua le queda a cada frasco. En el que no tiene tapa, muchas moléculas ya se fueron.\n¿Por qué un charco se seca aunque nunca hierva?",
+   "Look at how much water each jar has left. In the one without a lid, many molecules are already gone.\nWhy does a puddle dry up even though it never boils?"
+  ],
+  [
+   "Parece que no pasa nada",
+   "It looks like nothing is happening"
+  ],
+  [
+   "Ahora los dos tienen tapa. Toca ▶, abre la barrita de la temperatura y mira «Salieron» y «Regresaron».\nSi todo el tiempo se están soltando aguas, ¿por qué no se acaba?",
+   "Now both have a lid. Tap ▶, open the little temperature bar and watch “Left” and “Came back”.\nIf waters are breaking loose all the time, why doesn’t it run out?"
+  ],
+  [
+   "Ropa al sol",
+   "Laundry in the sun"
+  ],
+  [
+   "Los dos sin tapa y menos calientes. Toca ▶: casi ninguna se suelta. Ahora sube el calor hasta el tope.\n¿Por qué la ropa se seca más rápido al sol que a la sombra?",
+   "Both without a lid, and not as hot. Tap ▶: hardly any break loose. Now turn the heat all the way up.\nWhy do clothes dry faster in the sun than in the shade?"
+  ],
+  [
+   "Destápala",
+   "Take the lid off"
+  ],
+  [
+   "Toca ▶, abre la barrita y toca «Con tapa» en el segundo frasco para quitársela.\n¿Qué pasa con «Salieron» y «Regresaron»? ¿Por qué hay que tapar bien el alcohol y el perfume?",
+   "Tap ▶, open the little bar and tap “Lid on” on the second jar to take it off.\nWhat happens to “Left” and “Came back”? Why should you close rubbing alcohol and perfume tightly?"
+  ]
+ ],
+ "filtro01": [
+  [
+   "¿Qué detiene un filtro y qué no?",
+   "What does a filter stop, and what does it let through?"
+  ],
+  [
+   "Agua turbia",
+   "Cloudy water"
+  ],
+  [
+   "Lo blanco son granitos de cloruro de plata, un sólido. También hay otra sal, pero disuelta: nitrato de sodio, con sus iones sueltos.\nToca ▶. ¿Qué va a pasar por los hoyitos y qué se va a quedar arriba?",
+   "The white stuff is tiny grains of silver chloride, a solid. There is another salt too, but dissolved: sodium nitrate, with its ions loose.\nTap ▶. What will go through the little holes, and what will stay on top?"
+  ],
+  [
+   "Lo que quedó",
+   "What was left"
+  ],
+  [
+   "Pasó un rato. El sólido está arriba y buena parte del agua abajo.\nBusca a los iones de la sal disuelta. ¿Por qué ellos sí cupieron?",
+   "A while has passed. The solid is on top and a good part of the water is below.\nLook for the ions of the dissolved salt. Why did they fit?"
+  ],
+  [
+   "Enjuágalo",
+   "Rinse it"
+  ],
+  [
+   "El sólido quedó mojado, y en esa agüita todavía hay sal. Abre la barrita de la temperatura y toca 💧: cae agua limpia.\n¿Cuántos iones más se fueron? ¿Por qué algunos no se sueltan?",
+   "The solid is still wet, and there is still salt in that bit of water. Open the little temperature bar and tap 💧: clean water falls in.\nHow many more ions left? Why won’t some of them let go?"
+  ],
+  [
+   "Hoyitos más chicos",
+   "Smaller holes"
+  ],
+  [
+   "Parece que con hoyitos más chicos quedaría más limpia. Toca ▶ y espera.\n¿Qué pasó con el agua? ¿Sirve un filtro así?",
+   "It seems that smaller holes would make it cleaner. Tap ▶ and wait.\nWhat happened to the water? Is a filter like this any good?"
+  ],
+  [
+   "Un hoyote",
+   "One huge hole"
+  ],
+  [
+   "Ahora la malla tiene un solo hoyo, enorme. Antes de tocar ▶, apuesta.\n¿Cómo escogerías el tamaño correcto para un filtro?",
+   "Now the mesh has a single, enormous hole. Before you tap ▶, place your bet.\nHow would you choose the right size for a filter?"
+  ],
+  [
+   "¿Ya te la puedes tomar?",
+   "Can you drink it now?"
+  ],
+  [
+   "Esta es el agua que pasó. Se ve transparente y sin granitos.\n¿Eso quiere decir que está pura? ¿Cómo le sacarías lo que todavía trae?",
+   "This is the water that got through. It looks clear, with no grains.\nDoes that mean it is pure? How would you take out what is still in it?"
+  ]
+ ],
+ "destilacion01": [
+  [
+   "¿Cómo le quitas la sal al agua de mar?",
+   "How do you take the salt out of seawater?"
+  ],
+  [
+   "Agua de mar",
+   "Seawater"
+  ],
+  [
+   "En el matraz de la izquierda hay agua con sal. La sal está disuelta: sus iones andan sueltos entre las aguas, y ningún colador los detiene.\nToca ▶. Está tibio. ¿Alguna agua se va sola al otro lado?",
+   "The flask on the left holds salty water. The salt is dissolved: its ions are loose among the waters, and no strainer can stop them.\nTap ▶. It is lukewarm. Does any water cross over on its own?"
+  ],
+  [
+   "Préndele la lumbre",
+   "Light the burner"
+  ],
+  [
+   "Ahora sí está caliente. Toca ▶ y sigue a un agua que se suelte. Tarda un poquito.\n¿Quién crees que cruce el tubo: el agua, la sal o las dos?",
+   "Now it really is hot. Tap ▶ and follow a water that breaks loose. It takes a little while.\nWhat do you think will cross the tube: the water, the salt or both?"
+  ],
+  [
+   "Mira qué cruzó",
+   "Look what crossed"
+  ],
+  [
+   "Pasó un rato. Busca los iones de la sal en los dos matraces.\n¿Por qué el agua se soltó y la sal no?",
+   "A while has passed. Look for the salt ions in both flasks.\nWhy did the water break loose, but not the salt?"
+  ],
+  [
+   "¿Y si le subes más?",
+   "What if you turn it up?"
+  ],
+  [
+   "Todo lo que da la lumbre. Toca ▶ y compara con la vez pasada.\n¿Cruzan más rápido? ¿Y la sal, ahora sí se va?",
+   "As much as the burner can give. Tap ▶ and compare with last time.\nDo they cross faster? And the salt, does it leave now?"
+  ],
+  [
+   "El Sol también lo hace",
+   "The Sun does it too"
+  ],
+  [
+   "En el matraz frío quedó agua sola. El Sol calienta el mar, el agua sube, se enfría en las nubes y cae.\nSi el mar es salado, ¿por qué la lluvia no?",
+   "The cold flask ended up with water and nothing else. The Sun heats the sea, the water rises, cools in the clouds and falls.\nIf the sea is salty, why isn’t the rain?"
+  ]
+ ],
+ "jeringa01": [
+  [
+   "¿Por qué cuesta apretar una jeringa tapada?",
+   "Why is it hard to push a plugged syringe?"
+  ],
+  [
+   "Aire encerrado",
+   "Trapped air"
+  ],
+  [
+   "Hay 30 moléculas de aire en una jeringa tapada. Toca ▶. Cada destello es una molécula que rebota contra la pared o contra el émbolo.\nSi el aire casi no pesa, ¿qué empuja al émbolo hacia arriba?",
+   "There are 30 air molecules in a plugged syringe. Tap ▶. Each flash is a molecule bouncing off the wall or the plunger.\nIf air weighs almost nothing, what pushes the plunger up?"
+  ],
+  [
+   "Apriétala",
+   "Squeeze it"
+  ],
+  [
+   "Toca ▶, abre la barrita de la temperatura, espera unos segundos y toca 📌. Baja el émbolo con el dedo hasta la raya de 50%, espera otra vez y anota.\n¿Cuánto cambió la presión? Fíjate en la última columna.",
+   "Tap ▶, open the little temperature bar, wait a few seconds and tap 📌. Drag the plunger down to the 50% line, wait again and write it down.\nHow much did the pressure change? Look at the last column."
+  ],
+  [
+   "Caliéntala",
+   "Heat it"
+  ],
+  [
+   "Ahora no muevas el émbolo. Toca ▶, anota, sube el calor a 600 K, espera y vuelve a anotar.\n¿Por qué las latas de aerosol dicen que no las dejes al sol?",
+   "Don’t move the plunger now. Tap ▶, write it down, raise the heat to 600 K, wait and write it down again.\nWhy do spray cans tell you not to leave them in the sun?"
+  ],
+  [
+   "De un jalón",
+   "All at once"
+  ],
+  [
+   "Toca ▶ y baja el émbolo hasta el fondo, rápido. No pierdas de vista la temperatura.\n¿Por qué se calienta la bomba cuando inflas una llanta?",
+   "Tap ▶ and push the plunger all the way down, fast. Keep an eye on the temperature.\nWhy does the pump get hot when you inflate a tire?"
+  ],
+  [
+   "Aire muy frío",
+   "Very cold air"
+  ],
+  [
+   "Este aire está a 100 K: 173 grados bajo cero. Toca ▶ y compara cómo se mueven y cuántos destellos hay.\nSi lo enfrías todavía más, ¿qué crees que le pase al aire?",
+   "This air is at 100 K: 173 degrees below zero Celsius (−280 °F). Tap ▶ and compare how they move and how many flashes there are.\nIf you cool it even more, what do you think happens to the air?"
+  ]
+ ]
+}

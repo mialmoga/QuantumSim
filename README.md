@@ -17,7 +17,7 @@ No hay que instalar nada ni crear una cuenta. Después de abrirlo una vez, tambi
 
 - **Los 118 elementos**, desde la nube de electrones hasta el núcleo.
 - **Experimentos listos:** destilación, filtro, jeringa, evaporación, pila, volcán, precipitados, catalizadores y más.
-- **17 clases** con preguntas para el grupo y una [guía del maestro](https://mialmoga.github.io/QuantumSim/clases/guia.html) con las respuestas. También puedes hacer las tuyas.
+- **17 clases** con preguntas para el grupo y una [guía del maestro](https://mialmoga.github.io/QuantumSim/clases/guia.html) con las respuestas, en español y en [inglés](https://mialmoga.github.io/QuantumSim/clases/guia-en.html). También puedes hacer las tuyas.
 - **Un salón:** los teléfonos se conectan entre ellos con un código QR, y todos ven lo mismo que el maestro.
 
 La primera vez sale una guía corta. Se vuelve a abrir en ⚙️ → ❓ **Cómo se usa**.

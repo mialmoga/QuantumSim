@@ -10,13 +10,13 @@
 import { captureScene, restoreScene, newClass, parseClass, downloadClass } from '../data/SceneFile.js';
 import { ClassStore } from '../data/ClassStore.js';
 import { Looks }      from '../data/Looks.js';
-import { t }          from '../data/i18n.js';
+import { t, getLanguage } from '../data/i18n.js';
 import { AddPanel }   from './AddPanel.js';
 import { DecayPanel } from './DecayPanel.js';
 import { PhotoPanel } from './PhotoPanel.js';
 
 const $ = id => document.getElementById(id);
-let _ctx = null, _class = null, _at = -1, _busy = false, _before = null, _saving = null, _ready = null, _folded = false;
+let _ctx = null, _class = null, _at = -1, _busy = false, _before = null, _saving = null, _ready = null, _pairs = null, _folded = false;
 
 export const ClassPanel = {
 
@@ -58,7 +58,7 @@ export const ClassPanel = {
         $('barExit').addEventListener('click', _exit);
 
         new ResizeObserver(() => document.body.style.setProperty('--class-h', `${$('classBar').offsetHeight + 8}px`)).observe($('classBar'));
-        document.addEventListener('languageChanged', () => { _draw(); _bar(); });
+        document.addEventListener('languageChanged', async () => { await _speak(_class); _draw(); _bar(); });
         addEventListener('pagehide', _flush);
     },
     hide: () => _hide(),
@@ -151,10 +151,11 @@ async function _draw() {
 async function _drawLibrary() {
     let all = [];
     try { all = await ClassStore.list(); } catch (e) { console.error('[ClassPanel]', e); _note(t('class.no_storage'), true); }
+    const titles = new Map(await Promise.all(all.map(async c => [c, (await _words(c.id))?.get(c.title) ?? c.title])));
     $('classList').replaceChildren(...all.map(c => {
         const row = el('div', 'class-item'), open = el('button', 'class-item__open');
-        open.append(el('b', '', c.title || t('class.untitled')), el('span', '', _count(c.scenes.length)));
-        open.addEventListener('click', () => { _class = c; _at = -1; _draw(); });
+        open.append(el('b', '', titles.get(c) || t('class.untitled')), el('span', '', _count(c.scenes.length)));
+        open.addEventListener('click', async () => { _class = c; _at = -1; await _speak(c); _draw(); });
         row.append(open, trash(async () => { await ClassStore.remove(c.id); _drawLibrary(); }));
         return row;
     }));
@@ -165,19 +166,39 @@ async function _drawLibrary() {
 /** Las que vienen con QSim (carpeta clases/). Al abrir una se guarda copia aquí, para poder cambiarla */
 async function _drawReady(mine) {
     try { _ready ??= await (await fetch('./clases/index.json')).json(); } catch { return; }
-    const left = _ready.filter(c => !mine.some(m => m.id === c.id));
+    const left = await Promise.all(_ready.filter(c => !mine.some(m => m.id === c.id))
+        .map(async c => ({ ...c, title: (await _words(c.id))?.get(c.title) ?? c.title })));
     $('classReadyBox').hidden = !left.length;
     $('classReady').replaceChildren(...left.map(c => {
         const row = el('div', 'class-item'), open = el('button', 'class-item__open');
         open.append(el('b', '', c.title), el('span', '', _count(c.scenes)));
         open.addEventListener('click', async () => {
             open.disabled = true;
-            try { _class = parseClass(await (await fetch(`./clases/${c.file}`)).text()); _at = -1; _save(); _flush(); _draw(); }
+            try { _class = parseClass(await (await fetch(`./clases/${c.file}`)).text()); _at = -1; await _speak(_class); _save(); _flush(); _draw(); }
             catch (err) { console.info('[ClassPanel]', err.message); open.disabled = false; _note(t('class.cant_ready'), true); }
         });
         row.append(open);
         return row;
     }));
+}
+
+/**
+ * Las clases de QSim van en el idioma de la pantalla. clases/en.json trae pares [español, inglés]:
+ * se cambia solo el texto que sigue igual al original; lo que el maestro escribió no se toca.
+ */
+async function _speak(c) {
+    const words = c && await _words(c.id);
+    if (!words) return;
+    const say = s => words.get(s) ?? s;
+    let changed = false;
+    for (const [o, k] of [[c, 'title'], ...c.scenes.flatMap(s => [[s, 'title'], [s, 'note']])])
+        if (say(o[k]) !== o[k]) { o[k] = say(o[k]); changed = true; }
+    if (changed && c === _class) { ClassPanel.rev++; _save(); }
+}
+async function _words(id) {
+    try { _pairs ??= await (await fetch('./clases/en.json')).json(); } catch { return null; }
+    const en = getLanguage() === 'en';
+    return Object.hasOwn(_pairs, id) ? new Map(_pairs[id].map(([a, b]) => (en ? [a, b] : [b, a]))) : null;
 }
 
 // ── Escenas ─────────────────────────────────────────────────────────────────

@@ -131,6 +131,10 @@ export function updateDOM() {
         const key = el.getAttribute('data-i18n-title');
         el.title = t(key);
     });
+
+    document.querySelectorAll('[data-i18n-href]').forEach(el => {
+        el.href = t(el.getAttribute('data-i18n-href'));
+    });
 }
 
 // Actualizar DOM automáticamente cuando cambie el idioma
