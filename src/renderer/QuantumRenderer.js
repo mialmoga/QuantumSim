@@ -183,6 +183,15 @@ export class QuantumRenderer {
         this._buildControls();
         this._buildBloom();
         window.addEventListener('resize', this._onResize);
+        // Al girar el teléfono, 'resize' puede llegar antes de que se vaya la barra de estado y ya no
+        // vuelve a avisar: la imagen quedaba estirada. El observador sí ve la medida final.
+        const seen = this.container && this.container !== document.body ? this.container : document.documentElement;
+        this._sizeWatch = new ResizeObserver(() => {
+            const el = this.renderer?.domElement;
+            if (!el?.clientHeight || !this.camera || Math.abs(el.clientWidth / el.clientHeight / this.camera.aspect - 1) < 0.002) return;
+            window.dispatchEvent(new Event('resize'));       // que se enteren también la vista centrada y la viñeta
+        });
+        this._sizeWatch.observe(seen);
         if (!this._externalLoop) this._startLoop();
         console.log('[QR] ✅' + (this._externalLoop ? ' (loop externo)' : ''));
         return this;
@@ -816,6 +825,7 @@ export class QuantumRenderer {
         {
             this.renderer?.dispose();
             window.removeEventListener('resize', this._onResize);
+            this._sizeWatch?.disconnect();
         }
     }
 

@@ -2057,3 +2057,16 @@ body:has(#clearedBar:not(.hidden)) #smooth { visibility: hidden; }
 #window { position: fixed; inset: 0; z-index: 940; background: #05070e; }
 #window iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 #window p { position: absolute; inset: 0; margin: auto; height: 20px; text-align: center; color: var(--text-dim); }
+
+/* ── Panel del elemento ── */
+/* Con el panel abierto su pestaña le tapaba la ✕ */
+body:has(#panel-right:not(.hidden)) #qv-tab { visibility: hidden; }
+#qvBohrSvg { pointer-events: none; }                 /* que el dedo recorra el panel aunque empiece en el dibujo */
+@media (max-height: 480px) {
+    /* Acostado: el dibujo más chico, y se recorre todo el panel, no solo lo de abajo */
+    #panel-right { overflow-y: auto; overscroll-behavior: contain; }
+    #panel-right .qv-header { position: sticky; top: 0; z-index: 2; background: #070b16; }
+    #panel-right .qv-bohr-wrap { height: 132px; }
+    #panel-right .side-panel__body { flex: none; overflow: visible; }
+    #qv-tab { right: 44px !important; }              /* no encima de las pestañas de la orilla */
+}

@@ -833,7 +833,10 @@ function initUI(world, state, joystick) {
         });
     });
 
-    document.getElementById('closeQV')?.addEventListener('click', hideQuantumPanel);
+    // Cierra el panel; la pestaña vuelve, porque el átomo sigue elegido
+    document.getElementById('closeQV')?.addEventListener('click', () => {
+        if (!document.getElementById('panel-right')?.classList.contains('hidden')) document.getElementById('qv-tab')?.click();
+    });
 
     document.getElementById('fullscreenBtn')?.addEventListener('click', () => {
         if (!document.fullscreenElement)
@@ -1130,7 +1133,8 @@ async function init() {
         // Con el panel abierto, la vista se centra en lo que queda libre de pantalla
         const lookEl = document.getElementById('panel-right');
         const recenter = () => {
-            const w = window.innerWidth, h = window.innerHeight, x = lookEl.classList.contains('hidden') ? 0 : lookEl.offsetWidth / 2;
+            // La medida del lienzo, no la de la ventana: setViewOffset también fija la proporción de la cámara
+            const w = container.clientWidth || window.innerWidth, h = container.clientHeight || window.innerHeight, x = lookEl.classList.contains('hidden') ? 0 : lookEl.offsetWidth / 2;
             const low = lowEls.find(el => !el.classList.contains('hidden'));
             const y = w <= 600 && low ? (h - low.getBoundingClientRect().top) / 2 - 24 : 0;
             x || y ? qr.camera.setViewOffset(w, h, x, y, w, h) : qr.camera.clearViewOffset();
