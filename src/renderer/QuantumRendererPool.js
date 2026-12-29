@@ -148,7 +148,9 @@ export class QuantumRendererPool {
             this._rSamplePrimary = orbMeta
                 ? _valenceRSample(orbMeta)
                 : (qr._meta?.atomic_structure?.vanderwaals_radius_pm ?? R_SAMPLE_FALLBACK);
-            this._activeRadius = this._rSamplePrimary * 4.0;
+            // Que entre antes de que empiece a fundirse la esfera (ver updateLOD)
+            const rChem = Math.max(80, ...(orbMeta?.orbitals ?? []).map(o => o.r_max_pm ?? 0));
+            this._activeRadius = Math.max(this._rSamplePrimary * 4.0, rChem * 9);
             console.log(`[Pool] ${primary.symbol} r_sample=${this._rSamplePrimary.toFixed(0)}pm activeRadius=${this._activeRadius.toFixed(0)}wu`);
         }
 

@@ -48,7 +48,8 @@ QSim simplifica todos estos trabajos. Si algo está mal, el error es nuestro, no
 
 **Átomos y enlaces**
 
-- Slater, J. C. (1930). Atomic Shielding Constants. *Physical Review* 36, 57–64. El tamaño de los orbitales.
+- Slater, J. C. (1930). Atomic Shielding Constants. *Physical Review* 36, 57–64. Con qué fuerza jala el núcleo a cada electrón.
+- Sun, Q. et al. (2020). Recent developments in the PySCF program package. *Journal of Chemical Physics* 153, 024109. [doi:10.1063/5.0006074](https://doi.org/10.1063/5.0006074) Con este programa calculamos el tamaño de cada orbital, del hidrógeno al curio (`DOCS/tools/07-orbital_sizes.py`).
 - Morse, P. M. (1929). Diatomic Molecules According to the Wave Mechanics. II. Vibrational Levels. *Physical Review* 34, 57–64. Cómo se estira y se rompe un enlace.
 - Pauling, L. (1932). The Nature of the Chemical Bond. IV. The Energy of Single Bonds and the Relative Electronegativity of Atoms. *Journal of the American Chemical Society* 54, 3570–3582.
 - Gillespie, R. J. y Nyholm, R. S. (1957). Inorganic stereochemistry. *Quarterly Reviews, Chemical Society* 11, 339–380. La forma de las moléculas (teoría VSEPR).

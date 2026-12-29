@@ -802,10 +802,7 @@ export class NucleusBuilder {
             vertexShader:   NUCLEUS_VERT,
             fragmentShader: NUCLEUS_FRAG,
             transparent:    true,
-            blending:       THREE.AdditiveBlending,
-            depthWrite:     false,
-            depthTest:      false,
-            toneMapped:     false,
+            toneMapped:     false,                      // sin sumar luz: el de enfrente tapa al de atrás
         });
 
         this._materialsRef.push(mat);

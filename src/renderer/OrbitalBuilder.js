@@ -8,7 +8,8 @@
 
 import * as THREE from 'three';
 import { OrbitalCache }  from './OrbitalCache.js';
-import { ORBITAL_VERT, ORBITAL_FRAG } from './shaders.js';
+import { ORBITAL_VERT, ORBITAL_FRAG, CROWD_N } from './shaders.js';
+import { VIEW_H } from './Crowd.js';
 
 // ── Escala visual ─────────────────────────────────────────────────────────────
 //
@@ -45,6 +46,7 @@ export class OrbitalBuilder {
         this._isMobile     = isMobile;
         this._materialsRef = materialsRef;
         this._tuning       = tuningRef;
+        this.crowd         = { value: new Float32Array(CROWD_N) };   // compartido por los orbitales del átomo
     }
 
     /**
@@ -96,8 +98,7 @@ export class OrbitalBuilder {
 
             const lKey    = 'spdf'[orb.l] ?? 's';
             const color   = new THREE.Color(SUBSHELL_COLORS[lKey] ?? 0xffffff);
-            const bright  = orb.layer === 'valence' ? 5.0
-                          : orb.layer === 'semi'    ? 3.0 : 1.5;
+            const bright  = 5.0;                     // un punto vale lo mismo en cualquier capa
             const mStr    = orb.m >= 0 ? `+${orb.m}` : `${orb.m}`;
             const orbKey  = orb.orbital_key ?? `${orb.n}${lKey}_m${mStr}`;
             const subshell = orb.subshell   ?? `${orb.n}${lKey}`;
@@ -105,6 +106,7 @@ export class OrbitalBuilder {
 
             const mat = this._makeMat(color, baseScale, orb.n, pmScale, bright, innerRadiusWU);
             mat.userData = { orbKey, subshell, layer };
+            if (orb.electrons > 0) mat.uniforms.uShare.value = Math.min(1, orb.electrons / (orbMeta.most ?? 2));
 
             const points = new THREE.Points(geo, mat);
             group.add(points);
@@ -201,6 +203,9 @@ export class OrbitalBuilder {
                 uInnerRadius: { value: innerRadiusWU },  // hueco nuclear en wu
                 uNuclearFade: { value: 0.0 },            // 0=normal, 1=modo nuclear (puntos se apagan)
                 uStrobeBlend: { value: 0.0 },            // reservado ShaderLab
+                uShare:       { value: 1.0 },            // qué parte de sus puntos se dibuja (según sus electrones)
+                uCrowd:       this.crowd,
+                uViewH:       VIEW_H,
             },
             vertexShader:   ORBITAL_VERT,
             fragmentShader: ORBITAL_FRAG,

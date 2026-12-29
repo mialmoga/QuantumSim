@@ -34,6 +34,7 @@
  */
 
 import * as THREE          from 'three';
+import { countCrowd, VIEW_H } from './Crowd.js';
 import { OrbitControls }   from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer }  from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass }      from 'three/addons/postprocessing/RenderPass.js';
@@ -71,7 +72,9 @@ const LOD_DIST = {
     MID_TO_NEAR:      180,   // activa orbitales
     NEAR_TO_QUANTUM:  35,   // activa valencia reactiva
 };
-const LOD_FADE_SPEED = 2.5; // velocidad de transición (factor/s)
+const LOD_FADE_SPEED = 6;   // qué tan pronto alcanza la vista a la distancia (1/s)
+/** 0 en `from` o más lejos, 1 en `to` o más cerca; parejo en escala, no en pm */
+const closeTo = (d, from, to) => { const x = Math.min(1, Math.max(0, Math.log(from / d) / Math.log(from / to))); return x * x * (3 - 2 * x); };
 
 const BLOOM_RES = new THREE.Vector2(512, 512);
 
@@ -138,8 +141,6 @@ export class QuantumRenderer {
 
         // ── Tuning — patcheables desde index2 Nuclear Tuner ──────────────
         this._nuclearLodFraction   = 0.25;  // fracción de rMax para LOD nuclear
-        this._darkFadeSpeed        = 0.3;
-        this._nucFadeSpeed         = 0.2;
         this._hidePointsThreshold  = 0.85;
         this._eagerLoad       = opts.eagerLoad    ?? false;
         this._backgroundColor = opts.background  ?? 0x000508;
@@ -313,7 +314,7 @@ export class QuantumRenderer {
             if (!this._loadedLayers.has(layer)) {
                 this._loadedLayers.add(layer);
                 const maps = await this._orbitalBuilder.loadBaked(
-                    this.currentSymbol, { orbitals: this._orbMeta.orbitals.filter(o => o.layer === layer) },
+                    this.currentSymbol, { orbitals: this._orbMeta.orbitals.filter(o => o.layer === layer), most: this._mostElectrons() },
                     baseScale, this.shellsGroup
                 );
                 this._mergeMaps(maps);
@@ -381,29 +382,29 @@ export class QuantumRenderer {
         else if (distWU < lod.FAR_TO_MID)         target = 'mid';
 
         // Carga lazy en background según LOD
+        const nearing = distWU < lod.MID_TO_NEAR * 1.5;
         if (target !== 'far' && this._orbMeta) {
             this._ensureLayer('valence');
         }
-        if ((target === 'near' || target === 'quantum' || target === 'nuclear') && this._orbMeta) {
+        // Todas juntas: si el centro llegara después, la nube cambiaría de brillo a medio camino
+        if (nearing && this._orbMeta) {
             this._ensureLayer('semi');
-        }
-        if ((target === 'quantum' || target === 'nuclear') && this._orbMeta) {
             this._ensureLayer('core');
         }
 
         this._lodState = target;
 
-        // ── Fades suaves ──────────────────────────────────────────
-        const speed      = LOD_FADE_SPEED * dt;
-        const showOrbits = (target === 'near' || target === 'quantum' || target === 'nuclear');
-        const isNuclear  = (target === 'nuclear');
+        // ── Fades: dependen de la distancia, no del reloj ─────────
+        // Al acercarse y alejarse van y vienen con los dedos; el tiempo solo suaviza los saltos.
+        const isNuclear = (target === 'nuclear'), inner = lod.QUANTUM_TO_NUCLEAR;
+        const orbits = closeTo(distWU, lod.MID_TO_NEAR * 1.35, lod.MID_TO_NEAR * 0.95);
+        const inside = closeTo(distWU, inner * 1.6, inner * 0.9);
+        const soft   = 1 - Math.exp(-LOD_FADE_SPEED * dt);
 
-        this._lodFade   = this._lerp(this._lodFade,   showOrbits ? 0.0 : 1.0, speed);
-        this._orbitFade = this._lerp(this._orbitFade,  showOrbits ? 1.0 : 0.0, speed);
-
-        // ── Nuclear transitions — velocidades tunables ──
-        this._darkshellFade = this._lerp(this._darkshellFade, isNuclear ? 1.0 : 0.0, speed * this._darkFadeSpeed);
-        this._nuclearFade   = this._lerp(this._nuclearFade,   isNuclear ? 1.0 : 0.0, speed * this._nucFadeSpeed);
+        this._lodFade       = this._lerp(this._lodFade, 1 - orbits, soft);
+        this._orbitFade     = this._lerp(this._orbitFade, orbits, soft);
+        this._darkshellFade = this._lerp(this._darkshellFade, closeTo(distWU, inner * 2.2, inner), soft);
+        this._nuclearFade   = this._lerp(this._nuclearFade, inside, soft);
 
         this._applyFades();
         this._applyNuclearFades();
@@ -414,7 +415,7 @@ export class QuantumRenderer {
         }
 
         // Lazy-build del volumen nuclear y darkshell
-        if (isNuclear && !this._nuclearVolBuilt) {
+        if (distWU < inner * 2.2 && !this._nuclearVolBuilt) {
             this._nuclearVolBuilt = true;
             this._nucleusBuilder.buildVolumetric(this.nucleusGroup);
             this._buildDarkshell(rMax);
@@ -465,6 +466,7 @@ export class QuantumRenderer {
             if (mat.uniforms?.uTime) mat.uniforms.uTime.value = t;
         }
         this._sphereTime.value = t;
+        if (this.renderer) VIEW_H.value = this.renderer.domElement.height / 2;
         const blink = tune(this._look, 'blink');
         if (blink > 0 || this._blinking) {
             const k = blinkAt(t, blink, tune(this._look, 'speed'));
@@ -473,8 +475,7 @@ export class QuantumRenderer {
             this._blinking = blink > 0;
         }
         // Sin rotación arbitraria — los orbitales son estáticos por defecto.
-        // La única animación es el parpadeo por aPhase en el shader (función de onda)
-        // y la deformación de valencia cuando hay interacción de enlace activa.
+        // La única animación es el pulso propio de cada punto (ver PULSE en shaders.js).
     }
 
     /**
@@ -1039,7 +1040,7 @@ export class QuantumRenderer {
         const orbs = this._orbMeta.orbitals.filter(o => o.layer === layer);
         if (!orbs.length) return;
         const maps = await this._orbitalBuilder.loadBaked(
-            this.currentSymbol, { orbitals: orbs },
+            this.currentSymbol, { orbitals: orbs, most: this._mostElectrons() },
             this._baseScale(), this.shellsGroup
         );
         if (loaded !== this._loadedLayers) {                     // cambió el elemento mientras cargaba
@@ -1213,7 +1214,11 @@ export class QuantumRenderer {
         for (const [k, v] of bySubshell) this._bySubshell.set(k, v);
         for (const [k, v] of byLayer)    this._byLayer.set(k, v);
         for (const [k, v] of matByKey)   this._matByKey.set(k, v);
+        countCrowd(this._orbitalBuilder.crowd.value, this._byKey.values());
     }
+
+    /** Electrones del orbital más lleno: ese muestra todos sus puntos */
+    _mostElectrons() { return Math.max(...this._orbMeta.orbitals.map(o => o.electrons ?? 0)) || 2; }
 
     // ── Internos — UI ─────────────────────────────────────────────────────────
 

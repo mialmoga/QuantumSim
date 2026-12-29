@@ -14,31 +14,34 @@ import * as THREE from 'three';
 import { bondOrbitals, piCount } from './MolecularOrbital.js';
 import { OrbitalCache }          from './OrbitalCache.js';
 import { atomColor }             from './palette.js';
+import { PULSE }                 from './shaders.js';
 import { t }                     from '../data/i18n.js';
 
 const BUDGET  = { standard: 15_000, high: 30_000, ultra: 60_000 };   // puntos en total
 const MAX_PTS = 5000;                                                // por orbital
 
-const VERT = /* glsl */`
+const VERT = PULSE + /* glsl */`
     uniform float uTime, uScale, uSize;
     uniform vec3  uPlus, uMinus;
     attribute float aPhase;
     varying vec3 vCol;
+    varying float vOn;
     void main() {
         vCol = mix(uMinus, uPlus, aPhase);
+        vOn  = 0.35 + 0.65 * pulso(float(gl_VertexID), uTime);      // el mismo pulso que los átomos, sin apagarse del todo
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        float tw = 1.0 + 0.18 * sin(uTime * 2.0 + float(gl_VertexID) * 1.7);
-        gl_PointSize = max(1.0, uScale * uSize * tw / -mv.z);
+        gl_PointSize = max(1.0, uScale * uSize / -mv.z);
         gl_Position  = projectionMatrix * mv;
     }`;
 const FRAG = /* glsl */`
     uniform float uAlpha;
     varying vec3 vCol;
+    varying float vOn;
     void main() {
         vec2 uv = gl_PointCoord - 0.5;
         float d = dot(uv, uv);
         if (d > 0.25) discard;
-        gl_FragColor = vec4(vCol, uAlpha * (1.0 - smoothstep(0.08, 0.25, d)));
+        gl_FragColor = vec4(vCol, min(1.0, uAlpha * vOn) * (1.0 - smoothstep(0.08, 0.25, d)));
     }`;
 
 // Zero-alloc por frame

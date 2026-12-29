@@ -16,9 +16,8 @@
 export const NUCLEUS_VERT = /* glsl */`
 uniform float uTime, uType, uSize;
 void main() {
-    float v = (uType < 0.5) ? sin(uTime * 15.0) : cos(uTime * 12.0);
     vec4 mvP = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = uSize * (1.0 + v * 0.3) * (350.0 / -mvP.z);
+    gl_PointSize = uSize * (350.0 / -mvP.z);
     gl_Position  = projectionMatrix * mvP;
 }`;
 
@@ -28,8 +27,8 @@ void main() {
     vec2 uv = gl_PointCoord - 0.5;
     float d = dot(uv, uv);
     if (d > 0.25) discard;
-    float a = 1.0 - smoothstep(0.18, 0.25, d);
-    gl_FragColor = vec4(uColor * 6.0, a);
+    float luz = 1.0 - 2.2 * dot(uv - vec2(-0.12, -0.14), uv - vec2(-0.12, -0.14));
+    gl_FragColor = vec4(uColor * luz, 1.0 - smoothstep(0.23, 0.25, d));
 }`;
 
 // ── Darkshell — Esfera opaca contenedora para LOD nuclear ────────────────────
@@ -236,52 +235,64 @@ void main() {
 }`;
 
 // ── Orbitales ─────────────────────────────────────────────────────────────────
-// aPhase bakeado por punto — parpadeo que respeta la distribución real del orbital
-// uLodFade — controlado por el sistema LOD para fade in/out suave
+// Los puntos ya vienen repartidos como |ψ|². Cada uno es un lugar donde se podría encontrar al
+// electrón: aparece por su cuenta, al azar, y se apaga. Así la nube nunca late ni gira, que es lo
+// que pasa en un átomo en reposo: la probabilidad no cambia con el tiempo.
 
-export const ORBITAL_VERT = /* glsl */`
+/** Pulso propio de cada punto. En promedio vale 1, para que la nube no cambie de brillo */
+export const PULSE = /* glsl */`
+float azar(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+float pulso(float id, float t) {
+    float c = fract(t * 0.4 + azar(id));
+    return 2.67 * smoothstep(0.0, 0.05, c) * (1.0 - smoothstep(0.05, 0.75, c));
+}`;
+
+// Exposición: donde se enciman muchos puntos cada uno se pinta más tenue. Lo denso sigue siendo lo
+// más brillante, pero no se quema a blanco. uCrowd = puntos por pm² según la distancia al núcleo
+// (Crowd.js); con eso y el tamaño del punto se sabe cuántos caen sobre cada pixel.
+export const CROWD_N = 24;
+export const ORBITAL_VERT = PULSE + /* glsl */`
 uniform float uTime, uScale, uLevel, uPmScale, uSpeed, uAmp, uSize, uLodFade;
-uniform float uInnerRadius;
-uniform float uNuclearFade;
-attribute float aPhase;
-varying float vBlink;
+uniform float uInnerRadius, uNuclearFade, uShare, uViewH;
+uniform float uCrowd[${CROWD_N}];
 varying float vPresent;
 void main() {
-    vec3 wpos = position * uPmScale;
-    // Hueco nuclear — descartar puntos dentro del radio mínimo
-    if (length(wpos) < uInnerRadius) {
-        gl_PointSize = 0.0;
-        gl_Position  = projectionMatrix * modelViewMatrix * vec4(wpos, 1.0);
-        vBlink   = 0.0;
-        vPresent = 0.0;
-        return;
-    }
-    float spinOffset = aPhase < 0.5 ? 0.0 : 3.14159;
-    float spinPhase  = aPhase < 0.5 ? aPhase * 2.0 : (aPhase - 0.5) * 2.0;
-    float raw = sin(uTime * (3.0 + uLevel) * uSpeed + spinPhase * 6.2832 + spinOffset);
-    vPresent  = pow(max(0.0, raw), 2.0);
-    vBlink    = vPresent * uAmp;
-    // uNuclearFade: 1.0 normal, 0.0 = modo nuclear activo → puntos se apagan
-    float effectiveFade = uLodFade * (1.0 - uNuclearFade);
-    vec4 mvP  = modelViewMatrix * vec4(wpos, 1.0);
-    gl_PointSize = uScale * uSize * (0.9 + vBlink * 4.0) / -mvP.z * effectiveFade * vPresent;
+    vec3  wpos = position * uPmScale;
+    vec4  mvP  = modelViewMatrix * vec4(wpos, 1.0);
+    float r    = length(wpos), id = float(gl_VertexID) + uLevel * 71.0;
+    float D    = max(1.0, -(modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).z);   // cámara → núcleo
+    float fade = uLodFade * (1.0 - uNuclearFade);
+
     gl_Position  = projectionMatrix * mvP;
+    // Nunca menos de unas 14 milésimas de uScale (1.6 px CSS): de lejos se siguen viendo
+    gl_PointSize = uScale * uSize * max(0.0135, 0.7 / max(-mvP.z, D * 0.5));
+
+    float k = clamp((log(max(r, 0.2)) + 1.6) * 2.5, 0.0, ${(CROWD_N - 1).toFixed(1)});
+    int   n = int(k);
+    float crowd = mix(uCrowd[n], uCrowd[min(n + 1, ${CROWD_N - 1})], fract(k));
+    float pm    = D / (uViewH * projectionMatrix[1][1]);                      // pm por pixel
+    float piled = crowd * pm * pm * gl_PointSize * gl_PointSize * 0.785;
+
+    vPresent = mix(1.0, pulso(id, uTime * uSpeed), clamp(uAmp * 3.2, 0.0, 1.0))
+             * fade / (1.0 + pow(piled * 2.0, 0.93))
+             * smoothstep(0.08, 0.4, -mvP.z / D);                             // lo pegado a la cámara no estorba
+    // Cada orbital muestra puntos según sus electrones; y el hueco del núcleo queda libre
+    if (vPresent < 0.004 || r < uInnerRadius || azar(id + 0.37) > uShare) {
+        vPresent = 0.0;
+        gl_PointSize = 0.0;
+        gl_Position  = vec4(2.0, 2.0, 2.0, 1.0);
+    }
 }`;
 
 export const ORBITAL_FRAG = /* glsl */`
 uniform vec3  uColor;
-uniform float uBright, uEdge, uLodFade;
-uniform float uNuclearFade;
-varying float vBlink;
+uniform float uBright, uEdge;
 varying float vPresent;
 void main() {
     vec2  uv = gl_PointCoord - 0.5;
     float d  = dot(uv, uv);
     if (d > 0.25) discard;
-    if (vPresent < 0.02) discard;
-    float effectiveFade = uLodFade * (1.0 - uNuclearFade);
-    float a = (1.0 - smoothstep(uEdge, 0.25, d)) * effectiveFade * vPresent;
-    gl_FragColor = vec4(uColor * (uBright * (0.85 + vBlink * 0.15)), a);
+    gl_FragColor = vec4(uColor * uBright * 0.2, (1.0 - smoothstep(uEdge * 0.3, 0.25, d)) * vPresent);
 }`;
 
 // ── Esfera Fibonacci (LOD far) ────────────────────────────────────────────────
