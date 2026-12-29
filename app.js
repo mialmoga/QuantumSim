@@ -31,6 +31,8 @@ import { AddPanel }                   from './src/ui/AddPanel.js';
 import { EquationPanel }              from './src/ui/EquationPanel.js';
 import { SoundEngine }                from './src/audio/SoundEngine.js';
 import { ClassPanel }                 from './src/ui/ClassPanel.js';
+import { Window }                     from './src/ui/Window.js';
+import { initClear }                  from './src/ui/Clear.js';
 import { DecayPanel }                 from './src/ui/DecayPanel.js';
 import { RoomPanel }                  from './src/ui/RoomPanel.js';
 import { Smooth }                     from './src/ui/Smooth.js';
@@ -998,6 +1000,8 @@ async function init() {
             if (['cell', 'still', 'syringe', 'filter', 'jars'].includes(world.params.recipe)) { world.params.recipe = ''; document.getElementById('modeDidactic')?.click(); }
             for (const id of [...world.atoms.keys()]) { pool.onAtomRemoved(id); world.removeAtom(id); }
         };
+        Window.init(qr);
+        initClear({ world, qr, clear: clearAll });
         AddPanel.init(world, qr, clearAll).catch(err => DevConsole.warn('AddPanel: ' + err.message));
         EquationPanel.init({ world, qr, clear: clearAll }).catch(err => DevConsole.warn('EquationPanel: ' + err.message));
 

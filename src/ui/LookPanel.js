@@ -5,6 +5,7 @@
  * mismo. "Solo este átomo" lo distingue de los demás y vive en la escena.
  */
 
+import { Window } from './Window.js';
 import { Looks, LAYERS, tune, withColor, withTune, withMaterial, withShiny, isShiny, materialLayer, parseLook, downloadLook, merge } from '../data/Looks.js';
 import { ElementLoader } from '../data/ElementLoader.js';
 import { OrbitalCache } from '../renderer/OrbitalCache.js';
@@ -52,7 +53,7 @@ export const LookPanel = {
         $('lookImport').addEventListener('click', () => $('lookFile').click());
         $('lookFile').addEventListener('change', _import);
         // En otra pestaña: volver aquí no pierde la escena, y lo que se guarde allá llega solo
-        $('lookQV').addEventListener('click', () => _atom && window.open(`./QuantumView.html?el=${_atom.symbol}`, 'qsim-quantumview'));
+        $('lookQV').addEventListener('click', () => _atom && Window.open(`QuantumView.html?el=${_atom.symbol}`));
         Looks.onChange(symbol => { if (symbol === null && _atom) _fill(); });
         document.addEventListener('languageChanged', () => _atom && _fill());
     },

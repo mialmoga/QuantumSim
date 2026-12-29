@@ -94,12 +94,6 @@ button { font-family: inherit; cursor: pointer; }
 #app-header.ui-faded::before {
     opacity: 0;
 }
-/* Fade: solo el fondo desaparece, fullscreen se oculta (⚪ lo reemplaza) */
-#app-header.ui-faded #fullscreenBtn {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.4s ease;
-}
 /* Todos los demás elementos del header siguen visibles */
 #app-header .header__left,
 #app-header .header__center,
@@ -1370,33 +1364,26 @@ button { font-family: inherit; cursor: pointer; }
 }
 
 /* ═══════════════════════════════════════════════════════════
-   ⚪ RESTORE BUTTON — siempre en esquina superior derecha
+   ☰ MENÚ — junto a ▲ cuando el dock se esconde
    ═══════════════════════════════════════════════════════════ */
 #ui-restore-btn {
     position: fixed;
-    top: 8px; right: 8px;
-    z-index: 250;
-    width: 28px; height: 28px;
-    border-radius: 50%;
-    border: 1px solid rgba(255,255,255,0.15);
-    background: rgba(255,255,255,0.08);
-    color: rgba(255,255,255,0.4);
-    font-size: 8px;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
+    left: calc(50% + 32px); bottom: calc((var(--dock-h) - 40px) / 2);
+    z-index: 201;
+    height: 40px; padding: 0 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(6, 8, 16, 0.7);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: var(--text);
+    font-size: 13px; font-weight: 600;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.4s ease;
 }
-#ui-restore-btn.visible {
-    opacity: 1;
-    pointer-events: auto;
-}
-#ui-restore-btn:hover {
-    background: rgba(255,255,255,0.15);
-    color: rgba(255,255,255,0.7);
-    border-color: rgba(255,255,255,0.3);
-}
+#ui-restore-btn.visible { opacity: 1; pointer-events: auto; }
+.mirroring #ui-restore-btn { display: none; }
 
 /* ═══════════════════════════════════════════════════════════
    SETTINGS ⚙️ DROPDOWN
@@ -2029,6 +2016,7 @@ body:has(#decayPanel:not(.hidden)) #barTrip { display: none; }
 @media (max-width: 900px) {
     body:has(.bottom-sheet--right:not(.hidden)) .collapse-side { opacity: 0; pointer-events: none; }
 }
+body:has(#groupPanel:not(.hidden)) .collapse-side { opacity: 0; pointer-events: none; }
 
 /* ── Guía de inicio (Tour.js) ─────────────────────────────── */
 #tour { position: fixed; inset: 0; z-index: 900; pointer-events: none; }
@@ -2068,3 +2056,20 @@ body:has(#decayPanel:not(.hidden)) #barTrip { display: none; }
 .zoom__row button { min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: rgba(6, 12, 28, 0.85); color: #e8f4ff; font: 600 14px var(--font, inherit); white-space: nowrap; }
 @media (max-height: 500px) { .zoom__row { top: 64px; } #zoom.under .zoom__say { top: 118px; } }
 body.zooming #canvasHint, body.zooming > :not(canvas):not(:has(> canvas)):not(#zoom):not(script) { visibility: hidden; }
+
+/* ── 🧹 Limpiar ── */
+.collapse-side--clear { top: calc(50% + 104px); font-size: 15px; padding: 10px 6px; writing-mode: horizontal-tb; }
+.collapse-side--clear.hidden, .presenting .collapse-side--clear { display: none; }
+#clearedBar {
+    position: fixed; left: 50%; bottom: calc(var(--dock-h) + 16px); transform: translateX(-50%); z-index: 182;
+    display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; white-space: nowrap;
+    background: rgba(8, 10, 18, 0.94); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-size: 14px;
+}
+#clearedBar.hidden { display: none; }
+body:has(#clearedBar:not(.hidden)) #smooth { visibility: hidden; }
+#clearedBar .btn-sm { min-height: 40px; padding: 0 14px; color: var(--accent); }
+
+/* ── QuantumView y ShaderLab encima ── */
+#window { position: fixed; inset: 0; z-index: 940; background: #05070e; }
+#window iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+#window p { position: absolute; inset: 0; margin: auto; height: 20px; text-align: center; color: var(--text-dim); }

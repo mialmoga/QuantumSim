@@ -483,3 +483,6 @@ header {
   display: flex; align-items: center; gap: 5px; cursor: pointer; margin-right: auto;
 }
 .dev-chk-all input { accent-color: var(--accent); }
+
+/* Abierto dentro de QSim: que se note por dónde se regresa */
+.in-qsim .logo a::before { content: '← '; }

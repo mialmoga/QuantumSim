@@ -94,10 +94,12 @@ class _GroupPanel {
             <div class="group-panel__actions">
                 <button class="btn-sm" id="gpAll">${t('controls.all')}</button>
                 <button class="btn-sm" id="gpNone">${t('controls.none')}</button>
+                <button class="btn-sm" id="gpClose">✕</button>
             </div>
         `;
         this._container.appendChild(header);
 
+        header.querySelector('#gpClose').addEventListener('click', () => this._container.classList.add('hidden'));
         header.querySelector('#gpAll')?.addEventListener('click',  () => this._setAll(true));
         header.querySelector('#gpNone')?.addEventListener('click', () => this._setAll(false));
 

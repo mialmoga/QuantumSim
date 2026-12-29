@@ -357,6 +357,7 @@ async function selectElement(symbol) {
         const sphere = document.getElementById('chk-sphere')?.checked ?? true;
         syncControls();
         if (sphere) qr.showSphere(); else qr.setSphereVisible(false);
+        fit.copy(qr.camera.position);
         // Panel: no se abre automáticamente — el usuario decide
     } finally {
         document.getElementById('qv-loading').classList.remove('visible');
@@ -383,6 +384,38 @@ if (fsBtn) {
     document.addEventListener('fullscreenchange',       updateFsIcon);
     document.addEventListener('webkitfullscreenchange', updateFsIcon);
 }
+
+// ── Centrar ───────────────────────────────────────────────────────────────────
+// Arrastrar con dos dedos mueve en el plano de la pantalla, y nunca tan lejos que el átomo se pierda
+qr.controls.screenSpacePanning = true;
+const centerBtn = document.getElementById('qv-center-btn'), target = qr.controls.target;
+let fit = qr.camera.position.clone(), flight = 0;
+qr.controls.addEventListener('change', () => {
+    const far = qr.camera.position.distanceTo(target) * 0.45, d = target.length();
+    if (d > far && !flight) { const k = far / d - 1; qr.camera.position.addScaledVector(target, k); target.multiplyScalar(1 + k); }
+    centerBtn.classList.toggle('off', target.length() > 1);
+});
+qr.controls.addEventListener('start', () => { cancelAnimationFrame(flight); flight = 0; });
+/** El átomo al centro. Si ya estaba, vuelve además a la distancia inicial */
+function center() {
+    cancelAnimationFrame(flight);
+    const from = target.clone(), eye = qr.camera.position.clone().sub(target), d0 = eye.length(), d1 = from.length() > 1 ? d0 : fit.length(), t0 = performance.now();
+    eye.normalize();
+    const step = now => {
+        const k = Math.min(1, (now - t0) / 450), s = k * k * (3 - 2 * k);
+        target.copy(from).multiplyScalar(1 - s);
+        qr.camera.position.copy(target).addScaledVector(eye, d0 * Math.pow(d1 / d0, s));
+        flight = k < 1 ? requestAnimationFrame(step) : 0;
+        qr.controls.update();
+    };
+    flight = requestAnimationFrame(step);
+}
+centerBtn.addEventListener('click', center);
+let tapped = 0, tapAt = [0, 0];
+document.getElementById('qv-canvas').addEventListener('pointerup', e => {
+    const now = performance.now(), near = Math.hypot(e.clientX - tapAt[0], e.clientY - tapAt[1]) < 30;
+    if (e.isPrimary && near && now - tapped < 320) { tapped = 0; center(); } else { tapped = now; tapAt = [e.clientX, e.clientY]; }
+});
 
 // Abierto desde el simulador: QuantumView.html?el=Na
 const asked = new URLSearchParams(location.search).get('el');

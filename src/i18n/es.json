@@ -784,6 +784,9 @@
     "angstrom": "Å"
   },
   "tooltips": {
+    "menu": "Menú",
+    "clear": "Limpiar la escena",
+    "center": "Centrar",
     "surface": "De lejos, cada molécula se ve como una superficie lisa",
     "play_pause": "Toca para play/pausa. Desliza para cambiar velocidad.",
     "console_open": "Abrir consola",
@@ -813,6 +816,8 @@
     "quantum_view": "Vista cuántica / Quantum View"
   },
   "messages": {
+    "cleared": "Escena limpia",
+    "undo": "Deshacer",
     "no_selection": "Nada seleccionado",
     "bond_created": "Enlace creado",
     "bond_broken": "Enlace roto",

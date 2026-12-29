@@ -784,6 +784,9 @@
     "angstrom": "Å"
   },
   "tooltips": {
+    "menu": "Menu",
+    "clear": "Clear the scene",
+    "center": "Centre",
     "surface": "From afar, each molecule shows as one smooth surface",
     "play_pause": "Tap to play/pause. Slide to change speed.",
     "console_open": "Open console",
@@ -813,6 +816,8 @@
     "quantum_view": "Quantum View"
   },
   "messages": {
+    "cleared": "Scene cleared",
+    "undo": "Undo",
     "no_selection": "Nothing selected",
     "bond_created": "Bond created",
     "bond_broken": "Bond broken",

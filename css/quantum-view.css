@@ -969,3 +969,13 @@
     color: var(--primary-color);
     border-color: var(--primary-color);
 }
+
+/* Se enciende cuando el átomo ya no está al centro */
+#qv-center-btn {
+    display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px; border-radius: 8px; cursor: pointer;
+    background: none; border: 1px solid var(--border-color); color: var(--text-secondary); font: inherit; font-size: 12px; opacity: 0.55;
+}
+#qv-center-btn b { font-size: 17px; line-height: 1; font-weight: 400; }
+#qv-center-btn.off { opacity: 1; color: #7fd0ff; border-color: #7fd0ff; }
+/* Dentro de QSim la pantalla completa la maneja QSim */
+.in-qsim #qv-fullscreen-btn { display: none !important; }

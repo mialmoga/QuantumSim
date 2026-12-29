@@ -119,8 +119,8 @@
 
 <!-- Visor slider ahora dentro del panel ⚙️ -->
 
-<!-- ⚪ Restore button — siempre visible, restaura paneles completos -->
-<button id="ui-restore-btn" title="Mostrar paneles" data-i18n-title="tooltips.show_panels">⚪</button>
+<!-- ☰ Aparece junto a ▲ cuando el dock se esconde solo, y lo trae de vuelta -->
+<button id="ui-restore-btn">☰ <span data-i18n="tooltips.menu">Menú</span></button>
 
 <!-- ═══════════════════════════════════════════════════════
      CANVAS AREA
@@ -595,14 +595,14 @@
         <span class="dock-icon">⚛️</span>
         <span class="dock-label" data-i18n="panels.physics">Física</span>
     </button>
-    <button class="dock-btn" id="dockShaderLab" onclick="location.href='ShaderLab/index.html'">
+    <button class="dock-btn" id="dockShaderLab">
         <span class="dock-icon">🎨</span>
         <span class="dock-label">ShaderLab</span>
     </button>
     <button class="dock-btn dock-btn--center" id="dockElements">
         <span class="dock-icon">▲</span>
     </button>
-    <button class="dock-btn" id="dockQuantumView" onclick="location.href='QuantumView.html'">
+    <button class="dock-btn" id="dockQuantumView">
         <span class="dock-icon">🔬</span>
         <span class="dock-label">Quantum</span>
     </button>
@@ -616,6 +616,8 @@
 <button class="collapse-side collapse-side--groups" id="collapseGroups">◀ <span data-i18n="groups.title">Grupos</span></button>
 <button class="collapse-side collapse-side--class" id="collapseClass">🎓 <span data-i18n="class.tab">Clase</span></button>
 <button class="collapse-side collapse-side--console" id="collapseConsole">⌨️</button>
+<button class="collapse-side collapse-side--clear hidden" id="clearScene" title="Limpiar la escena" data-i18n-title="tooltips.clear">🧹</button>
+<div id="clearedBar" class="hidden" role="status"><span data-i18n="messages.cleared">Escena limpia</span><button class="btn-sm" id="clearedUndo">↩ <span data-i18n="messages.undo">Deshacer</span></button></div>
 
 <!-- ═══════════════════════════════════════════════════════
      TEMPERATURE HUD
@@ -871,7 +873,7 @@
         idleTimer = setTimeout(fadeUI, IDLE_MS);
     }
 
-    // ⚪ restore button
+    // ☰ restore button
     restoreBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         restoreUI();
