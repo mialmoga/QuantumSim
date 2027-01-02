@@ -983,7 +983,6 @@ export class World {
      *   4. Mismo elemento no-metal — solo diatómicos conocidos y sueltos
      *   5. Dos metales sueltos — no forman pares (solo redes cristalinas)
      *   6. Compatibilidad por electronegatividad — ΔEN razonable
-     *   7. Modo estricto — regla del octeto para univalentes
      */
     _canBond(a1, a2) {
         return this.freeValence(a1, a2) > 0 && this.freeValence(a2, a1) > 0 && this.compatible(a1, a2);
@@ -1017,15 +1016,6 @@ export class World {
         if (en1 > 0 && en2 > 0) {
             const delta = Math.abs(en1 - en2);
             if (delta > 3.3) return false;
-        }
-
-        // ── 5. Modo estricto (opcional) ───────────────────────────────────
-        if (this.params.strictBonding) {
-            const STRICT_MAX = { H: 1, F: 1, Cl: 1, Br: 1, I: 1 };
-            const s1 = STRICT_MAX[sym1];
-            const s2 = STRICT_MAX[sym2];
-            if (s1 !== undefined && a1.bonds.size >= s1) return false;
-            if (s2 !== undefined && a2.bonds.size >= s2) return false;
         }
 
         return true;
