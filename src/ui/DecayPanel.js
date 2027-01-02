@@ -60,6 +60,9 @@ export const DecayPanel = {
         if (atom) this.toggle(atom);
     },
 
+    /** Hay algo a medias: un toque afuera no debe cerrarlo */
+    get busy() { return _busy || _auto || !!_test?.t; },
+
     close() {
         _auto = false;
         if (_test) _test.on = false;

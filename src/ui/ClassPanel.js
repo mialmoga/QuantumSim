@@ -15,7 +15,7 @@ import { AddPanel }   from './AddPanel.js';
 import { DecayPanel } from './DecayPanel.js';
 import { PhotoPanel } from './PhotoPanel.js';
 
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id), TOUR = 'conoceqsim01';   // la clase del tutorial: no se guarda entre las tuyas
 let _ctx = null, _class = null, _at = -1, _busy = false, _before = null, _saving = null, _ready = null, _pairs = null, _folded = false;
 
 export const ClassPanel = {
@@ -66,6 +66,12 @@ export const ClassPanel = {
     /** Al entrar a un salón: se cierra lo que hubiera abierto */
     close() { PhotoPanel.close(); _flush(); _class = null; _at = -1; _before = null; document.body.classList.remove('presenting'); Looks.useScene(null); _hide(); },
 
+    // Para el tutorial (Tour.js)
+    /** Deja el panel en la lista de clases */
+    home() { _flush(); _class = null; _at = -1; _before = null; _draw(); },
+    /** Lo que está abierto ahora */
+    get now() { return { tour: _class?.id === TOUR, scenes: _class ? _class.scenes.length : -1, at: _at }; },
+
     // Para el salón
     rev: 0,                                            // sube cuando cambia la clase que se presenta
     lesson() {
@@ -90,7 +96,7 @@ function _flush() {
     _saving = null;
     // Una clase recién creada y vacía no vale la pena guardarla
     ClassPanel.rev++;
-    if (_class && (_class.scenes.length || _class.title.trim()))
+    if (_class && _class.id !== TOUR && (_class.scenes.length || _class.title.trim()))
         ClassStore.save(_class).catch(e => { console.error('[ClassPanel]', e); _note(t('class.not_saved'), true); });
 }
 
@@ -170,11 +176,11 @@ async function _drawReady(mine) {
         .map(async c => ({ ...c, title: (await _words(c.id))?.get(c.title) ?? c.title })));
     $('classReadyBox').hidden = !left.length;
     $('classReady').replaceChildren(...left.map(c => {
-        const row = el('div', 'class-item'), open = el('button', 'class-item__open');
-        open.append(el('b', '', c.title), el('span', '', _count(c.scenes)));
+        const row = el('div', c.tour ? 'class-item class-item--tour' : 'class-item'), open = el('button', 'class-item__open');
+        open.append(el('b', '', c.tour ? `👋 ${c.title}` : c.title), el('span', '', c.tour ? t('class.tour') : _count(c.scenes)));
         open.addEventListener('click', async () => {
             open.disabled = true;
-            try { _class = parseClass(await (await fetch(`./clases/${c.file}`)).text()); _at = -1; await _speak(_class); _save(); _flush(); _draw(); }
+            try { _class = parseClass(await (await fetch(`./clases/${c.file}`)).text()); _at = -1; await _speak(_class); _save(); _flush(); _draw(); if (c.tour) document.dispatchEvent(new CustomEvent('class:tour')); }
             catch (err) { console.info('[ClassPanel]', err.message); open.disabled = false; _note(t('class.cant_ready'), true); }
         });
         row.append(open);

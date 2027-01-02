@@ -79,6 +79,9 @@ export const PhotoPanel = {
     /** Antes de la primera foto: sin nube, para no contar el final */
     hush() { _ctx.qr.cloudLevel = 0; },
 
+    /** Ya hay fotos: un toque afuera no debe borrarlas */
+    get busy() { return _photos > 0 || _due > 0; },
+
     close() {
         _ctx.qr.cloudLevel = 1;
         if (!_atom) return;

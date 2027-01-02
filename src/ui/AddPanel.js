@@ -64,12 +64,12 @@ export const AddPanel = {
 
     /** Por fórmula, nombre o símbolo: 'H2O', 'agua', 'Fe'. Así, 'Co' es cobalto y 'CO' monóxido */
     async add(name) {
-        const text = String(name ?? '').trim(), q = _plain(text), pos = _spawnPosition();
+        const text = String(name ?? '').trim(), q = _plain(text);
         if (ElementLoader.getMeta(text)) return _world.addAtom(text, _spawnPosition(1500));   // más lejos: a 400 quedas dentro de su nube
         const list = _factory.getList(), flat = s => (s ?? '').normalize('NFKD');
         const mol = q && (list.find(m => flat(m.formula) === flat(text)) ?? list.find(m => [m.name, m.name_en, m.formula].some(s => _plain(s ?? '') === q)));
         if (!mol) throw new Error(t('console.not_found').replace('{x}', text));
-        const { atoms } = await _factory.create(mol.index, pos);
+        const { atoms } = await _factory.create(mol.index, _spawnPosition(_far(mol)));
         return `${mol.icon} ${mol.formula} · ${atoms.length}`;
     },
     formulas: () => _factory.getList().map(m => m.formula).join('  '),
@@ -110,7 +110,7 @@ function _buildMoleculeButtons() {
         btn.style.cssText = 'font-size:11px;padding:8px;';
 
         btn.addEventListener('click', async () => {
-            const pos    = _spawnPosition();
+            const pos    = _spawnPosition(_far(mol));
             const result = await _factory.create(mol.index, pos);
             if (result.atoms.length > 0) {
                 const name = getLanguage() === 'en' ? (mol.name_en ?? mol.name) : mol.name;
@@ -410,6 +410,9 @@ function _removeSnowflakeAtoms() {
     }
     _lastSnowflakeAtoms = [];
 }
+
+/** Que quepa en la vista: más cerca quedas dentro de su nube */
+const _far = mol => 900 + 2.5 * mol.radius;
 
 // ── Posición de spawn — frente a la cámara, cerca del suelo ─────────
 
