@@ -1,5 +1,12 @@
 [
  {
+  "id": "conoceqsim01",
+  "file": "conoce-qsim.qsim",
+  "title": "Conoce QSim",
+  "scenes": 2,
+  "tour": true
+ },
+ {
   "id": "quetanchica01",
   "file": "que-tan-chiquita.qsim",
   "title": "¿Qué tan chiquita es una molécula?",
