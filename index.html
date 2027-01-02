@@ -145,7 +145,7 @@
         <div class="tab-content" id="tab-physics">
             <div class="panel-section">
                 <label class="check-row"><input type="checkbox" id="gravityToggle"><span>🌍 <span data-i18n="physics.gravity">Gravedad</span></span></label>
-                <p class="hint" data-i18n="physics.gravity_hint">A escala atómica la gravedad es imperceptible — usa el multiplicador del Lab para exagerarla</p>
+                <p class="hint" data-i18n="physics.gravity_hint">A escala atómica casi no se siente. Aquí se exagera: la barra dice cuánto</p>
                 <div class="slider-wrap">
                     <input type="range" id="gravitySlider" min="0" max="10" value="5" step="0.5">
                     <span class="slider-val" id="gravityValue">x5</span>
@@ -167,22 +167,11 @@
             </div>
             <div class="panel-section">
                 <label class="check-row"><input type="checkbox" id="bondAnglesToggle" checked><span>📐 <span data-i18n="physics.bond_angles">Ángulos de Enlace</span></span></label>
-                <p class="hint" data-i18n="physics.bond_angles_hint">Geometría molecular realista (H₂O bent, CH₄ tetrahedral)</p>
+                <p class="hint" data-i18n="physics.bond_angles_hint">La forma real de cada molécula: el agua en ángulo, el metano como tetraedro</p>
             </div>
             <div class="panel-section">
-                <label class="check-row"><input type="checkbox" id="lennardJonesToggle"><span>🌊 <span data-i18n="physics.lj_toggle">Fuerzas Van der Waals</span></span></label>
-                <p class="hint" data-i18n="physics.lj_hint">Lennard-Jones potential</p>
-            </div>
-            <div class="panel-section panel-section--accent">
-                <div class="section-title">⚛️ <span data-i18n="physics.mode_section">Modo de Física</span></div>
-                <label class="check-row"><input type="checkbox" id="strictBondingToggle"><span><b>⚗️ <span data-i18n="physics.strict_bonding">Afinidad Estricta</span></b></span></label>
-                <p class="hint" data-i18n="physics.strict_bonding_hint">H, F, Cl, Br, I respetan su valencia máxima</p>
-                <label class="check-row mt-sm"><input type="checkbox" id="physicsModeToggle" checked><span>🔬 <span data-i18n="physics.realistic_mode">Modo Realista</span></span></label>
-                <p class="hint"><b>OFF:</b> Pedagógico (enlaces discretos)<br><b>ON:</b> Realista (campos continuos)</p>
-            </div>
-            <div class="panel-section">
-                <label class="check-row"><input type="checkbox" id="toggleVisualization"><span>☁️ <span data-i18n="physics.electron_clouds">Nubes electrónicas</span></span></label>
-                <label class="check-row mt-xs"><input type="checkbox" id="toggleElectrons" checked><span>⚛️ <span data-i18n="physics.show_all_electrons">Mostrar todos los e⁻</span></span></label>
+                <label class="check-row"><input type="checkbox" id="lennardJonesToggle" checked><span>🌊 <span data-i18n="physics.lj_toggle">Fuerzas Van der Waals</span></span></label>
+                <p class="hint" data-i18n="physics.lj_hint">Lo que hace que las moléculas vecinas se atraigan un poco</p>
             </div>
         </div>
 
