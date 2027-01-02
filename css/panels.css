@@ -2092,3 +2092,19 @@ body:has(#panel-right:not(.hidden)) #qv-tab { visibility: hidden; }
     #panel-right .side-panel__body { flex: none; overflow: visible; }
     #qv-tab { right: 44px !important; }              /* no encima de las pestañas de la orilla */
 }
+
+/* ── Lo que escribes, arriba del teclado (Typing.js) ── */
+#typing {
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 960; width: min(560px, calc(100vw - 20px)); box-sizing: border-box;
+    display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px;
+    background: rgba(10, 16, 32, 0.98); border: 1px solid var(--accent); border-radius: 12px; color: var(--text);
+}
+#typing[hidden] { display: none; }
+.typing__in { flex: 1; min-width: 0; }
+.typing__in small { display: block; font-size: 11px; color: var(--text-dim); }
+.typing__in p { margin: 2px 0 0; max-height: 4.2em; overflow: hidden; font-size: 16px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.typing__in i { display: inline-block; width: 2px; height: 1.1em; margin: 0 -1px; vertical-align: text-bottom; background: var(--accent); animation: typing 1s steps(2, jump-none) infinite; }
+@keyframes typing { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .typing__in i { animation: none; } }
+#typing .btn { flex-shrink: 0; min-width: 44px; min-height: 44px; }
+.typing .tour__card { visibility: hidden; }        /* el tutorial espera a que termines */
