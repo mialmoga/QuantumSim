@@ -73,6 +73,7 @@ export class MoleculeFactory {
             formula:   m.formula,
             icon:      m.icon,
             atomCount: m.atoms.length,
+            radius:    Math.max(...m.atoms.map(a => Math.hypot(...a.position))),   // pm, desde su centro
         }));
     }
 
