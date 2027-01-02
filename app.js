@@ -21,6 +21,7 @@ import { QuantumRendererPool, QUANTUM_RADIUS } from './src/renderer/QuantumRende
 import { FPSJoystick }                from './src/ui/FPSJoystick.js';
 import { World }                      from './src/core/World.js';
 import { initI18n, t, updateDOM, getLanguage } from './src/data/i18n.js';
+import { initTyping }                 from './src/ui/Typing.js';
 import { TapOut }                     from './src/ui/TapOut.js';
 import { commands }                   from './src/ui/Commands.js';
 import { DevConsole as Console }      from './src/ui/Console.js';
@@ -1122,6 +1123,7 @@ async function init() {
             document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
         } });
         RoomPanel.init({ world, qr, clear: clearAll, classes: ClassPanel, gesture });
+        initTyping();
         initTour({ world, qr, clear: clearAll, close() {
             for (const id of ['panel-left', 'elementSelector', 'addPanel', 'equationPanel']) document.getElementById(id)?.classList.add('hidden');
             document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));

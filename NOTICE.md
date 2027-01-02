@@ -79,4 +79,6 @@ QSim simplifica todos estos trabajos. Si algo está mal, el error es nuestro, no
 
 Brujito, con Éter (Gemini), Velvet (GPT) y Ámbar (Claude). Éter hizo la base de datos de los elementos.
 
+Gracias a Joshua Gunter, que lo probó con ojos nuevos y nos enseñó cómo se vive QSim desde el otro lado de la pantalla.
+
 El tardígrado al microscopio (`src/zoom/tardigrado.html`) y la burbuja de jabón (`src/zoom/burbuja.html`) también son de casa: Brujito con Ámbar (Claude).

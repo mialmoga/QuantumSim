@@ -20,7 +20,7 @@ No hay que instalar nada ni crear una cuenta. Después de abrirlo una vez, tambi
 - **17 clases** con preguntas para el grupo y una [guía del maestro](https://mialmoga.github.io/QuantumSim/clases/guia.html) con las respuestas, en español y en [inglés](https://mialmoga.github.io/QuantumSim/clases/guia-en.html). También puedes hacer las tuyas.
 - **Un salón:** los teléfonos se conectan entre ellos con un código QR, y todos ven lo mismo que el maestro.
 
-La primera vez sale una guía corta. Se vuelve a abrir en ⚙️ → ❓ **Cómo se usa**.
+La primera vez te ofrece un tutorial corto. Se vuelve a abrir en 🎓 **Clase** → **Conoce QSim**.
 
 ## Qué tan real es
 
@@ -39,6 +39,9 @@ no para investigar.
 - **Velvet** (GPT): el diseño de los conceptos y del sonido.
 - **Ámbar** (Claude): el código.
 
+Y gracias a **Joshua Gunter**, por sus comentarios y por dejarnos ver cómo se vive QSim cuando no lo hiciste tú.
+De verlo usarlo aprendimos lo que ya no alcanzábamos a ver, y por eso hoy es más fácil empezar.
+
 Se apoya en el trabajo de mucha gente: Stevens y Bujack para que el brillo y el sonido se perciban bien;
 Slater, Pauling, Morse, Gillespie y Nyholm, Lennard-Jones, Verlet, Langevin, Evans y Polanyi, Woods y Saxon,
 Bernal y Fowler, y varios más. Las referencias completas están en [NOTICE.md](NOTICE.md#la-ciencia-que-usamos).
@@ -53,5 +56,5 @@ Las clases y los materiales que hagas con QSim son tuyos. Detalles y créditos e
 ---
 
 **In English:** QSim is a free 3D chemistry simulator for the classroom. It runs in any modern browser, on phones
-too, with no install or account, and it is available in Spanish and English. The ready-made classes and the
-teacher's guide are in Spanish for now.
+too, with no install or account, and it is available in Spanish and English. The ready-made classes
+and the [teacher's guide](https://mialmoga.github.io/QuantumSim/clases/guia-en.html) are in both languages.
