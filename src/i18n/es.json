@@ -95,7 +95,7 @@
   },
   "physics": {
     "gravity": "Gravedad",
-    "gravity_hint": "A escala atómica la gravedad es imperceptible — usa el multiplicador del Lab para exagerarla",
+    "gravity_hint": "A escala atómica casi no se siente. Aquí se exagera: la barra dice cuánto",
     "gravity_toggle": "Activar gravedad",
     "floor": "Suelo",
     "floor_toggle": "Activar suelo",
@@ -110,9 +110,9 @@
     "angle_force": "Fuerza de ángulos",
     "lennard_jones": "Lennard-Jones",
     "lj_toggle": "Fuerzas Van der Waals",
-    "lj_hint": "Lennard-Jones potential",
+    "lj_hint": "Lo que hace que las moléculas vecinas se atraigan un poco",
     "bond_angles": "Ángulos de enlace",
-    "bond_angles_hint": "Geometría molecular realista (H₂O bent, CH₄ tetrahedral)",
+    "bond_angles_hint": "La forma real de cada molécula: el agua en ángulo, el metano como tetraedro",
     "atomic_repulsion": "Repulsión atómica",
     "atomic_repulsion_hint": "Evita colapso de estructuras",
     "cpk_colors": "Colores CPK",
@@ -120,14 +120,7 @@
     "show_bonds": "Mostrar enlaces",
     "show_bonds_hint": "Oculta cilindros y electrones de enlace",
     "show_hbonds": "Puentes de hidrógeno",
-    "show_hbonds_hint": "Línea punteada: es una atracción entre moléculas, no un enlace. Más marcada = más fuerte",
-    "mode_section": "Modo de Física",
-    "strict_bonding": "Afinidad Estricta",
-    "strict_bonding_hint": "H, F, Cl, Br, I respetan su valencia máxima",
-    "realistic_mode": "Modo Realista",
-    "realistic_mode_hint": "OFF: Pedagógico (enlaces discretos) · ON: Realista (campos continuos)",
-    "electron_clouds": "Nubes electrónicas",
-    "show_all_electrons": "Mostrar todos los e⁻"
+    "show_hbonds_hint": "Línea punteada: es una atracción entre moléculas, no un enlace. Más marcada = más fuerte"
   },
   "geometry": {
     "box_section": "Recipiente cerrado",

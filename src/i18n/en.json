@@ -95,7 +95,7 @@
   },
   "physics": {
     "gravity": "Gravity",
-    "gravity_hint": "At atomic scale gravity is imperceptible — use the Lab multiplier to exaggerate it",
+    "gravity_hint": "At atomic scale you can hardly feel it. Here it is exaggerated: the bar sets how much",
     "gravity_toggle": "Enable gravity",
     "floor": "Floor",
     "floor_toggle": "Enable floor",
@@ -110,9 +110,9 @@
     "angle_force": "Angle force",
     "lennard_jones": "Lennard-Jones",
     "lj_toggle": "Van der Waals forces",
-    "lj_hint": "Lennard-Jones potential",
+    "lj_hint": "What makes neighboring molecules attract a little",
     "bond_angles": "Bond angles",
-    "bond_angles_hint": "Realistic molecular geometry (H₂O bent, CH₄ tetrahedral)",
+    "bond_angles_hint": "The real shape of each molecule: water is bent, methane is a tetrahedron",
     "atomic_repulsion": "Atomic repulsion",
     "atomic_repulsion_hint": "Prevents structural collapse",
     "cpk_colors": "CPK colors",
@@ -120,14 +120,7 @@
     "show_bonds": "Show bonds",
     "show_bonds_hint": "Hides bond cylinders and electrons",
     "show_hbonds": "Hydrogen bonds",
-    "show_hbonds_hint": "Dotted line: an attraction between molecules, not a true bond. Brighter = stronger",
-    "mode_section": "Physics Mode",
-    "strict_bonding": "Strict Bonding",
-    "strict_bonding_hint": "H, F, Cl, Br, I respect their maximum valence",
-    "realistic_mode": "Realistic mode",
-    "realistic_mode_hint": "OFF: Pedagogical (discrete bonds) · ON: Realistic (continuous fields)",
-    "electron_clouds": "Electron clouds",
-    "show_all_electrons": "Show all e⁻"
+    "show_hbonds_hint": "Dotted line: an attraction between molecules, not a true bond. Brighter = stronger"
   },
   "geometry": {
     "box_section": "Closed container",
