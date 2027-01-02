@@ -81,7 +81,7 @@
             <button class="header__fs-btn" id="settingsBtn" title="Configuración" data-i18n-title="panels.settings">⚙️</button>
             <div class="settings-dropdown hidden" id="settingsDropdown">
                 <button class="settings-opt" id="tourBtn">
-                    <span class="settings-opt__icon">❓</span><span data-i18n="tour.open">Cómo se usa</span>
+                    <span class="settings-opt__icon">❓</span><span data-i18n="tour.open_settings">Cómo se usa</span>
                 </button>
                 <button class="settings-opt" id="rawModeBtn" title="Modo Raw — shader sin bloom" data-i18n-title="tooltips.raw_mode">
                     <span class="settings-opt__icon">💎</span><span data-i18n="settings.raw_mode">Raw Mode</span>
@@ -414,13 +414,13 @@
     </div>
     <div id="classEditor" hidden>
         <input id="classTitle" class="class-field class-title" maxlength="120" placeholder="Título de la clase" data-i18n-placeholder="class.title">
-        <p id="classEmpty" class="class-hint" data-i18n="class.how">Arma algo en el simulador y guárdalo como escena.</p>
-        <div id="classScenes"></div>
-        <button id="classCapture" class="btn btn--blue class-wide">📸 <span data-i18n="class.capture">Guardar lo que se ve como escena</span></button>
         <div class="btn-row">
             <button id="classPresent" class="btn btn--gold">▶ <span data-i18n="class.present">Presentar</span></button>
             <button id="classExport"  class="btn btn--panel">💾 <span data-i18n="class.export">Archivo</span></button>
         </div>
+        <button id="classCapture" class="btn btn--blue class-wide">📸 <span data-i18n="class.capture">Guardar lo que se ve como escena</span></button>
+        <p id="classEmpty" class="class-hint" data-i18n="class.how">Arma algo en el simulador y guárdalo como escena.</p>
+        <div id="classScenes"></div>
     </div>
     <p id="classNote" class="class-status" aria-live="polite"></p>
 </div>

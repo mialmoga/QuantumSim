@@ -21,6 +21,7 @@ import { QuantumRendererPool, QUANTUM_RADIUS } from './src/renderer/QuantumRende
 import { FPSJoystick }                from './src/ui/FPSJoystick.js';
 import { World }                      from './src/core/World.js';
 import { initI18n, t, updateDOM, getLanguage } from './src/data/i18n.js';
+import { TapOut }                     from './src/ui/TapOut.js';
 import { commands }                   from './src/ui/Commands.js';
 import { DevConsole as Console }      from './src/ui/Console.js';
 import { initTour, firstTour }        from './src/ui/Tour.js';
@@ -457,8 +458,10 @@ function initRaycaster(qr, world, state, pool, joystick) {
     state._removeAtom = removeTapped;
 
     canvas.addEventListener('click', e => {
-        if (_ghost || !tap.ok) return;   // en modo fantasma no seleccionar
+        if (!tap.ok) return;
         const atom = atomAt(e);
+        if ((_ghost || !world._pendingSymbol) && TapOut.take(!!atom)) return;   // fuera de un panel: solo lo cierra
+        if (_ghost) return;              // en modo fantasma no seleccionar
         if (atom) {
             if (!state.multiSelect && state.focusedAtom?.id === atom.id) clearSel();
             else selectAtom(atom);
@@ -478,7 +481,7 @@ function initRaycaster(qr, world, state, pool, joystick) {
     let lastTap = 0, lastAtom = null;
     canvas.addEventListener('dblclick', e => {
         // Con el dedo ya lo resolvió touchend
-        if (world.mirror || !tap.ok || Date.now() - lastTap < 600) return;
+        if (world.mirror || !tap.ok || TapOut.just() || Date.now() - lastTap < 600) return;
         const atom = atomAt(e);
         if (atom) removeTapped(atom);
     });
@@ -488,6 +491,7 @@ function initRaycaster(qr, world, state, pool, joystick) {
         if (!tap.ok || e.touches.length) { lastAtom = null; return; }
         const now  = Date.now();
         const atom = atomAt(e);
+        if ((_ghost || !world._pendingSymbol) && (TapOut.wants(!!atom) || TapOut.just())) { lastAtom = null; return; }
         if (atom && atom === lastAtom && now - lastTap < 300) {
             removeTapped(atom);
             lastAtom = null;
@@ -1118,7 +1122,7 @@ async function init() {
             document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
         } });
         RoomPanel.init({ world, qr, clear: clearAll, classes: ClassPanel, gesture });
-        initTour({ world, close() {
+        initTour({ world, qr, clear: clearAll, close() {
             for (const id of ['panel-left', 'elementSelector', 'addPanel', 'equationPanel']) document.getElementById(id)?.classList.add('hidden');
             document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
             ClassPanel.hide();
