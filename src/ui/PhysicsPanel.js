@@ -174,8 +174,11 @@ function _initPhysicsTab() {
     const gravCheck = document.getElementById('gravityToggle');
     if (gravCheck) {
         gravCheck.checked = _world.params.gravityEnabled;
-        gravCheck.addEventListener('change', () => {
+        gravCheck.addEventListener('change', e => {
             _world.setParams({ gravityEnabled: gravCheck.checked });
+            // Con la barra en OFF no pasaría nada. Solo si la marcó la persona, no una escena guardada
+            const bar = document.getElementById('gravitySlider');
+            if (e.isTrusted && gravCheck.checked && !_world.params.gravityMultiplier && bar) { bar.value = 5; bar.dispatchEvent(new Event('input')); }
         });
     }
 
@@ -229,29 +232,11 @@ function _initPhysicsTab() {
         _world.setParams({ ljEnabled: checked });
     });
 
-    // Modo de física estricto (valencia)
-    _wireCheck('strictBondingToggle', checked => {
-        _world.setParams({ strictBonding: checked });
-    });
-
-    // Modo realista vs pedagógico
-    _wireCheck('physicsModeToggle', checked => {
-        _world.setParams({ realisticMode: checked });
-    });
-
     // Colores CPK — alterna entre color del material (ShaderLab) y CPK estándar
     _wireCheck('cpkColorToggle', checked => {
         _world.setParams({ cpkColors: checked });
         _qr.cpk = checked;
         for (const atom of _world.atoms.values()) _qr.styleAtomSphere(atom);
-    });
-
-    // Nubes electrónicas / Mostrar electrones
-    _wireCheck('toggleVisualization', checked => {
-        _world.setParams({ electronClouds: checked });
-    });
-    _wireCheck('toggleElectrons', checked => {
-        _world.setParams({ showElectrons: checked });
     });
 }
 
@@ -524,6 +509,8 @@ function _initLabTab() {
             fsPerSecond:       100,
             floorEnabled:      true,
             autoBond:          true,
+            bondAnglesEnabled: true,
+            ljEnabled:         true,
             bondsVisible:      true,
         });
         _syncLabSliders();
@@ -569,7 +556,8 @@ function _syncLabSliders() {
     _setCheck('repulsionToggle',  p.pauliEnabled);
     _setCheck('bondsToggle',      p.bondsVisible);
     _setCheck('floorToggle',      p.floorEnabled);
-    _setCheck('bondAnglesToggle', p.autoBond);
+    _setCheck('bondAnglesToggle', p.bondAnglesEnabled);
+    _setCheck('lennardJonesToggle', p.ljEnabled);
 }
 
 function _setSlider(sliderId, valueId, val, fmt) {
