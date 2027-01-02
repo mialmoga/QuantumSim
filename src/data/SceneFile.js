@@ -137,6 +137,9 @@ export async function restoreScene({ world, qr, clear }, scene, { keepView = fal
     // Lo que un botón pudo dejar entre dos marcas del slider
     for (const [k, v] of Object.entries(scene.params ?? {})) if (typeof v === typeof world.params[k]) world.params[k] = v;
     for (const [k, v] of Object.entries(scene.thermal ?? {})) if (k in world.thermal) world.thermal[k] = v;
+    // Escenas de antes guardaron esta palomita apagada con la fuerza prendida: manda la fuerza
+    const lj = document.getElementById('lennardJonesToggle');
+    if (lj) lj.checked = world.params.ljEnabled;
     document.getElementById(world.params.reactionMode === 'realistic' ? 'modeRealistic' : 'modeDidactic')?.click();
     world.engine.reset(scene.time ?? 0, scene.temperature ?? 0);
     world.setBondsVisible(world.params.bondsVisible);
