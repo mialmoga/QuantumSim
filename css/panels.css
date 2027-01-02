@@ -2031,6 +2031,10 @@ body:has(#groupPanel:not(.hidden)) .collapse-side { opacity: 0; pointer-events: 
     background: rgba(10, 16, 32, 0.97); border: 1px solid rgba(79, 195, 247, 0.35); border-radius: 12px; color: var(--text);
     pointer-events: auto; transition: transform 0.25s ease;
 }
+.btn--go { background: #2fae5b; color: #04140a; border: 1px solid #2fae5b; }
+.btn--go:hover { background: #3cc56a; }
+.tour__card .btn--know { background: #2b86d9; color: #fff; border: 1px solid #2b86d9; }
+.class-item--tour .class-item__open { border-color: #2fae5b; background: rgba(47,174,91,0.14); }
 .tour__card small { float: right; font-size: 11px; color: var(--text-dim); }
 .tour__card b { font-size: 15px; }
 .tour__card p { margin: 6px 0 12px; font-size: 13.5px; line-height: 1.45; white-space: pre-line; }
